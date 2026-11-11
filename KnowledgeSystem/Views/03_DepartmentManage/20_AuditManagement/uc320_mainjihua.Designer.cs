@@ -38,6 +38,7 @@
             this.gColSupervisingUserId = new DevExpress.XtraGrid.Columns.GridColumn();
             this.gColSupervisingUserName = new DevExpress.XtraGrid.Columns.GridColumn();
             this.gColSupervisingJobTitle = new DevExpress.XtraGrid.Columns.GridColumn();
+            this.gcData = new DevExpress.XtraGrid.GridControl();
             this.gvAccompanying = new DevExpress.XtraGrid.Views.Grid.GridView();
             this.gColAccompanyingDepartment = new DevExpress.XtraGrid.Columns.GridColumn();
             this.gColAccompanyingUserId = new DevExpress.XtraGrid.Columns.GridColumn();
@@ -47,7 +48,6 @@
             this.gColFileName = new DevExpress.XtraGrid.Columns.GridColumn();
             this.gColUploadedBy = new DevExpress.XtraGrid.Columns.GridColumn();
             this.gColUploadedAt = new DevExpress.XtraGrid.Columns.GridColumn();
-            this.gcData = new DevExpress.XtraGrid.GridControl();
             this.gvData = new DevExpress.XtraGrid.Views.Grid.GridView();
             this.gColIdMaterial = new DevExpress.XtraGrid.Columns.GridColumn();
             this.gColStatus309 = new DevExpress.XtraGrid.Columns.GridColumn();
@@ -71,8 +71,6 @@
             this.layoutControlItem1 = new DevExpress.XtraLayout.LayoutControlItem();
             this.barManagerTP = new DevExpress.XtraBars.BarManager(this.components);
             this.bar2 = new DevExpress.XtraBars.Bar();
-            this.barCbbDept = new DevExpress.XtraBars.BarEditItem();
-            this.cbbDept = new DevExpress.XtraEditors.Repository.RepositoryItemComboBox();
             this.btnAdd = new DevExpress.XtraBars.BarButtonItem();
             this.btnReload = new DevExpress.XtraBars.BarButtonItem();
             this.btnExportExcel = new DevExpress.XtraBars.BarSubItem();
@@ -83,6 +81,8 @@
             this.barDockControlBottom = new DevExpress.XtraBars.BarDockControl();
             this.barDockControlLeft = new DevExpress.XtraBars.BarDockControl();
             this.barDockControlRight = new DevExpress.XtraBars.BarDockControl();
+            this.barCbbDept = new DevExpress.XtraBars.BarEditItem();
+            this.cbbDept = new DevExpress.XtraEditors.Repository.RepositoryItemComboBox();
             ((System.ComponentModel.ISupportInitialize)(this.gvSupervising)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.gcData)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.gvAccompanying)).BeginInit();
@@ -95,7 +95,9 @@
             ((System.ComponentModel.ISupportInitialize)(this.barManagerTP)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.cbbDept)).BeginInit();
             this.SuspendLayout();
-            // gvSupervising - 督導單位
+            // 
+            // gvSupervising
+            // 
             this.gvSupervising.Appearance.HeaderPanel.Font = new System.Drawing.Font("Microsoft JhengHei UI", 14.25F);
             this.gvSupervising.Appearance.HeaderPanel.ForeColor = DevExpress.LookAndFeel.DXSkinColors.ForeColors.Critical;
             this.gvSupervising.Appearance.HeaderPanel.Options.UseFont = true;
@@ -111,46 +113,57 @@
             this.gColSupervisingJobTitle});
             this.gvSupervising.GridControl = this.gcData;
             this.gvSupervising.Name = "gvSupervising";
-            this.gvSupervising.ViewCaption = "督導單位";
             this.gvSupervising.OptionsBehavior.Editable = false;
             this.gvSupervising.OptionsView.ColumnAutoWidth = false;
             this.gvSupervising.OptionsView.EnableAppearanceOddRow = true;
             this.gvSupervising.OptionsView.ShowAutoFilterRow = true;
             this.gvSupervising.OptionsView.ShowGroupPanel = false;
+            this.gvSupervising.ViewCaption = "督導單位";
+            // 
             // gColSupervisingDepartment
+            // 
             this.gColSupervisingDepartment.Caption = "部門";
             this.gColSupervisingDepartment.FieldName = "DepartmentName";
             this.gColSupervisingDepartment.Name = "gColSupervisingDepartment";
             this.gColSupervisingDepartment.Visible = true;
             this.gColSupervisingDepartment.VisibleIndex = 0;
             this.gColSupervisingDepartment.Width = 150;
+            // 
             // gColSupervisingUserId
-            this.gColSupervisingUserId.Caption = "VNW";
+            // 
+            this.gColSupervisingUserId.Caption = "工號";
             this.gColSupervisingUserId.FieldName = "UserId";
             this.gColSupervisingUserId.Name = "gColSupervisingUserId";
             this.gColSupervisingUserId.Visible = true;
             this.gColSupervisingUserId.VisibleIndex = 1;
             this.gColSupervisingUserId.Width = 140;
+            // 
             // gColSupervisingUserName
+            // 
             this.gColSupervisingUserName.Caption = "姓名";
             this.gColSupervisingUserName.FieldName = "UserName";
             this.gColSupervisingUserName.Name = "gColSupervisingUserName";
             this.gColSupervisingUserName.Visible = true;
             this.gColSupervisingUserName.VisibleIndex = 2;
             this.gColSupervisingUserName.Width = 180;
+            // 
             // gColSupervisingJobTitle
+            // 
             this.gColSupervisingJobTitle.Caption = "職務";
             this.gColSupervisingJobTitle.FieldName = "JobTitle";
             this.gColSupervisingJobTitle.Name = "gColSupervisingJobTitle";
             this.gColSupervisingJobTitle.Visible = true;
             this.gColSupervisingJobTitle.VisibleIndex = 3;
             this.gColSupervisingJobTitle.Width = 180;
-            // gcData: three detail tabs for each plan.
+            // 
+            // gcData
+            // 
             this.gcData.EmbeddedNavigator.Buttons.Append.Visible = false;
             this.gcData.EmbeddedNavigator.Buttons.CancelEdit.Visible = false;
             this.gcData.EmbeddedNavigator.Buttons.Edit.Visible = false;
             this.gcData.EmbeddedNavigator.Buttons.EndEdit.Visible = false;
             this.gcData.EmbeddedNavigator.Buttons.Remove.Visible = false;
+            this.gcData.Font = new System.Drawing.Font("Microsoft JhengHei UI", 14.25F);
             gridLevelNode1.LevelTemplate = this.gvSupervising;
             gridLevelNode1.RelationName = "督導單位";
             gridLevelNode2.LevelTemplate = this.gvAccompanying;
@@ -164,16 +177,17 @@
             this.gcData.Location = new System.Drawing.Point(12, 12);
             this.gcData.MainView = this.gvData;
             this.gcData.Name = "gcData";
-            this.gcData.Font = new System.Drawing.Font("Microsoft JhengHei UI", 14.25F);
             this.gcData.Size = new System.Drawing.Size(1268, 458);
             this.gcData.TabIndex = 4;
             this.gcData.UseEmbeddedNavigator = true;
             this.gcData.ViewCollection.AddRange(new DevExpress.XtraGrid.Views.Base.BaseView[] {
-            this.gvSupervising,
             this.gvAccompanying,
             this.gvFiles,
-            this.gvData});
-            // gvAccompanying - 陪集合
+            this.gvData,
+            this.gvSupervising});
+            // 
+            // gvAccompanying
+            // 
             this.gvAccompanying.Appearance.HeaderPanel.Font = new System.Drawing.Font("Microsoft JhengHei UI", 14.25F);
             this.gvAccompanying.Appearance.HeaderPanel.ForeColor = DevExpress.LookAndFeel.DXSkinColors.ForeColors.Critical;
             this.gvAccompanying.Appearance.HeaderPanel.Options.UseFont = true;
@@ -189,41 +203,51 @@
             this.gColAccompanyingJobTitle});
             this.gvAccompanying.GridControl = this.gcData;
             this.gvAccompanying.Name = "gvAccompanying";
-            this.gvAccompanying.ViewCaption = "陪集合";
             this.gvAccompanying.OptionsBehavior.Editable = false;
             this.gvAccompanying.OptionsView.ColumnAutoWidth = false;
             this.gvAccompanying.OptionsView.EnableAppearanceOddRow = true;
             this.gvAccompanying.OptionsView.ShowAutoFilterRow = true;
             this.gvAccompanying.OptionsView.ShowGroupPanel = false;
+            this.gvAccompanying.ViewCaption = "陪集合";
+            // 
             // gColAccompanyingDepartment
+            // 
             this.gColAccompanyingDepartment.Caption = "部門";
             this.gColAccompanyingDepartment.FieldName = "DepartmentName";
             this.gColAccompanyingDepartment.Name = "gColAccompanyingDepartment";
             this.gColAccompanyingDepartment.Visible = true;
             this.gColAccompanyingDepartment.VisibleIndex = 0;
             this.gColAccompanyingDepartment.Width = 150;
+            // 
             // gColAccompanyingUserId
-            this.gColAccompanyingUserId.Caption = "VNW";
+            // 
+            this.gColAccompanyingUserId.Caption = "工號";
             this.gColAccompanyingUserId.FieldName = "UserId";
             this.gColAccompanyingUserId.Name = "gColAccompanyingUserId";
             this.gColAccompanyingUserId.Visible = true;
             this.gColAccompanyingUserId.VisibleIndex = 1;
             this.gColAccompanyingUserId.Width = 140;
+            // 
             // gColAccompanyingUserName
+            // 
             this.gColAccompanyingUserName.Caption = "姓名";
             this.gColAccompanyingUserName.FieldName = "UserName";
             this.gColAccompanyingUserName.Name = "gColAccompanyingUserName";
             this.gColAccompanyingUserName.Visible = true;
             this.gColAccompanyingUserName.VisibleIndex = 2;
             this.gColAccompanyingUserName.Width = 180;
+            // 
             // gColAccompanyingJobTitle
+            // 
             this.gColAccompanyingJobTitle.Caption = "職務";
             this.gColAccompanyingJobTitle.FieldName = "JobTitle";
             this.gColAccompanyingJobTitle.Name = "gColAccompanyingJobTitle";
             this.gColAccompanyingJobTitle.Visible = true;
             this.gColAccompanyingJobTitle.VisibleIndex = 3;
             this.gColAccompanyingJobTitle.Width = 180;
-            // gvFiles - 檔案
+            // 
+            // gvFiles
+            // 
             this.gvFiles.Appearance.HeaderPanel.Font = new System.Drawing.Font("Microsoft JhengHei UI", 14.25F);
             this.gvFiles.Appearance.HeaderPanel.ForeColor = DevExpress.LookAndFeel.DXSkinColors.ForeColors.Critical;
             this.gvFiles.Appearance.HeaderPanel.Options.UseFont = true;
@@ -238,35 +262,41 @@
             this.gColUploadedAt});
             this.gvFiles.GridControl = this.gcData;
             this.gvFiles.Name = "gvFiles";
-            this.gvFiles.ViewCaption = "檔案";
             this.gvFiles.OptionsBehavior.Editable = false;
             this.gvFiles.OptionsView.ColumnAutoWidth = false;
             this.gvFiles.OptionsView.EnableAppearanceOddRow = true;
             this.gvFiles.OptionsView.ShowAutoFilterRow = true;
             this.gvFiles.OptionsView.ShowGroupPanel = false;
+            this.gvFiles.ViewCaption = "檔案";
+            // 
             // gColFileName
+            // 
             this.gColFileName.Caption = "檔案名稱";
             this.gColFileName.FieldName = "FileName";
             this.gColFileName.Name = "gColFileName";
             this.gColFileName.Visible = true;
             this.gColFileName.VisibleIndex = 0;
             this.gColFileName.Width = 360;
+            // 
             // gColUploadedBy
+            // 
             this.gColUploadedBy.Caption = "上傳人";
             this.gColUploadedBy.FieldName = "UploadedByName";
             this.gColUploadedBy.Name = "gColUploadedBy";
             this.gColUploadedBy.Visible = true;
             this.gColUploadedBy.VisibleIndex = 1;
             this.gColUploadedBy.Width = 180;
+            // 
             // gColUploadedAt
+            // 
             this.gColUploadedAt.Caption = "上傳時間";
+            this.gColUploadedAt.DisplayFormat.FormatString = "dd/MM/yyyy HH:mm:ss";
+            this.gColUploadedAt.DisplayFormat.FormatType = DevExpress.Utils.FormatType.DateTime;
             this.gColUploadedAt.FieldName = "UploadedAt";
             this.gColUploadedAt.Name = "gColUploadedAt";
             this.gColUploadedAt.Visible = true;
             this.gColUploadedAt.VisibleIndex = 2;
             this.gColUploadedAt.Width = 200;
-            this.gColUploadedAt.DisplayFormat.FormatType = DevExpress.Utils.FormatType.DateTime;
-            this.gColUploadedAt.DisplayFormat.FormatString = "dd/MM/yyyy HH:mm:ss";
             // 
             // gvData
             // 
@@ -308,7 +338,6 @@
             this.gvData.OptionsSelection.CheckBoxSelectorColumnWidth = 30;
             this.gvData.OptionsSelection.EnableAppearanceHotTrackedRow = DevExpress.Utils.DefaultBoolean.True;
             this.gvData.OptionsSelection.MultiSelectMode = DevExpress.XtraGrid.Views.Grid.GridMultiSelectMode.CheckBoxRowSelect;
-            this.gvData.OptionsDetail.ShowDetailTabs = true;
             this.gvData.OptionsView.ColumnAutoWidth = false;
             this.gvData.OptionsView.EnableAppearanceOddRow = true;
             this.gvData.OptionsView.ShowAutoFilterRow = true;
@@ -323,9 +352,9 @@
             // gColStatus309
             // 
             this.gColStatus309.Caption = "稽核時間";
-            this.gColStatus309.FieldName = "AuditAt";
-            this.gColStatus309.DisplayFormat.FormatType = DevExpress.Utils.FormatType.DateTime;
             this.gColStatus309.DisplayFormat.FormatString = "dd/MM/yyyy";
+            this.gColStatus309.DisplayFormat.FormatType = DevExpress.Utils.FormatType.DateTime;
+            this.gColStatus309.FieldName = "AuditAt";
             this.gColStatus309.Name = "gColStatus309";
             this.gColStatus309.Visible = true;
             this.gColStatus309.VisibleIndex = 0;
@@ -347,8 +376,6 @@
             this.gColReplacementCode309.Caption = "替代料號";
             this.gColReplacementCode309.FieldName = "ReplacementMaterialCode";
             this.gColReplacementCode309.Name = "gColReplacementCode309";
-            this.gColReplacementCode309.Visible = false;
-            this.gColReplacementCode309.VisibleIndex = -1;
             this.gColReplacementCode309.Width = 120;
             // 
             // gColReplacementDate309
@@ -395,8 +422,6 @@
             this.gridColumn3.Caption = "用途";
             this.gridColumn3.FieldName = "data.TypeUse";
             this.gridColumn3.Name = "gridColumn3";
-            this.gridColumn3.Visible = false;
-            this.gridColumn3.VisibleIndex = -1;
             this.gridColumn3.Width = 87;
             // 
             // gridColumn13
@@ -404,32 +429,24 @@
             this.gridColumn13.Caption = "安全數量";
             this.gridColumn13.FieldName = "data.MinQuantity";
             this.gridColumn13.Name = "gridColumn13";
-            this.gridColumn13.Visible = false;
-            this.gridColumn13.VisibleIndex = -1;
             // 
             // gridColumn14
             // 
             this.gridColumn14.Caption = "課庫數量";
             this.gridColumn14.FieldName = "data.QuantityInStorage";
             this.gridColumn14.Name = "gridColumn14";
-            this.gridColumn14.Visible = false;
-            this.gridColumn14.VisibleIndex = -1;
             // 
             // gridColumn15
             // 
             this.gridColumn15.Caption = "機邊庫數量";
             this.gridColumn15.FieldName = "data.QuantityInMachine";
             this.gridColumn15.Name = "gridColumn15";
-            this.gridColumn15.Visible = false;
-            this.gridColumn15.VisibleIndex = -1;
             // 
             // gridColumn16
             // 
             this.gridColumn16.Caption = "料位";
             this.gridColumn16.FieldName = "data.Location";
             this.gridColumn16.Name = "gridColumn16";
-            this.gridColumn16.Visible = false;
-            this.gridColumn16.VisibleIndex = -1;
             // 
             // gridColumn17
             // 
@@ -438,8 +455,6 @@
             this.gridColumn17.DisplayFormat.FormatType = DevExpress.Utils.FormatType.Numeric;
             this.gridColumn17.FieldName = "data.Price";
             this.gridColumn17.Name = "gridColumn17";
-            this.gridColumn17.Visible = false;
-            this.gridColumn17.VisibleIndex = -1;
             // 
             // gridColumn18
             // 
@@ -449,16 +464,12 @@
             this.gridColumn18.FieldName = "TotalPrice";
             this.gridColumn18.Name = "gridColumn18";
             this.gridColumn18.UnboundDataType = typeof(double);
-            this.gridColumn18.Visible = false;
-            this.gridColumn18.VisibleIndex = -1;
             // 
             // gColUserMngr
             // 
             this.gColUserMngr.Caption = "管理人";
             this.gColUserMngr.FieldName = "UserMngr";
             this.gColUserMngr.Name = "gColUserMngr";
-            this.gColUserMngr.Visible = false;
-            this.gColUserMngr.VisibleIndex = -1;
             // 
             // gridColumn6
             // 
@@ -469,8 +480,6 @@
             this.gridColumn6.DisplayFormat.FormatType = DevExpress.Utils.FormatType.DateTime;
             this.gridColumn6.FieldName = "data.ExpDate";
             this.gridColumn6.Name = "gridColumn6";
-            this.gridColumn6.Visible = false;
-            this.gridColumn6.VisibleIndex = -1;
             this.gridColumn6.Width = 94;
             // 
             // layoutControl1
@@ -555,29 +564,6 @@
             this.bar2.OptionsBar.MultiLine = true;
             this.bar2.OptionsBar.UseWholeRow = true;
             this.bar2.Text = "Main menu";
-            // 
-            // barCbbDept
-            // 
-            this.barCbbDept.Caption = "單位";
-            this.barCbbDept.Edit = this.cbbDept;
-            this.barCbbDept.Id = 11;
-            this.barCbbDept.ImageOptions.SvgImageSize = new System.Drawing.Size(32, 32);
-            this.barCbbDept.Name = "barCbbDept";
-            this.barCbbDept.PaintStyle = DevExpress.XtraBars.BarItemPaintStyle.CaptionGlyph;
-            // 
-            // cbbDept
-            // 
-            this.cbbDept.Appearance.Font = new System.Drawing.Font("Microsoft JhengHei UI", 14.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.cbbDept.Appearance.ForeColor = System.Drawing.Color.Black;
-            this.cbbDept.Appearance.Options.UseFont = true;
-            this.cbbDept.Appearance.Options.UseForeColor = true;
-            this.cbbDept.AppearanceDropDown.Font = new System.Drawing.Font("Microsoft JhengHei UI", 14.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.cbbDept.AppearanceDropDown.Options.UseFont = true;
-            this.cbbDept.AutoHeight = false;
-            this.cbbDept.Buttons.AddRange(new DevExpress.XtraEditors.Controls.EditorButton[] {
-            new DevExpress.XtraEditors.Controls.EditorButton(DevExpress.XtraEditors.Controls.ButtonPredefines.Combo)});
-            this.cbbDept.Name = "cbbDept";
-            this.cbbDept.TextEditStyle = DevExpress.XtraEditors.Controls.TextEditStyles.DisableTextEditor;
             // 
             // btnAdd
             // 
@@ -681,6 +667,29 @@
             this.barDockControlRight.Location = new System.Drawing.Point(1292, 49);
             this.barDockControlRight.Manager = this.barManagerTP;
             this.barDockControlRight.Size = new System.Drawing.Size(0, 482);
+            // 
+            // barCbbDept
+            // 
+            this.barCbbDept.Caption = "單位";
+            this.barCbbDept.Edit = this.cbbDept;
+            this.barCbbDept.Id = 11;
+            this.barCbbDept.ImageOptions.SvgImageSize = new System.Drawing.Size(32, 32);
+            this.barCbbDept.Name = "barCbbDept";
+            this.barCbbDept.PaintStyle = DevExpress.XtraBars.BarItemPaintStyle.CaptionGlyph;
+            // 
+            // cbbDept
+            // 
+            this.cbbDept.Appearance.Font = new System.Drawing.Font("Microsoft JhengHei UI", 14.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.cbbDept.Appearance.ForeColor = System.Drawing.Color.Black;
+            this.cbbDept.Appearance.Options.UseFont = true;
+            this.cbbDept.Appearance.Options.UseForeColor = true;
+            this.cbbDept.AppearanceDropDown.Font = new System.Drawing.Font("Microsoft JhengHei UI", 14.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.cbbDept.AppearanceDropDown.Options.UseFont = true;
+            this.cbbDept.AutoHeight = false;
+            this.cbbDept.Buttons.AddRange(new DevExpress.XtraEditors.Controls.EditorButton[] {
+            new DevExpress.XtraEditors.Controls.EditorButton(DevExpress.XtraEditors.Controls.ButtonPredefines.Combo)});
+            this.cbbDept.Name = "cbbDept";
+            this.cbbDept.TextEditStyle = DevExpress.XtraEditors.Controls.TextEditStyles.DisableTextEditor;
             // 
             // uc320_mainjihua
             // 

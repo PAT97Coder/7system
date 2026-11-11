@@ -66,6 +66,15 @@
             this.colRecipientName = new DevExpress.XtraGrid.Columns.GridColumn();
             this.colRecipientDelete = new DevExpress.XtraGrid.Columns.GridColumn();
             this.btnDeleteRecipient = new DevExpress.XtraEditors.Repository.RepositoryItemButtonEdit();
+            this.gcConfirmation = new DevExpress.XtraGrid.GridControl();
+            this.gvConfirmation = new DevExpress.XtraGrid.Views.Grid.GridView();
+            this.colConfirmationJob = new DevExpress.XtraGrid.Columns.GridColumn();
+            this.colConfirmationId = new DevExpress.XtraGrid.Columns.GridColumn();
+            this.lookupConfirmation = new DevExpress.XtraEditors.Repository.RepositoryItemGridLookUpEdit();
+            this.lookupConfirmationView = new DevExpress.XtraGrid.Views.Grid.GridView();
+            this.colConfirmationName = new DevExpress.XtraGrid.Columns.GridColumn();
+            this.colConfirmationDelete = new DevExpress.XtraGrid.Columns.GridColumn();
+            this.btnDeleteConfirmation = new DevExpress.XtraEditors.Repository.RepositoryItemButtonEdit();
             this.dateAudit = new DevExpress.XtraEditors.DateEdit();
             this.cbbAuditItem = new DevExpress.XtraEditors.LookUpEdit();
             this.cbbCycle = new DevExpress.XtraEditors.ComboBoxEdit();
@@ -76,13 +85,14 @@
             this.lcCycle = new DevExpress.XtraLayout.LayoutControlItem();
             this.lcAtt = new DevExpress.XtraLayout.LayoutControlItem();
             this.tabbedControlGroup1 = new DevExpress.XtraLayout.TabbedControlGroup();
-            this.layoutControlGroup1 = new DevExpress.XtraLayout.LayoutControlGroup();
-            this.layoutControlItem3 = new DevExpress.XtraLayout.LayoutControlItem();
             this.tabAttachments = new DevExpress.XtraLayout.LayoutControlGroup();
             this.layoutControlItem5 = new DevExpress.XtraLayout.LayoutControlItem();
+            this.layoutControlGroup1 = new DevExpress.XtraLayout.LayoutControlGroup();
+            this.layoutControlItem3 = new DevExpress.XtraLayout.LayoutControlItem();
             this.tabRecipients = new DevExpress.XtraLayout.LayoutControlGroup();
             this.lcRecipients = new DevExpress.XtraLayout.LayoutControlItem();
             this.tabConfirmation = new DevExpress.XtraLayout.LayoutControlGroup();
+            this.lcConfirmation = new DevExpress.XtraLayout.LayoutControlItem();
             ((System.ComponentModel.ISupportInitialize)(this.barManagerTP)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.layoutControl1)).BeginInit();
             this.layoutControl1.SuspendLayout();
@@ -103,6 +113,11 @@
             ((System.ComponentModel.ISupportInitialize)(this.lookupRecipient)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.lookupRecipientView)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.btnDeleteRecipient)).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)(this.gcConfirmation)).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)(this.gvConfirmation)).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)(this.lookupConfirmation)).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)(this.lookupConfirmationView)).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)(this.btnDeleteConfirmation)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.dateAudit.Properties.CalendarTimeProperties)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.dateAudit.Properties)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.cbbAuditItem.Properties)).BeginInit();
@@ -114,28 +129,13 @@
             ((System.ComponentModel.ISupportInitialize)(this.lcCycle)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.lcAtt)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.tabbedControlGroup1)).BeginInit();
-            ((System.ComponentModel.ISupportInitialize)(this.layoutControlGroup1)).BeginInit();
-            ((System.ComponentModel.ISupportInitialize)(this.layoutControlItem3)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.tabAttachments)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.layoutControlItem5)).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)(this.layoutControlGroup1)).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)(this.layoutControlItem3)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.tabRecipients)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.lcRecipients)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.tabConfirmation)).BeginInit();
-            this.gcConfirmation = new DevExpress.XtraGrid.GridControl();
-            this.gvConfirmation = new DevExpress.XtraGrid.Views.Grid.GridView();
-            this.colConfirmationJob = new DevExpress.XtraGrid.Columns.GridColumn();
-            this.colConfirmationId = new DevExpress.XtraGrid.Columns.GridColumn();
-            this.lookupConfirmation = new DevExpress.XtraEditors.Repository.RepositoryItemGridLookUpEdit();
-            this.lookupConfirmationView = new DevExpress.XtraGrid.Views.Grid.GridView();
-            this.colConfirmationName = new DevExpress.XtraGrid.Columns.GridColumn();
-            this.colConfirmationDelete = new DevExpress.XtraGrid.Columns.GridColumn();
-            this.btnDeleteConfirmation = new DevExpress.XtraEditors.Repository.RepositoryItemButtonEdit();
-            this.lcConfirmation = new DevExpress.XtraLayout.LayoutControlItem();
-            ((System.ComponentModel.ISupportInitialize)(this.gcConfirmation)).BeginInit();
-            ((System.ComponentModel.ISupportInitialize)(this.gvConfirmation)).BeginInit();
-            ((System.ComponentModel.ISupportInitialize)(this.lookupConfirmation)).BeginInit();
-            ((System.ComponentModel.ISupportInitialize)(this.lookupConfirmationView)).BeginInit();
-            ((System.ComponentModel.ISupportInitialize)(this.btnDeleteConfirmation)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.lcConfirmation)).BeginInit();
             this.SuspendLayout();
             // 
@@ -652,68 +652,7 @@
             this.btnDeleteRecipient.Name = "btnDeleteRecipient";
             this.btnDeleteRecipient.TextEditStyle = DevExpress.XtraEditors.Controls.TextEditStyles.HideTextEditor;
             // 
-            // dateAudit
-            // 
-            this.dateAudit.EditValue = new System.DateTime(2026, 11, 6, 0, 0, 0, 0);
-            this.dateAudit.Location = new System.Drawing.Point(100, 12);
-            this.dateAudit.Name = "dateAudit";
-            this.dateAudit.Properties.Appearance.Font = new System.Drawing.Font("Microsoft JhengHei UI", 14.25F);
-            this.dateAudit.Properties.Appearance.Options.UseFont = true;
-            this.dateAudit.Properties.Buttons.AddRange(new DevExpress.XtraEditors.Controls.EditorButton[] {
-            new DevExpress.XtraEditors.Controls.EditorButton(DevExpress.XtraEditors.Controls.ButtonPredefines.Combo)});
-            this.dateAudit.Properties.CalendarTimeEditing = DevExpress.Utils.DefaultBoolean.False;
-            this.dateAudit.Properties.CalendarTimeProperties.Buttons.AddRange(new DevExpress.XtraEditors.Controls.EditorButton[] {
-            new DevExpress.XtraEditors.Controls.EditorButton(DevExpress.XtraEditors.Controls.ButtonPredefines.Combo),
-            new DevExpress.XtraEditors.Controls.EditorButton(DevExpress.XtraEditors.Controls.ButtonPredefines.Combo)});
-            this.dateAudit.Properties.CalendarView = DevExpress.XtraEditors.Repository.CalendarView.Vista;
-            this.dateAudit.Properties.DisplayFormat.FormatString = "dd/MM/yyyy";
-            this.dateAudit.Properties.DisplayFormat.FormatType = DevExpress.Utils.FormatType.DateTime;
-            this.dateAudit.Properties.EditFormat.FormatString = "dd/MM/yyyy";
-            this.dateAudit.Properties.EditFormat.FormatType = DevExpress.Utils.FormatType.DateTime;
-            this.dateAudit.Properties.Mask.EditMask = "dd/MM/yyyy";
-            this.dateAudit.Properties.Mask.UseMaskAsDisplayFormat = true;
-            this.dateAudit.Properties.VistaDisplayMode = DevExpress.Utils.DefaultBoolean.True;
-            this.dateAudit.Size = new System.Drawing.Size(556, 32);
-            this.dateAudit.StyleController = this.layoutControl1;
-            this.dateAudit.TabIndex = 22;
-            // 
-            // cbbAuditItem
-            // 
-            this.cbbAuditItem.Location = new System.Drawing.Point(100, 84);
-            this.cbbAuditItem.Name = "cbbAuditItem";
-            this.cbbAuditItem.Properties.Appearance.Font = new System.Drawing.Font("Microsoft JhengHei UI", 14.25F);
-            this.cbbAuditItem.Properties.Appearance.Options.UseFont = true;
-            this.cbbAuditItem.Properties.Buttons.AddRange(new DevExpress.XtraEditors.Controls.EditorButton[] {
-            new DevExpress.XtraEditors.Controls.EditorButton(DevExpress.XtraEditors.Controls.ButtonPredefines.Combo)});
-            this.cbbAuditItem.Properties.NullText = "";
-            this.cbbAuditItem.Size = new System.Drawing.Size(556, 32);
-            this.cbbAuditItem.StyleController = this.layoutControl1;
-            this.cbbAuditItem.TabIndex = 23;
-            // 
-            // cbbCycle
-            // 
-            this.cbbCycle.Location = new System.Drawing.Point(100, 120);
-            this.cbbCycle.Name = "cbbCycle";
-            this.cbbCycle.Properties.Appearance.Font = new System.Drawing.Font("Microsoft JhengHei UI", 14.25F);
-            this.cbbCycle.Properties.Appearance.Options.UseFont = true;
-            this.cbbCycle.Properties.AppearanceDropDown.Font = new System.Drawing.Font("Microsoft JhengHei UI", 16F);
-            this.cbbCycle.Properties.AppearanceDropDown.ForeColor = System.Drawing.Color.Black;
-            this.cbbCycle.Properties.AppearanceDropDown.Options.UseFont = true;
-            this.cbbCycle.Properties.AppearanceDropDown.Options.UseForeColor = true;
-            this.cbbCycle.Properties.Buttons.AddRange(new DevExpress.XtraEditors.Controls.EditorButton[] {
-            new DevExpress.XtraEditors.Controls.EditorButton(DevExpress.XtraEditors.Controls.ButtonPredefines.Combo)});
-            this.cbbCycle.Properties.DropDownItemHeight = 40;
-            this.cbbCycle.Properties.Items.AddRange(new object[] {
-            "每月",
-            "每半年",
-            "每季",
-            "每年"});
-            this.cbbCycle.Properties.TextEditStyle = DevExpress.XtraEditors.Controls.TextEditStyles.DisableTextEditor;
-            this.cbbCycle.Size = new System.Drawing.Size(556, 32);
-            this.cbbCycle.StyleController = this.layoutControl1;
-            this.cbbCycle.TabIndex = 24;
-            // 
-            // Root
+            // gcConfirmation
             // 
             this.gcConfirmation.Location = new System.Drawing.Point(20, 235);
             this.gcConfirmation.MainView = this.gvConfirmation;
@@ -843,15 +782,67 @@
             // 
             // dateAudit
             // 
-            this.lcConfirmation.Control = this.gcConfirmation;
-            this.lcConfirmation.ControlAlignment = System.Drawing.ContentAlignment.TopLeft;
-            this.lcConfirmation.CustomizationFormText = "layoutControlItem3";
-            this.lcConfirmation.Location = new System.Drawing.Point(0, 0);
-            this.lcConfirmation.Name = "lcConfirmation";
-            this.lcConfirmation.Size = new System.Drawing.Size(632, 296);
-            this.lcConfirmation.Text = "layoutControlItem3";
-            this.lcConfirmation.TextSize = new System.Drawing.Size(0, 0);
-            this.lcConfirmation.TextVisible = false;
+            this.dateAudit.EditValue = new System.DateTime(2026, 11, 6, 0, 0, 0, 0);
+            this.dateAudit.Location = new System.Drawing.Point(100, 12);
+            this.dateAudit.Name = "dateAudit";
+            this.dateAudit.Properties.Appearance.Font = new System.Drawing.Font("Microsoft JhengHei UI", 14.25F);
+            this.dateAudit.Properties.Appearance.Options.UseFont = true;
+            this.dateAudit.Properties.Buttons.AddRange(new DevExpress.XtraEditors.Controls.EditorButton[] {
+            new DevExpress.XtraEditors.Controls.EditorButton(DevExpress.XtraEditors.Controls.ButtonPredefines.Combo)});
+            this.dateAudit.Properties.CalendarTimeEditing = DevExpress.Utils.DefaultBoolean.False;
+            this.dateAudit.Properties.CalendarTimeProperties.Buttons.AddRange(new DevExpress.XtraEditors.Controls.EditorButton[] {
+            new DevExpress.XtraEditors.Controls.EditorButton(DevExpress.XtraEditors.Controls.ButtonPredefines.Combo),
+            new DevExpress.XtraEditors.Controls.EditorButton(DevExpress.XtraEditors.Controls.ButtonPredefines.Combo)});
+            this.dateAudit.Properties.CalendarView = DevExpress.XtraEditors.Repository.CalendarView.Vista;
+            this.dateAudit.Properties.DisplayFormat.FormatString = "dd/MM/yyyy";
+            this.dateAudit.Properties.DisplayFormat.FormatType = DevExpress.Utils.FormatType.DateTime;
+            this.dateAudit.Properties.EditFormat.FormatString = "dd/MM/yyyy";
+            this.dateAudit.Properties.EditFormat.FormatType = DevExpress.Utils.FormatType.DateTime;
+            this.dateAudit.Properties.Mask.EditMask = "dd/MM/yyyy";
+            this.dateAudit.Properties.Mask.UseMaskAsDisplayFormat = true;
+            this.dateAudit.Properties.VistaDisplayMode = DevExpress.Utils.DefaultBoolean.True;
+            this.dateAudit.Size = new System.Drawing.Size(556, 32);
+            this.dateAudit.StyleController = this.layoutControl1;
+            this.dateAudit.TabIndex = 22;
+            // 
+            // cbbAuditItem
+            // 
+            this.cbbAuditItem.Location = new System.Drawing.Point(100, 84);
+            this.cbbAuditItem.Name = "cbbAuditItem";
+            this.cbbAuditItem.Properties.Appearance.Font = new System.Drawing.Font("Microsoft JhengHei UI", 14.25F);
+            this.cbbAuditItem.Properties.Appearance.Options.UseFont = true;
+            this.cbbAuditItem.Properties.Buttons.AddRange(new DevExpress.XtraEditors.Controls.EditorButton[] {
+            new DevExpress.XtraEditors.Controls.EditorButton(DevExpress.XtraEditors.Controls.ButtonPredefines.Combo)});
+            this.cbbAuditItem.Properties.NullText = "";
+            this.cbbAuditItem.Size = new System.Drawing.Size(556, 32);
+            this.cbbAuditItem.StyleController = this.layoutControl1;
+            this.cbbAuditItem.TabIndex = 23;
+            // 
+            // cbbCycle
+            // 
+            this.cbbCycle.Location = new System.Drawing.Point(100, 120);
+            this.cbbCycle.Name = "cbbCycle";
+            this.cbbCycle.Properties.Appearance.Font = new System.Drawing.Font("Microsoft JhengHei UI", 14.25F);
+            this.cbbCycle.Properties.Appearance.Options.UseFont = true;
+            this.cbbCycle.Properties.AppearanceDropDown.Font = new System.Drawing.Font("Microsoft JhengHei UI", 16F);
+            this.cbbCycle.Properties.AppearanceDropDown.ForeColor = System.Drawing.Color.Black;
+            this.cbbCycle.Properties.AppearanceDropDown.Options.UseFont = true;
+            this.cbbCycle.Properties.AppearanceDropDown.Options.UseForeColor = true;
+            this.cbbCycle.Properties.Buttons.AddRange(new DevExpress.XtraEditors.Controls.EditorButton[] {
+            new DevExpress.XtraEditors.Controls.EditorButton(DevExpress.XtraEditors.Controls.ButtonPredefines.Combo)});
+            this.cbbCycle.Properties.DropDownItemHeight = 40;
+            this.cbbCycle.Properties.Items.AddRange(new object[] {
+            "每月",
+            "每半年",
+            "每季",
+            "每年"});
+            this.cbbCycle.Properties.TextEditStyle = DevExpress.XtraEditors.Controls.TextEditStyles.DisableTextEditor;
+            this.cbbCycle.Size = new System.Drawing.Size(556, 32);
+            this.cbbCycle.StyleController = this.layoutControl1;
+            this.cbbCycle.TabIndex = 24;
+            // 
+            // Root
+            // 
             this.Root.EnableIndentsWithoutBorders = DevExpress.Utils.DefaultBoolean.True;
             this.Root.GroupBordersVisible = false;
             this.Root.Items.AddRange(new DevExpress.XtraLayout.BaseLayoutItem[] {
@@ -943,7 +934,7 @@
             this.tabbedControlGroup1.Location = new System.Drawing.Point(0, 180);
             this.tabbedControlGroup1.Name = "tabbedControlGroup1";
             this.tabbedControlGroup1.Padding = new DevExpress.XtraLayout.Utils.Padding(5, 5, 5, 5);
-            this.tabbedControlGroup1.SelectedTabPage = this.tabAttachments;
+            this.tabbedControlGroup1.SelectedTabPage = this.tabConfirmation;
             this.tabbedControlGroup1.Size = new System.Drawing.Size(648, 347);
             this.tabbedControlGroup1.Spacing = new DevExpress.XtraLayout.Utils.Padding(2, 2, 5, 2);
             this.tabbedControlGroup1.TabPages.AddRange(new DevExpress.XtraLayout.BaseLayoutItem[] {
@@ -951,26 +942,6 @@
             this.tabAttachments,
             this.tabRecipients,
             this.tabConfirmation});
-            // 
-            // layoutControlGroup1
-            // 
-            this.layoutControlGroup1.AllowHtmlStringInCaption = true;
-            this.layoutControlGroup1.Items.AddRange(new DevExpress.XtraLayout.BaseLayoutItem[] {
-            this.layoutControlItem3});
-            this.layoutControlGroup1.Location = new System.Drawing.Point(0, 0);
-            this.layoutControlGroup1.Name = "layoutControlGroup1";
-            this.layoutControlGroup1.OptionsToolTip.AllowHtmlString = DevExpress.Utils.DefaultBoolean.False;
-            this.layoutControlGroup1.Size = new System.Drawing.Size(632, 296);
-            this.layoutControlGroup1.Text = "督導單位<color=red>*</color>";
-            // 
-            // layoutControlItem3
-            // 
-            this.layoutControlItem3.Control = this.gcProgress;
-            this.layoutControlItem3.Location = new System.Drawing.Point(0, 0);
-            this.layoutControlItem3.Name = "layoutControlItem3";
-            this.layoutControlItem3.Size = new System.Drawing.Size(632, 296);
-            this.layoutControlItem3.TextSize = new System.Drawing.Size(0, 0);
-            this.layoutControlItem3.TextVisible = false;
             // 
             // tabAttachments
             // 
@@ -994,6 +965,26 @@
             this.layoutControlItem5.Text = "layoutControlItem3";
             this.layoutControlItem5.TextSize = new System.Drawing.Size(0, 0);
             this.layoutControlItem5.TextVisible = false;
+            // 
+            // layoutControlGroup1
+            // 
+            this.layoutControlGroup1.AllowHtmlStringInCaption = true;
+            this.layoutControlGroup1.Items.AddRange(new DevExpress.XtraLayout.BaseLayoutItem[] {
+            this.layoutControlItem3});
+            this.layoutControlGroup1.Location = new System.Drawing.Point(0, 0);
+            this.layoutControlGroup1.Name = "layoutControlGroup1";
+            this.layoutControlGroup1.OptionsToolTip.AllowHtmlString = DevExpress.Utils.DefaultBoolean.False;
+            this.layoutControlGroup1.Size = new System.Drawing.Size(632, 296);
+            this.layoutControlGroup1.Text = "督導單位<color=red>*</color>";
+            // 
+            // layoutControlItem3
+            // 
+            this.layoutControlItem3.Control = this.gcProgress;
+            this.layoutControlItem3.Location = new System.Drawing.Point(0, 0);
+            this.layoutControlItem3.Name = "layoutControlItem3";
+            this.layoutControlItem3.Size = new System.Drawing.Size(632, 296);
+            this.layoutControlItem3.TextSize = new System.Drawing.Size(0, 0);
+            this.layoutControlItem3.TextVisible = false;
             // 
             // tabRecipients
             // 
@@ -1020,11 +1011,24 @@
             // 
             // tabConfirmation
             // 
+            this.tabConfirmation.Items.AddRange(new DevExpress.XtraLayout.BaseLayoutItem[] {
+            this.lcConfirmation});
             this.tabConfirmation.Location = new System.Drawing.Point(0, 0);
-            this.tabConfirmation.Items.AddRange(new DevExpress.XtraLayout.BaseLayoutItem[] { this.lcConfirmation });
             this.tabConfirmation.Name = "tabConfirmation";
             this.tabConfirmation.Size = this.tabRecipients.Size;
             this.tabConfirmation.Text = "確認流程";
+            // 
+            // lcConfirmation
+            // 
+            this.lcConfirmation.Control = this.gcConfirmation;
+            this.lcConfirmation.ControlAlignment = System.Drawing.ContentAlignment.TopLeft;
+            this.lcConfirmation.CustomizationFormText = "layoutControlItem3";
+            this.lcConfirmation.Location = new System.Drawing.Point(0, 0);
+            this.lcConfirmation.Name = "lcConfirmation";
+            this.lcConfirmation.Size = new System.Drawing.Size(632, 296);
+            this.lcConfirmation.Text = "layoutControlItem3";
+            this.lcConfirmation.TextSize = new System.Drawing.Size(0, 0);
+            this.lcConfirmation.TextVisible = false;
             // 
             // f320_Add
             // 
@@ -1063,6 +1067,11 @@
             ((System.ComponentModel.ISupportInitialize)(this.lookupRecipient)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.lookupRecipientView)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.btnDeleteRecipient)).EndInit();
+            ((System.ComponentModel.ISupportInitialize)(this.gcConfirmation)).EndInit();
+            ((System.ComponentModel.ISupportInitialize)(this.gvConfirmation)).EndInit();
+            ((System.ComponentModel.ISupportInitialize)(this.lookupConfirmation)).EndInit();
+            ((System.ComponentModel.ISupportInitialize)(this.lookupConfirmationView)).EndInit();
+            ((System.ComponentModel.ISupportInitialize)(this.btnDeleteConfirmation)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.dateAudit.Properties.CalendarTimeProperties)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.dateAudit.Properties)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.cbbAuditItem.Properties)).EndInit();
@@ -1074,18 +1083,13 @@
             ((System.ComponentModel.ISupportInitialize)(this.lcCycle)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.lcAtt)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.tabbedControlGroup1)).EndInit();
-            ((System.ComponentModel.ISupportInitialize)(this.layoutControlGroup1)).EndInit();
-            ((System.ComponentModel.ISupportInitialize)(this.layoutControlItem3)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.tabAttachments)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.layoutControlItem5)).EndInit();
+            ((System.ComponentModel.ISupportInitialize)(this.layoutControlGroup1)).EndInit();
+            ((System.ComponentModel.ISupportInitialize)(this.layoutControlItem3)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.tabRecipients)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.lcRecipients)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.tabConfirmation)).EndInit();
-            ((System.ComponentModel.ISupportInitialize)(this.gcConfirmation)).EndInit();
-            ((System.ComponentModel.ISupportInitialize)(this.gvConfirmation)).EndInit();
-            ((System.ComponentModel.ISupportInitialize)(this.lookupConfirmation)).EndInit();
-            ((System.ComponentModel.ISupportInitialize)(this.lookupConfirmationView)).EndInit();
-            ((System.ComponentModel.ISupportInitialize)(this.btnDeleteConfirmation)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.lcConfirmation)).EndInit();
             this.ResumeLayout(false);
             this.PerformLayout();
