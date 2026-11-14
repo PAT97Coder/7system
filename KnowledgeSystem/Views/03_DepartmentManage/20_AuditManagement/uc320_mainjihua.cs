@@ -1,12 +1,15 @@
 ﻿using BusinessLayer;
 using DataAccessLayer;
+using DevExpress.Utils.Menu;
 using DevExpress.XtraEditors;
 using DevExpress.XtraGrid.Views.Grid;
 using DevExpress.XtraSplashScreen;
 using KnowledgeSystem.Helpers;
+using KnowledgeSystem.Views._00_Generals;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
+using System.IO;
 using System.Linq;
 using System.Windows.Forms;
 
@@ -39,6 +42,18 @@ namespace KnowledgeSystem.Views._03_DepartmentManage._20_AuditManagement
             gvData.MasterRowGetRelationName += (s, e) => e.RelationName = detailNames[e.RelationIndex];
             gvData.MasterRowEmpty += (s, e) => e.IsEmpty = false;
             gvData.MasterRowGetChildList += gvData_MasterRowGetChildList;
+            gvData.PopupMenuShowing += gvData_PopupMenuShowing;
+            // Font riêng cho tiêu đề ba tab chi tiết của kế hoạch.
+            gvData.DetailTabStyle += (s, e) =>
+            {
+                foreach (var appearance in new[] { e.Appearance.Header, e.Appearance.HeaderActive,
+                    e.Appearance.HeaderHotTracked, e.Appearance.HeaderDisabled })
+                {
+                    appearance.Font = TPConfigs.fontUI14;
+                    appearance.Options.UseFont = true;
+                }
+            };
+            gvFiles.DoubleClick += gvFiles_DoubleClick;
         }
 
         private void uc320_mainjihua_Load(object sender, EventArgs e)
@@ -142,10 +157,157 @@ namespace KnowledgeSystem.Views._03_DepartmentManage._20_AuditManagement
                                let uploader = users.FirstOrDefault(u => u.Id == file.CreateBy)
                                select new
                                {
+                                   file.IdAdt,
                                    FileName = attachment?.ActualName ?? string.Empty,
                                    UploadedByName = uploader?.DisplayName ?? file.CreateBy,
                                    UploadedAt = file.CreateAt
                                }).ToList();
+            }
+        }
+
+        private void gvFiles_DoubleClick(object sender, EventArgs e)
+        {
+            var view = sender as GridView;
+            if (view == null) return;
+            var hit = view.CalcHitInfo(view.GridControl.PointToClient(Control.MousePosition));
+            if (!hit.InRowCell || !view.IsDataRow(hit.RowHandle)) return;
+
+            try
+            {
+                int idAttachment = Convert.ToInt32(view.GetRowCellValue(hit.RowHandle, "IdAdt"));
+                var attachment = dm_AttachmentBUS.Instance.GetItemById(idAttachment);
+                if (attachment == null) throw new FileNotFoundException("找不到檔案資料。");
+                if (string.IsNullOrWhiteSpace(TPConfigs.FolderData))
+                    throw new InvalidOperationException("尚未設定檔案儲存路徑。");
+                string source = Path.Combine(TPConfigs.FolderData, "320", attachment.EncryptionName);
+                if (!File.Exists(source)) throw new FileNotFoundException("找不到實體檔案：" + attachment.ActualName);
+
+                // Như module 302: chép file về thư mục tạm với tên gốc rồi mở form xem chung.
+                Directory.CreateDirectory(TPConfigs.TempFolderData);
+                string destination = Path.Combine(TPConfigs.TempFolderData,
+                    Guid.NewGuid().ToString("N") + "_" + Path.GetFileName(attachment.ActualName));
+                File.Copy(source, destination, false);
+                using (var form = new f00_VIewFile(destination))
+                    form.ShowDialog(FindForm());
+            }
+            catch (Exception ex)
+            {
+                // Hộp thông báo chung của hệ thống dùng font Microsoft JhengHei UI 14pt.
+                MsgTP.MsgError("無法開啟檔案：" + ex.Message);
+            }
+        }
+
+        private void gvData_PopupMenuShowing(object sender, PopupMenuShowingEventArgs e)
+        {
+            if (!e.HitInfo.InDataRow || !e.HitInfo.InRowCell || e.Menu == null) return;
+            var view = (GridView)sender;
+            view.FocusedRowHandle = e.HitInfo.RowHandle;
+            // Chụp Id của dòng bấm chuột phải để upload đúng kế hoạch.
+            int idPlan = Convert.ToInt32(view.GetRowCellValue(e.HitInfo.RowHandle, "Id"));
+            var item = new DXMenuItem("上傳檔案", (s, args) => UploadFiles(idPlan),
+                TPSvgimages.UploadFile, DXMenuItemPriority.Normal);
+            item.ImageOptions.SvgImageSize = new System.Drawing.Size(24, 24);
+            item.Appearance.Font = TPConfigs.fontUI14;
+            item.Appearance.Options.UseFont = true;
+            item.AppearanceHovered.Font = TPConfigs.fontUI14;
+            item.AppearanceHovered.Options.UseFont = true;
+            item.AppearanceHovered.ForeColor = System.Drawing.Color.Blue;
+            e.Menu.Items.Add(item);
+            // Chỉ thêm mục menu; chức năng đóng kế hoạch sẽ thực hiện khi có yêu cầu tiếp theo.
+            var closeItem = new DXMenuItem("結案", null, TPSvgimages.Confirm, DXMenuItemPriority.Normal);
+            closeItem.ImageOptions.SvgImageSize = new System.Drawing.Size(24, 24);
+            closeItem.Appearance.Font = TPConfigs.fontUI14;
+            closeItem.Appearance.Options.UseFont = true;
+            closeItem.AppearanceHovered.Font = TPConfigs.fontUI14;
+            closeItem.AppearanceHovered.Options.UseFont = true;
+            closeItem.AppearanceHovered.ForeColor = System.Drawing.Color.Blue;
+            e.Menu.Items.Add(closeItem);
+        }
+
+        private void UploadFiles(int idPlan)
+        {
+            if (TPConfigs.LoginUser == null) return;
+            try
+            {
+                // Chỉ lấy đơn vị của người đăng nhập trong kế hoạch, không chọn đơn vị khác.
+                var choices = dt320_PlanDepartmentBUS.Instance.GetListByPlan(idPlan)
+                    .Where(d => d.IdDept == TPConfigs.LoginUser.IdDepartment &&
+                        (d.ParticipationType == 1 || d.ParticipationType == 2))
+                    .GroupBy(d => d.ParticipationType).Select(g => g.First()).ToList();
+                if (choices.Count == 0)
+                {
+                    XtraMessageBox.Show(this, "您的單位未參與此計劃，無法上傳檔案。", "稽核管理系統",
+                        MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    return;
+                }
+
+                int idDepartment = choices[0].Id;
+                if (choices.Count > 1)
+                {
+                    // Đơn vị nằm trong cả hai nhóm thì người tải chọn nhóm của báo cáo.
+                    using (var editor = new LookUpEdit())
+                    {
+                        editor.Properties.DataSource = choices.Select(d => new
+                        {
+                            d.Id,
+                            Name = d.ParticipationType == 1 ? "督導單位" : "陪集合"
+                        }).ToList();
+                        editor.Properties.ValueMember = "Id";
+                        editor.Properties.DisplayMember = "Name";
+                        editor.Properties.Columns.Add(new DevExpress.XtraEditors.Controls.LookUpColumnInfo("Name", "組別"));
+                        editor.Properties.TextEditStyle = DevExpress.XtraEditors.Controls.TextEditStyles.DisableTextEditor;
+                        var selected = XtraInputBox.Show(new XtraInputBoxArgs
+                        {
+                            Caption = "上傳檔案",
+                            Prompt = "請選擇報告所屬組別",
+                            Editor = editor,
+                            DefaultResponse = idDepartment
+                        });
+                        if (selected == null) return;
+                        idDepartment = Convert.ToInt32(selected);
+                    }
+                }
+
+                using (var dialog = new OpenFileDialog { Filter = TPConfigs.FilterFile, Multiselect = true })
+                {
+                    if (dialog.ShowDialog(FindForm()) != DialogResult.OK) return;
+                    if (string.IsNullOrWhiteSpace(TPConfigs.FolderData))
+                        throw new InvalidOperationException("尚未設定檔案儲存路徑。");
+
+                    using (var handle = SplashScreenManager.ShowOverlayForm(gcData))
+                    {
+                        // Theo module 302: tên gốc trong dm_Attachment, file vật lý dùng tên mã hóa.
+                        string folder = Path.Combine(TPConfigs.FolderData, "320");
+                        Directory.CreateDirectory(folder);
+                        foreach (string file in dialog.FileNames)
+                        {
+                            var attachment = new dm_Attachment
+                            {
+                                Thread = "320",
+                                ActualName = Path.GetFileName(file),
+                                EncryptionName = EncryptionHelper.EncryptionFileName(file)
+                            };
+                            string destination = Path.Combine(folder, attachment.EncryptionName);
+                            File.Copy(file, destination, false);
+                            // Ghi tài khoản đăng nhập và thời gian riêng cho từng file; không nhập tay.
+                            if (!dt320_ReportBUS.Instance.AddUploadedFile(idDepartment, attachment, TPConfigs.LoginUser.Id))
+                            {
+                                File.Delete(destination);
+                                throw new InvalidOperationException("無法儲存檔案資料：" + attachment.ActualName);
+                            }
+                        }
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                XtraMessageBox.Show(this, "上傳失敗：" + ex.Message, "稽核管理系統",
+                    MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+            finally
+            {
+                // Cập nhật tab 檔案, kể cả khi một file sau đó bị lỗi trong lần chọn nhiều file.
+                LoadData();
             }
         }
 

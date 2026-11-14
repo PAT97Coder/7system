@@ -88,6 +88,54 @@ namespace BusinessLayer
             }
         }
 
+        // Lưu thông tin file và báo cáo cùng giao dịch để không tạo liên kết dở dang.
+        // File vật lý do UC chép theo cơ chế upload chung của hệ thống.
+        public bool AddUploadedFile(int idPlanDepartment, dm_Attachment attachment, string uploadUser)
+        {
+            try
+            {
+                using (var context = new DBDocumentManagementSystemEntities())
+                using (var transaction = context.Database.BeginTransaction())
+                {
+                    var department = context.dt320_PlanDepartment.FirstOrDefault(d =>
+                        d.Id == idPlanDepartment && d.RemoveAt == null);
+                    if (department == null || !context.dt320_Plan.Any(p =>
+                        p.Id == department.IdPlan && p.RemoveAt == null)) return false;
+
+                    var now = DateTime.Now;
+                    var report = context.dt320_Report.FirstOrDefault(r =>
+                        r.IdPlanDepartment == idPlanDepartment && r.RemoveAt == null);
+                    if (report == null)
+                    {
+                        report = new dt320_Report
+                        {
+                            IdPlanDepartment = idPlanDepartment,
+                            CreateAt = now,
+                            CreateBy = uploadUser
+                        };
+                        context.dt320_Report.Add(report);
+                    }
+                    context.dm_Attachment.Add(attachment);
+                    context.SaveChanges();
+                    context.dt320_ReportFile.Add(new dt320_ReportFile
+                    {
+                        IdReport = report.Id,
+                        IdAdt = attachment.Id,
+                        CreateAt = now,
+                        CreateBy = uploadUser
+                    });
+                    context.SaveChanges();
+                    transaction.Commit();
+                    return true;
+                }
+            }
+            catch (Exception ex)
+            {
+                logger.Error(MethodBase.GetCurrentMethod().ReflectedType.Name, ex.ToString());
+                return false;
+            }
+        }
+
         public int Add(dt320_Report item)
         {
             try
