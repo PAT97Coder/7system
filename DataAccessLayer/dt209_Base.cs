@@ -29,6 +29,5 @@ namespace DataAccessLayer
         public string DocType { get; set; }
         public string Articles { get; set; }
         public string DocumentCategory { get; set; }
-        public int IdRecordCode { get; set; }
     }
 }

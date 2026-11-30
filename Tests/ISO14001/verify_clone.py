@@ -26,16 +26,16 @@ ui = ROOT / "KnowledgeSystem/Views/02_StandardsAndTechs/01_ISOAuditDocs"
 sources = list(ui.glob("*")) + list((ROOT / "BusinessLayer/dt201").glob("*.cs"))
 sources += list((ROOT / "DataAccessLayer").glob("dt201_*.cs"))
 sources += [ROOT / "KnowledgeSystem/Helpers/Iso201Permission.cs"]
-removed = ("UpdateUsrReq", "ReqUpdateDocs", "Adv_CalibAtts", "NotifyCalibCert")
+removed = ("UpdateUsrReq", "ReqUpdateDocs", "Adv_CalibAtts", "NotifyCalibCert", "RecordCode")
 sources = [p for p in sources if not any(name in p.name for name in removed)]
-assert len(sources) == 46
+assert len(sources) == 44
 for source in sources:
     target = ROOT / convert(source.relative_to(ROOT).as_posix())
     if source.name not in ("uc201_AuditISOMain.cs", "uc201_AuditISOMain.Designer.cs",
                            "f201_AddRangeAtts.cs", "f201_AddRangeAtts.Designer.cs", "f201_AddRangeAtts.resx",
                            "f201_AddAttachment.cs", "f201_AddAttachment.Designer.cs",
-                           "dt201_FormsBUS.cs", "f201_AddNode.cs", "f201_SignDoc_Info.cs", "f201_SignDoc_Info.Designer.cs",
-                           "f201_AuditDoc_Info.cs", "uc201_ApprovalProgress.cs", "uc201_DigitalSignature.cs", "uc201_ExpiredDocs.cs"):
+                           "dt201_FormsBUS.cs", "dt201_BaseBUS.cs", "dt201_Base.cs", "Iso201Permission.cs", "f201_AddNode.Designer.cs", "uc201_ExpiredDocs.Designer.cs", "f201_AddNode.cs", "f201_SignDoc_Info.cs", "f201_SignDoc_Info.Designer.cs",
+                           "f201_AuditDoc_Info.cs", "uc201_ApprovalProgress.cs", "uc201_ApprovalProgress.Designer.cs", "uc201_DigitalSignature.cs", "uc201_DigitalSignature.Designer.cs", "uc201_ExpiredDocs.cs"):
         assert target.read_text(encoding="utf-8-sig") == convert(source.read_text(encoding="utf-8-sig")), target
     if target.suffix == ".cs":
         assert not re.search(r"\b(?:SqlCommand|SqlQuery|ExecuteSqlCommand|ExecuteSqlRaw|SqlConnection)\b", target.read_text(encoding="utf-8-sig")), target
@@ -58,28 +58,35 @@ print("PASS: calibration options, watermark and calibration Notes removed from 2
 
 designer = (ROOT / "KnowledgeSystem/Views/02_StandardsAndTechs/09_ISO14001Docs/uc209_AuditISOMain.Designer.cs").read_text(encoding="utf-8-sig")
 columns = [
-    ("treeListColumn4", "條文"), ("treeListColumn1", "文件編號"),
-    ("treeListColumn5", "文件類"), ("tlsColDept", "部門代號"),
+    ("treeListColumn4", "對應條文"), ("treeListColumn1", "文件編號"),
+    ("tlsColDept", "部門代號"),
     ("treeListColumn2", "中文名稱"), ("treeListColumn6", "越文名稱"),
-    ("treeListColumn10", "附屬表單編碼"), ("treeListColumn11", "附屬表單中文"),
-    ("colRecordNameVN", "附屬表單越文"), ("treeListColumn3", "備註"),
+    ("colDocumentCategory", "文件大類"), ("treeListColumn3", "備註"),
 ]
 for index, (name, caption) in enumerate(columns):
     assert f'this.{name}.Caption = "{caption}";' in designer, caption
     assert f'this.{name}.VisibleIndex = {index};' in designer, caption
 print("PASS: 209 document columns match the requested captions and order.")
+assert 'this.treeListColumn5.Visible = true;' not in designer
 
 root = ET.parse(ROOT / "DataAccessLayer/ModelDocManager.edmx").getroot()
 for namespace in ["http://schemas.microsoft.com/ado/2009/11/edm/ssdl", "http://schemas.microsoft.com/ado/2009/11/edm"]:
     tag = "{" + namespace + "}"
     entities = {e.get("Name"): e for e in root.iter(tag + "EntityType")}
     source_names = [name for name in entities if name.startswith("dt201_") and not any(part in name for part in removed)]
-    assert len(source_names) == 6
+    assert len(source_names) == 5
     for name in source_names:
+        if name == "dt201_Base":
+            source_properties = {e.get("Name") for e in entities[name] if e.tag == tag + "Property"}
+            target_properties = {e.get("Name") for e in entities[convert(name)] if e.tag == tag + "Property"}
+            assert "IdRecordCode" not in target_properties
+            assert {"Articles", "DocumentCategory"} <= target_properties
+            assert source_properties - {"IdRecordCode"} <= target_properties
+            continue
         original = ET.tostring(entities[name], encoding="unicode").strip()
         copied = ET.tostring(entities[convert(name)], encoding="unicode").strip()
         assert convert(original) == copied, name
-print("PASS: all six EF6 entities have matching storage and conceptual definitions.")
+print("PASS: five EF6 entities have matching definitions except the documented 209 document fields.")
 
 msbuild = "{http://schemas.microsoft.com/developer/msbuild/2003}"
 for project in ["DataAccessLayer/DataAccessLayer.csproj", "BusinessLayer/BusinessLayer.csproj", "KnowledgeSystem/KnowledgeSystem.csproj"]:

@@ -262,7 +262,6 @@
           <Property Name="IsDisable" Type="bit" />
           <Property Name="DisplayNameVN" Type="nvarchar" MaxLength="512" />
           <Property Name="DocType" Type="nvarchar" MaxLength="8" />
-          <Property Name="IdRecordCode" Type="int" Nullable="false" />
                   <Property Name="Articles" Type="nvarchar" MaxLength="512" />
           <Property Name="DocumentCategory" Type="nvarchar" MaxLength="16" />
         </EntityType>
@@ -347,15 +346,6 @@
           <Property Name="IdRole" Type="int" Nullable="false" />
         </EntityType>
         <EntityType Name="dt201_RecordCode">
-          <Key>
-            <PropertyRef Name="Id" />
-          </Key>
-          <Property Name="Id" Type="int" Nullable="false" />
-          <Property Name="Code" Type="varchar" MaxLength="16" Nullable="false" />
-          <Property Name="DisplayName" Type="nvarchar" MaxLength="1024" Nullable="false" />
-          <Property Name="Articles" Type="varchar" MaxLength="64" />
-        </EntityType>
-        <EntityType Name="dt209_RecordCode">
           <Key>
             <PropertyRef Name="Id" />
           </Key>
@@ -2106,7 +2096,6 @@ warning 6002: The table/view 'DBDocumentManagementSystem.dbo.vw310_EquipmentInfo
           <EntitySet Name="dt201_Progress" EntityType="Self.dt201_Progress" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="dt209_Progress" EntityType="Self.dt209_Progress" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="dt201_RecordCode" EntityType="Self.dt201_RecordCode" Schema="dbo" store:Type="Tables" />
-          <EntitySet Name="dt209_RecordCode" EntityType="Self.dt209_RecordCode" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="dt201_ReqUpdateDocs" EntityType="Self.dt201_ReqUpdateDocs" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="dt201_Role" EntityType="Self.dt201_Role" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="dt209_Role" EntityType="Self.dt209_Role" Schema="dbo" store:Type="Tables" />
@@ -2386,7 +2375,6 @@ warning 6002: The table/view 'DBDocumentManagementSystem.dbo.vw310_EquipmentInfo
           <EntitySet Name="dt201_Base" EntityType="DBDocumentManagementSystemModel.dt201_Base" />
           <EntitySet Name="dt209_Base" EntityType="DBDocumentManagementSystemModel.dt209_Base" />
           <EntitySet Name="dt201_RecordCode" EntityType="DBDocumentManagementSystemModel.dt201_RecordCode" />
-          <EntitySet Name="dt209_RecordCode" EntityType="DBDocumentManagementSystemModel.dt209_RecordCode" />
           <EntitySet Name="dt201_ReqUpdateDocs" EntityType="DBDocumentManagementSystemModel.dt201_ReqUpdateDocs" />
           <EntitySet Name="dt201_UpdateUsrReq_Detail" EntityType="DBDocumentManagementSystemModel.dt201_UpdateUsrReq_Detail" />
           <EntitySet Name="dm_Sign" EntityType="DBDocumentManagementSystemModel.dm_Sign" />
@@ -3167,20 +3155,10 @@ warning 6002: The table/view 'DBDocumentManagementSystem.dbo.vw310_EquipmentInfo
           <Property Name="IsDisable" Type="Boolean" />
           <Property Name="DisplayNameVN" Type="String" MaxLength="512" FixedLength="false" Unicode="true" />
           <Property Name="DocType" Type="String" MaxLength="8" FixedLength="false" Unicode="true" />
-          <Property Name="IdRecordCode" Type="Int32" Nullable="false" />
                   <Property Name="Articles" Type="String" MaxLength="512" FixedLength="false" Unicode="true" />
           <Property Name="DocumentCategory" Type="String" MaxLength="16" FixedLength="false" Unicode="true" />
         </EntityType>
         <EntityType Name="dt201_RecordCode">
-          <Key>
-            <PropertyRef Name="Id" />
-          </Key>
-          <Property Name="Id" Type="Int32" Nullable="false" />
-          <Property Name="Code" Type="String" Nullable="false" MaxLength="16" FixedLength="false" Unicode="false" />
-          <Property Name="DisplayName" Type="String" Nullable="false" MaxLength="1024" FixedLength="false" Unicode="true" />
-          <Property Name="Articles" Type="String" MaxLength="64" FixedLength="false" Unicode="false" />
-        </EntityType>
-        <EntityType Name="dt209_RecordCode">
           <Key>
             <PropertyRef Name="Id" />
           </Key>
@@ -5311,7 +5289,6 @@ warning 6002: The table/view 'DBDocumentManagementSystem.dbo.vw310_EquipmentInfo
               <MappingFragment StoreEntitySet="dt209_Base">
                 <ScalarProperty Name="Articles" ColumnName="Articles" />
                 <ScalarProperty Name="DocumentCategory" ColumnName="DocumentCategory" />
-                <ScalarProperty Name="IdRecordCode" ColumnName="IdRecordCode" />
                 <ScalarProperty Name="DocType" ColumnName="DocType" />
                 <ScalarProperty Name="DisplayNameVN" ColumnName="DisplayNameVN" />
                 <ScalarProperty Name="IsDisable" ColumnName="IsDisable" />
@@ -5331,16 +5308,6 @@ warning 6002: The table/view 'DBDocumentManagementSystem.dbo.vw310_EquipmentInfo
           <EntitySetMapping Name="dt201_RecordCode">
             <EntityTypeMapping TypeName="DBDocumentManagementSystemModel.dt201_RecordCode">
               <MappingFragment StoreEntitySet="dt201_RecordCode">
-                <ScalarProperty Name="Articles" ColumnName="Articles" />
-                <ScalarProperty Name="DisplayName" ColumnName="DisplayName" />
-                <ScalarProperty Name="Code" ColumnName="Code" />
-                <ScalarProperty Name="Id" ColumnName="Id" />
-              </MappingFragment>
-            </EntityTypeMapping>
-          </EntitySetMapping>
-          <EntitySetMapping Name="dt209_RecordCode">
-            <EntityTypeMapping TypeName="DBDocumentManagementSystemModel.dt209_RecordCode">
-              <MappingFragment StoreEntitySet="dt209_RecordCode">
                 <ScalarProperty Name="Articles" ColumnName="Articles" />
                 <ScalarProperty Name="DisplayName" ColumnName="DisplayName" />
                 <ScalarProperty Name="Code" ColumnName="Code" />
