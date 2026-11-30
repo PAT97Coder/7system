@@ -56,7 +56,7 @@ namespace KnowledgeSystem.Views._03_DepartmentManage._11_ExpenseReimbursement
         private void InitializeComponent()
         {
             components = new System.ComponentModel.Container();
-            var workLinesLevel = new DevExpress.XtraGrid.GridLevelNode();
+            DevExpress.XtraGrid.GridLevelNode workLinesLevel = new DevExpress.XtraGrid.GridLevelNode();
             this.manager = new DevExpress.XtraBars.BarManager(components);
             this.bar = new DevExpress.XtraBars.Bar();
             this.import = new DevExpress.XtraBars.BarButtonItem();
@@ -130,7 +130,7 @@ namespace KnowledgeSystem.Views._03_DepartmentManage._11_ExpenseReimbursement
             this.bar.BarAppearance.Pressed.Options.UseFont = true;
             this.bar.BarAppearance.Pressed.ForeColor = Color.Black;
             this.bar.BarAppearance.Pressed.Options.UseForeColor = true;
-            this.bar.BarAppearance.Disabled.Font = new Font("Microsoft JhengHei UI", 12F);
+            this.bar.BarAppearance.Disabled.Font = new Font("Microsoft JhengHei UI", 14.25F);
             this.bar.BarAppearance.Disabled.Options.UseFont = true;
             this.bar.BarAppearance.Disabled.ForeColor = Color.Black;
             this.bar.BarAppearance.Disabled.Options.UseForeColor = true;
@@ -192,8 +192,8 @@ namespace KnowledgeSystem.Views._03_DepartmentManage._11_ExpenseReimbursement
             this.grid.EmbeddedNavigator.Buttons.Remove.Visible = false;
             this.grid.ViewCollection.AddRange(new DevExpress.XtraGrid.Views.Base.BaseView[] { this.view, this.detailView });
             workLinesLevel.LevelTemplate = this.detailView;
-            workLinesLevel.RelationName = nameof(DataAccessLayer.ContractorAcceptance.Lines);
-            this.grid.LevelTree.Nodes.AddRange(new[] { workLinesLevel });
+            workLinesLevel.RelationName = "Lines";
+            this.grid.LevelTree.Nodes.AddRange(new DevExpress.XtraGrid.GridLevelNode[] { workLinesLevel });
             this.view.GridControl = this.grid;
             this.view.OptionsBehavior.Editable = false; this.view.OptionsBehavior.ReadOnly = true;
             this.view.OptionsSelection.EnableAppearanceFocusedCell = false;
@@ -249,7 +249,7 @@ namespace KnowledgeSystem.Views._03_DepartmentManage._11_ExpenseReimbursement
             this.colUpdatedAt.Width = 190;
             this.colUpdatedAt.DisplayFormat.FormatType = DevExpress.Utils.FormatType.DateTime;
             this.colUpdatedAt.DisplayFormat.FormatString = "yyyy/MM/dd HH:mm";
-            this.view.Columns.AddRange(new[]
+            this.view.Columns.AddRange(new DevExpress.XtraGrid.Columns.GridColumn[]
             {
                 this.colDocumentNumber, this.colReportDate, this.colPeriod, this.colContractor, this.colCostCenter,
                 this.colContractNumber, this.colAdjustment, this.colBeforeTax, this.colTax, this.colTotal,

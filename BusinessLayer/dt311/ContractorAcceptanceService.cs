@@ -46,7 +46,7 @@ namespace BusinessLayer
                 int? permissionId = (from userRole in context.dm_UserRole
                         join functionRole in context.dm_FunctionRole on userRole.IdRole equals functionRole.IdRole
                         join function in context.dm_Function on functionRole.IdFunction equals function.Id
-                        where userRole.IdUser == userId && function.ControlName == FunctionName && function.Status == true
+                        where userRole.IdUser == userId && function.ControlName == FunctionName
                         select (int?)function.Id).Distinct().SingleOrDefault();
                 return permissionId.HasValue ? new AcceptanceAccess
                 {
