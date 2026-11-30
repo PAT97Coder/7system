@@ -41,7 +41,7 @@ try {
         }
     }
     Run-Script (Join-Path $PSScriptRoot 'fixture.sql')
-    $scripts = @('20261028_add_209_iso14001_documents.sql','20261028_add_209_iso14001_triggers.sql','20261028_seed_209_iso14001_navigation.sql','20261028_remove_209_personnel.sql','20261121_add_209_document_classification.sql')
+    $scripts = @('20261028_add_209_iso14001_documents.sql','20261028_add_209_iso14001_triggers.sql','20261028_seed_209_iso14001_navigation.sql','20261028_remove_209_personnel.sql','20261121_add_209_document_classification.sql','20261130_remove_209_record_catalog.sql')
     foreach ($pass in 1..2) {
         foreach ($script in $scripts) { Run-Script (Join-Path $repo "Database/$script") }
     }

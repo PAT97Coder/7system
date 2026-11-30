@@ -53,7 +53,7 @@ namespace KnowledgeSystem.Views._02_StandardsAndTechs._09_ISO14001Docs
             if (parentData != null)
             {
                 ckPaperType.Checked = parentData.IsPaperType == true;
-                cbbDept.EditValue = parentData.IdDept;
+                cbbDept.SetEditValue(parentData.IdDept);
             }
 
             switch (eventInfo)
@@ -96,6 +96,14 @@ namespace KnowledgeSystem.Views._02_StandardsAndTechs._09_ISO14001Docs
 
         private void f209_AddNode_Load(object sender, EventArgs e)
         {
+            if (eventInfo == EventFormInfo.Create && parentData == null
+                && !Iso209Permission.EnsureCanCreateRootCurrentUser())
+            {
+                btnConfirm.Enabled = false;
+                Close();
+                return;
+            }
+
             if (eventInfo == EventFormInfo.Update && !Iso209Permission.EnsureCanEditCurrentUser())
             {
                 Close();
@@ -103,7 +111,7 @@ namespace KnowledgeSystem.Views._02_StandardsAndTechs._09_ISO14001Docs
             }
 
             lcControls = new List<LayoutControlItem>() { lcDept, lcDocCode, lcDisplayName, lcDisplayNameVN, lcDocumentCategory, lcArticles, lcDocType, lcNotifyCycle };
-            lcImpControls = new List<LayoutControlItem>() { lcDocCode, lcDisplayName, lcDisplayNameVN, lcNotifyCycle, lcDocumentCategory, lcDocType };
+            lcImpControls = new List<LayoutControlItem>() { lcDocCode, lcDisplayName, lcDisplayNameVN, lcNotifyCycle, lcDocumentCategory };
             foreach (var item in lcControls)
             {
                 item.AllowHtmlStringInCaption = true;
@@ -111,17 +119,23 @@ namespace KnowledgeSystem.Views._02_StandardsAndTechs._09_ISO14001Docs
             }
 
             var grpUsrs = dm_GroupUserBUS.Instance.GetListByUID(TPConfigs.LoginUser.Id);
-            var depts = dm_DeptBUS.Instance.GetList();
             var groups = dm_GroupBUS.Instance.GetListByName("ISO14001組");
 
             var cbbDepts = (from data in groups
                             join grp in grpUsrs on data.Id equals grp.IdGroup
                             select data.IdDept).ToList();
 
-            cbbDept.Properties.Items.AddRange(cbbDepts);
-            cbbDept.SelectedIndex = 0;
+            if (eventInfo == EventFormInfo.Create && parentData == null)
+                cbbDepts = dt209_BaseBUS.Instance.GetRootDepartments(TPConfigs.LoginUser.Id);
+            else
+                cbbDepts.Add(eventInfo == EventFormInfo.Update ? currentData.IdDept : parentData.IdDept);
 
-            cbbDocType.Properties.Items.AddRange((TPConfigs.DocTypes209 ?? "一階;二階;三階").Split(';').Concat(new[] { "四階" }).Where(t => !string.IsNullOrWhiteSpace(t)).Distinct().ToList());
+            foreach (var departmentId in cbbDepts.Where(d => !string.IsNullOrWhiteSpace(d)).Distinct().OrderBy(d => d))
+                cbbDept.Properties.Items.Add(departmentId, departmentId, CheckState.Unchecked, true);
+
+            if (eventInfo == EventFormInfo.Create && parentData == null)
+                lcImpControls.Add(lcDept);
+
 
             IniControl();
 
@@ -138,7 +152,7 @@ namespace KnowledgeSystem.Views._02_StandardsAndTechs._09_ISO14001Docs
                     txbDisplayNameVN.EditValue = currentData.DisplayNameVN;
                     txbArticles.EditValue = currentData.Articles ?? "";
                     cbbDocumentCategory.EditValue = currentData.DocumentCategory;
-                    cbbDept.EditValue = currentData.IdDept;
+                    cbbDept.SetEditValue(currentData.IdDept);
                     ckPaperType.Checked = currentData.IsPaperType == true;
                     txbNotifyCycle.EditValue = currentData.NotifyCycle;
                     cbbDocType.EditValue = currentData.DocType;
@@ -151,10 +165,19 @@ namespace KnowledgeSystem.Views._02_StandardsAndTechs._09_ISO14001Docs
 
         private void btnConfirm_ItemClick(object sender, DevExpress.XtraBars.ItemClickEventArgs e)
         {
+            if (eventInfo == EventFormInfo.Create && parentData == null
+                && !Iso209Permission.EnsureCanCreateRootCurrentUser()) return;
+
             if (eventInfo == EventFormInfo.Update && !Iso209Permission.EnsureCanEditCurrentUser()) return;
+
+            var selectedDepartments = cbbDept.Properties.Items.Cast<CheckedListBoxItem>()
+                .Where(item => item.CheckState == CheckState.Checked)
+                .Select(item => item.Value.ToString()).Distinct().ToList();
 
             // Kiểm tra xem đã điền đầy đủ thông tin yêu cầu hay chưa
             bool IsValidate = true;
+            if (eventInfo == EventFormInfo.Create && parentData == null && selectedDepartments.Count == 0)
+                IsValidate = false;
             foreach (var item in lcImpControls)
             {
                 if (string.IsNullOrEmpty(item.Control.Text)) IsValidate = false;
@@ -184,10 +207,9 @@ namespace KnowledgeSystem.Views._02_StandardsAndTechs._09_ISO14001Docs
                 currentData.DocCode = txbDocCode.Text;
                 currentData.DisplayName = txbDisplayName.Text.Trim();
                 currentData.DisplayNameVN = displayNameVN;
-                currentData.IdDept = cbbDept.EditValue.ToString();
+                currentData.IdDept = parentData?.IdDept ?? currentData.IdDept;
                 currentData.IsPaperType = ckPaperType.Checked;
                 currentData.NotifyCycle = Convert.ToInt16(txbNotifyCycle.EditValue?.ToString() ?? "0");
-                currentData.DocType = cbbDocType.Text;
 
                 msg = $"{currentData.DocCode} {currentData.DisplayName}";
                 switch (eventInfo)
@@ -195,7 +217,9 @@ namespace KnowledgeSystem.Views._02_StandardsAndTechs._09_ISO14001Docs
                     case EventFormInfo.Create:
                         currentData.IdParent = parentData?.Id ?? -1;
 
-                        result = dt209_BaseBUS.Instance.Add(currentData) > 0;
+                        result = parentData == null
+                            ? dt209_BaseBUS.Instance.AddRootsForUser(currentData, selectedDepartments, TPConfigs.LoginUser.Id)
+                            : dt209_BaseBUS.Instance.AddForUser(currentData, TPConfigs.LoginUser.Id) > 0;
                         break;
                     case EventFormInfo.Update:
                         result = dt209_BaseBUS.Instance.AddOrUpdate(currentData);

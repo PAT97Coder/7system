@@ -33,6 +33,9 @@ namespace KnowledgeSystem.Views._02_StandardsAndTechs._09_ISO14001Docs
         public uc209_AuditISOMain()
         {
             InitializeComponent();
+            btnAdd.Visibility = Iso209Permission.CanCreateRootCurrentUser()
+                ? DevExpress.XtraBars.BarItemVisibility.Always
+                : DevExpress.XtraBars.BarItemVisibility.Never;
             InitializeMenuItems();
             InitializeIcon();
             CreateRuleGV();
@@ -175,7 +178,6 @@ namespace KnowledgeSystem.Views._02_StandardsAndTechs._09_ISO14001Docs
                 IsDisable = child.IsDisable,
                 DisplayNameVN = child.DisplayNameVN,
                 DocType = child.DocType,
-                IdRecordCode = child.IdRecordCode,
                 Articles = child.Articles,
                 DocumentCategory = child.DocumentCategory,
             }).ToList();
@@ -405,9 +407,8 @@ namespace KnowledgeSystem.Views._02_StandardsAndTechs._09_ISO14001Docs
             LoadData();
         }
 
-        public static void SetIdRecordCodeForFinalNodes(List<dt209_Base> documents)
+        public static void SetDocumentInfoForFinalNodes(List<dt209_Base> documents)
         {
-            // Create a dictionary to map Id to IdRecordCode for quick lookup
             var parents = documents.ToDictionary(d => d.Id);
 
             foreach (var doc in documents)
@@ -415,7 +416,6 @@ namespace KnowledgeSystem.Views._02_StandardsAndTechs._09_ISO14001Docs
                 if (doc.IsFinalNode == true && parents.ContainsKey(doc.IdParent))
                 {
                     var parent = parents[doc.IdParent];
-                    doc.IdRecordCode = parent.IdRecordCode;
                     doc.Articles = parent.Articles;
                     doc.DocumentCategory = parent.DocumentCategory;
                 }
@@ -427,22 +427,16 @@ namespace KnowledgeSystem.Views._02_StandardsAndTechs._09_ISO14001Docs
             using (var handle = SplashScreenManager.ShowOverlayForm(tlsData))
             {
                 baseDatas = dt209_BaseBUS.Instance.GetList().ToList();
-                SetIdRecordCodeForFinalNodes(baseDatas);
+                SetDocumentInfoForFinalNodes(baseDatas);
 
                 var deptsChecked = cbbDepts.Items.Where(r => r.CheckState == CheckState.Checked).Select(r => r.Value).ToList();
-                var records = dt209_RecordCodeBUS.Instance.GetList();
 
                 var result = (from data in baseDatas
                               join dept in depts on data.IdDept equals dept.Id
-                              join record in records on data.IdRecordCode equals record.Id into recordGroup
-                              from record in recordGroup.DefaultIfEmpty()
                               where deptsChecked.Contains(data.IdDept)
-                              let recordNames = (record == null ? "" : record.DisplayName ?? "").Replace("\r", "").Split('\n')
                               select new
                               {
-                                  data, dept, record,
-                                  RecordNameTW = recordNames.Length > 1 ? recordNames[1].Trim() : recordNames[0].Trim(),
-                                  RecordNameVN = recordNames.Length > 1 ? recordNames[0].Trim() : ""
+                                  data, dept
                               }).ToList();
 
                 sourceData.DataSource = result;
@@ -470,7 +464,8 @@ namespace KnowledgeSystem.Views._02_StandardsAndTechs._09_ISO14001Docs
             depts = dm_DeptBUS.Instance.GetList();
             groups = dm_GroupBUS.Instance.GetListByName("ISO14001組");
 
-            groups = (from data in groups
+            if (!Iso209Permission.CanCreateRootCurrentUser())
+                groups = (from data in groups
                       join grp in grpUsrs on data.Id equals grp.IdGroup
                       select data).ToList();
 
@@ -661,6 +656,8 @@ namespace KnowledgeSystem.Views._02_StandardsAndTechs._09_ISO14001Docs
         // Thêm Node
         private void btnAdd_ItemClick(object sender, DevExpress.XtraBars.ItemClickEventArgs e)
         {
+            if (!Iso209Permission.EnsureCanCreateRootCurrentUser()) return;
+
             f209_AddNode fAdd = new f209_AddNode();
             fAdd.eventInfo = EventFormInfo.Create;
             fAdd.formName = "文件";
@@ -678,6 +675,9 @@ namespace KnowledgeSystem.Views._02_StandardsAndTechs._09_ISO14001Docs
 
         private void btnReload_ItemClick(object sender, DevExpress.XtraBars.ItemClickEventArgs e)
         {
+            btnAdd.Visibility = Iso209Permission.CanCreateRootCurrentUser()
+                ? DevExpress.XtraBars.BarItemVisibility.Always
+                : DevExpress.XtraBars.BarItemVisibility.Never;
             isCanEdit = Iso209Permission.CanEditCurrentUser();
             isCanDelete = Iso209Permission.CanDeleteCurrentUser();
             LoadData();
