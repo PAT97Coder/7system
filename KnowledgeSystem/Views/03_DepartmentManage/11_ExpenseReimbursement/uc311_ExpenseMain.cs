@@ -123,6 +123,8 @@ namespace KnowledgeSystem.Views._03_DepartmentManage._11_ExpenseReimbursement
         DXMenuItem itemERP01;
         DXMenuItem itemERP02;
         DXMenuItem itemERP03;
+        DXMenuItem itemERP04;
+        DXMenuItem itemERP05;
         DXMenuItem itemUpdateAddFuel;
         DXMenuItem itemViewFile;
         DXMenuItem itemAddFile;
@@ -147,6 +149,9 @@ namespace KnowledgeSystem.Views._03_DepartmentManage._11_ExpenseReimbursement
             itemERP01 = CreateMenuItem("ERP：一般費用發票輸入", ItemERP01_Click, TPSvgimages.Num1);
             itemERP02 = CreateMenuItem("ERP：車輛稅費繳納管理", ItemERP02_Click, TPSvgimages.Num2);
             itemERP03 = CreateMenuItem("ERP：一般費用報銷輸入", ItemERP03_Click, TPSvgimages.Num3);
+            itemERP04 = CreateMenuItem("ERP：外包發票資料輸入", ItemERP04_Click, TPSvgimages.Num4);
+            itemERP04.BeginGroup = true;
+            itemERP05 = CreateMenuItem("ERP：外包費用報銷資料輸入", ItemERP05_Click, TPSvgimages.Num5);
             itemUpdateAddFuel = CreateMenuItem("車輛：加油資料", ItemUpdateAddFuel_Click, TPSvgimages.UpLevel);
 
             itemAddFile = CreateMenuItem("上傳發票PDF", ItemAddFile_Click, TPSvgimages.UploadFile);
@@ -168,7 +173,7 @@ namespace KnowledgeSystem.Views._03_DepartmentManage._11_ExpenseReimbursement
         private void ItemAddFile_Click(object sender, EventArgs e)
         {
             UploadAttachmentForFocusedInvoice(
-                "PDF files (*.pdf)|*.pdf",
+                "PDF 檔案 (*.pdf)|*.pdf",
                 InvoiceAttachmentThread,
                 invoice => invoice.AttId,
                 (invoice, attachmentId) => invoice.AttId = attachmentId,
@@ -178,7 +183,7 @@ namespace KnowledgeSystem.Views._03_DepartmentManage._11_ExpenseReimbursement
         private void ItemAddFuelPhoto_Click(object sender, EventArgs e)
         {
             UploadAttachmentForFocusedInvoice(
-                "Image files (*.jpg;*.jpeg;*.png)|*.jpg;*.jpeg;*.png",
+                "圖片檔案 (*.jpg;*.jpeg;*.png)|*.jpg;*.jpeg;*.png",
                 FuelPhotoAttachmentThread,
                 invoice => invoice.FuelPhotoAttId,
                 (invoice, attachmentId) => invoice.FuelPhotoAttId = attachmentId,
@@ -1038,6 +1043,111 @@ namespace KnowledgeSystem.Views._03_DepartmentManage._11_ExpenseReimbursement
             }
         }
 
+        private string lastErpTestSequence = "";
+
+        private void btnErpTest_ItemClick(object sender, DevExpress.XtraBars.ItemClickEventArgs e)
+        {
+            if (!dt311_InvoiceBUS.Instance.CanImportFpgFuel(TPConfigs.LoginUser?.Id))
+            {
+                btnErpTest.Visibility = DevExpress.XtraBars.BarItemVisibility.Never;
+                return;
+            }
+            using (var editor = new MemoEdit())
+            {
+                editor.Properties.Appearance.Font = new Font("Microsoft JhengHei UI", 14.25F);
+                editor.Properties.Appearance.ForeColor = Color.Black;
+                editor.Properties.Appearance.Options.UseFont = true;
+                editor.Properties.Appearance.Options.UseForeColor = true;
+                editor.Properties.MaxLength = 100000;
+                editor.Size = new Size(700, 180);
+                var input = XtraInputBox.Show(new XtraInputBoxArgs
+                {
+                    Caption = "ERP 按鍵字串測試",
+                    Prompt = "輸入按鍵字串，例如 A{TAB}B{TAB}VNW0014732{TAB}。\n換行僅供排版；按 Enter 請使用 {ENTER}。",
+                    Editor = editor,
+                    DefaultResponse = lastErpTestSequence,
+                    DefaultButtonIndex = 0
+                });
+                if (input == null) return;
+                lastErpTestSequence = input.ToString();
+                try
+                {
+                    var actions = ContractorInvoiceErp.BuildTestInput(lastErpTestSequence);
+                    MsgBoxAlert();
+                    using (var autoErp = new f311_AutoERP(actions)) autoErp.ShowDialog();
+                }
+                catch (InvalidOperationException ex)
+                {
+                    XtraMessageBox.Show(ex.Message, "提示", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                }
+            }
+        }
+
+        private void ItemERP04_Click(object sender, EventArgs e)
+        {
+            ShowContractorInvoiceErp(false);
+        }
+
+        private void ItemERP05_Click(object sender, EventArgs e)
+        {
+            ShowContractorInvoiceErp(true);
+        }
+
+        private void ShowContractorInvoiceErp(bool reimbursement)
+        {
+            if (gvData.FocusedRowHandle < 0 || !KeyboardHelper.IsEnglishAndCapsOff()) return;
+            var invoices = gvData.GetSelectedRows()
+                .Select(handle => gvData.GetRow(handle) as dynamic)
+                .Select(row => row != null ? row.data as dt311_Invoice : null)
+                .Where(invoice => invoice != null).ToList();
+            try
+            {
+                List<ErpAction> actions;
+                if (reimbursement)
+                {
+                    if (invoices.Count == 0)
+                        throw new InvalidOperationException("請選取要輸入的發票。");
+                    using (var info = new uc311_ContractorReimbursementInfo())
+                    {
+                        if (XtraDialog.Show(info, "外包費用報銷資料", MessageBoxButtons.OKCancel) != DialogResult.OK) return;
+                        actions = ContractorInvoiceErp.BuildReimbursementInput(invoices, TPConfigs.LoginUser?.Id,
+                            info.RelatedNumber, info.Description, info.CostDepartment,
+                            info.SummaryCode, info.EnvironmentCode, info.VoucherCode);
+                    }
+                }
+                else
+                {
+                    if (invoices.Count == 0)
+                        throw new InvalidOperationException("請選取要輸入的發票。");
+                    using (var editor = new TextEdit())
+                    {
+                        editor.Properties.Appearance.Font = new Font("Microsoft JhengHei UI", 14.25F);
+                        editor.Properties.Appearance.ForeColor = Color.Black;
+                        editor.Properties.Appearance.Options.UseFont = true;
+                        editor.Properties.Appearance.Options.UseForeColor = true;
+                        editor.Properties.MaxLength = 255;
+                        var input = XtraInputBox.Show(new XtraInputBoxArgs
+                        {
+                            Caption = "外包發票資料",
+                            Prompt = "品名",
+                            Editor = editor,
+                            DefaultButtonIndex = 0
+                        });
+                        if (input == null) return;
+                        actions = ContractorInvoiceErp.BuildContractorInvoiceInput(invoices, TPConfigs.LoginUser?.Id, input.ToString());
+                    }
+                }
+
+                lastErpTestSequence = string.Concat(actions.Select(action => action.Text));
+                MsgBoxAlert();
+                using (var autoErp = new f311_AutoERP(actions)) autoErp.ShowDialog();
+            }
+            catch (InvalidOperationException ex)
+            {
+                XtraMessageBox.Show(ex.Message, "提示", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            }
+        }
+
         private void ItemERP01_Click(object sender, EventArgs e)
         {
             GridView gridView = gvData;
@@ -1124,6 +1234,10 @@ namespace KnowledgeSystem.Views._03_DepartmentManage._11_ExpenseReimbursement
 
                 invoiceDatas = dt311_InvoiceBUS.Instance.GetListByStartDeptId(idDept2Word);
                 sellerBuyers = dt311_SellerBuyerBUS.Instance.GetList();
+                var itemsByInvoice = dt311_InvoiceItemBUS.Instance.GetListByStartDeptId(idDept2Word)
+                    .GroupBy(item => item.IdInvoice).ToDictionary(group => group.Key, group => group.ToList());
+                var sellerTypeByTax = sellerBuyers.Where(seller => !string.IsNullOrWhiteSpace(seller.Tax))
+                    .GroupBy(seller => seller.Tax).ToDictionary(group => group.Key, group => group.First().Type);
 
                 var displayDatas = (from data in invoiceDatas
                                     join seller in sellerBuyers on data.SellerTax equals seller.Tax
@@ -1132,6 +1246,9 @@ namespace KnowledgeSystem.Views._03_DepartmentManage._11_ExpenseReimbursement
                                         data,
                                         seller,
                                         SellerName = seller.DisplayName,
+                                        FuelQuantity = IsFuelInvoiceForPdf(data, sellerTypeByTax, itemsByInvoice)
+                                            && itemsByInvoice.TryGetValue(data.TransactionID, out List<dt311_InvoiceItem> items)
+                                            ? CalculateInvoiceFuelQuantity(items) : null,
                                     }).ToList();
 
                 sourceData.DataSource = displayDatas;
@@ -1187,7 +1304,27 @@ namespace KnowledgeSystem.Views._03_DepartmentManage._11_ExpenseReimbursement
                     return false;
                 }
 
-                var root = XElement.Parse(xmlString);
+                var root = HDonInvoiceXml.Read(xmlString);
+                var hdon = !string.IsNullOrEmpty(xmlFilePath) ? HDonInvoiceXml.Parse(root) : null;
+                if (hdon != null)
+                {
+                    var invoice = hdon.Invoice;
+                    string preview = $"發票識別碼：{invoice.TransactionID}\n發票字軌：{invoice.InvoiceCode}\n發票號碼：{invoice.InvoiceNumber}\n" +
+                        $"開立日期：{invoice.IssueDate:yyyy/MM/dd}\n賣方：{hdon.Seller.DisplayName}\n" +
+                        $"賣方統編：{invoice.SellerTax}\n買方：{hdon.Buyer.DisplayName}\n" +
+                        $"未稅金額：{invoice.TotalBeforeVAT:N0}\n稅額：{invoice.VATAmount:N0}\n" +
+                        $"含稅金額：{invoice.TotalAfterVAT:N0}\n明細筆數：{hdon.Items.Count}\n\n確認匯入此發票？";
+                    if (XtraMessageBox.Show(preview, "確認匯入 XML", MessageBoxButtons.YesNo,
+                        MessageBoxIcon.Question) != DialogResult.Yes) return false;
+                    string message;
+                    if (!dt311_InvoiceBUS.Instance.ImportHDonXml(xmlString, TPConfigs.LoginUser?.Id, out message))
+                    {
+                        XtraMessageBox.Show(message, "匯入結果", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                        return false;
+                    }
+                    XtraMessageBox.Show("發票已匯入。", "完成", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    return true;
+                }
                 var formats = JObject.Parse(File.ReadAllText(Path.Combine(TPConfigs.Folder311_Template, "invoice_formats.json")));
 
                 string fmtName = DetectFormat(root, formats);
@@ -1557,6 +1694,7 @@ namespace KnowledgeSystem.Views._03_DepartmentManage._11_ExpenseReimbursement
 
         private async void btnAddXmlFile_ItemClick(object sender, DevExpress.XtraBars.ItemClickEventArgs e)
         {
+            if (!btnAddXmlFile.Enabled) return;
             using (OpenFileDialog openFileDialog = new OpenFileDialog())
             {
                 openFileDialog.Title = "選擇 XML 檔案";
@@ -1568,6 +1706,7 @@ namespace KnowledgeSystem.Views._03_DepartmentManage._11_ExpenseReimbursement
                 string filePath = openFileDialog.FileName;
 
                 btnAdd.Enabled = false;
+                btnAddXmlFile.Enabled = false;
                 try
                 {
                     using (var handle = SplashScreenManager.ShowOverlayForm(this))
@@ -1578,6 +1717,7 @@ namespace KnowledgeSystem.Views._03_DepartmentManage._11_ExpenseReimbursement
                 finally
                 {
                     btnAdd.Enabled = true;
+                    btnAddXmlFile.Enabled = true;
                 }
 
                 LoadData();
@@ -1588,6 +1728,7 @@ namespace KnowledgeSystem.Views._03_DepartmentManage._11_ExpenseReimbursement
         {
             btnImportFpgFuel.Visibility = dt311_InvoiceBUS.Instance.CanImportFpgFuel(TPConfigs.LoginUser?.Id)
                 ? DevExpress.XtraBars.BarItemVisibility.Always : DevExpress.XtraBars.BarItemVisibility.Never;
+            btnErpTest.Visibility = btnImportFpgFuel.Visibility;
             gvData.ReadOnlyGridView();
             gvData.KeyDown += GridControlHelper.GridViewCopyCellData_KeyDown;
             gvData.OptionsDetail.AllowOnlyOneMasterRowExpanded = true;
@@ -1652,6 +1793,8 @@ namespace KnowledgeSystem.Views._03_DepartmentManage._11_ExpenseReimbursement
                 e.Menu.Items.Add(itemERP01);
                 e.Menu.Items.Add(itemERP02);
                 e.Menu.Items.Add(itemERP03);
+                e.Menu.Items.Add(itemERP04);
+                e.Menu.Items.Add(itemERP05);
 
                 GridView view = gvData;
                 string typeOfSeller = view.GetRowCellValue(view.FocusedRowHandle, gColSellerType)?.ToString();
@@ -1738,7 +1881,7 @@ namespace KnowledgeSystem.Views._03_DepartmentManage._11_ExpenseReimbursement
                                   select new
                                   {
                                       LicensePlate = data.LicensePlate,
-                                      Date = DateTime.Today.ToString("yyyy/MM/dd"),
+                                      Date = data.IssueDate?.ToString("yyyy/MM/dd") ?? string.Empty,
                                       DateFill = data.BuyerTax,
                                       Odomerter = data.SellerTax,
                                       UserMeter = data.OdometerReading,
@@ -1790,6 +1933,7 @@ namespace KnowledgeSystem.Views._03_DepartmentManage._11_ExpenseReimbursement
                     };
 
                     MiniWord.SaveAsByTemplate(pathExport, pathTemplate, valueData);
+                    WordHelper.Instance.MergeFuelLogCells(pathExport, datas.Count);
                 }
 
                 Process.Start(documentsPath);
@@ -1802,140 +1946,98 @@ namespace KnowledgeSystem.Views._03_DepartmentManage._11_ExpenseReimbursement
 
         private void btnFuelUsageStatistics_ItemClick(object sender, DevExpress.XtraBars.ItemClickEventArgs e)
         {
-            var fuelDatas = dt311_InvoiceBUS.Instance.GetListFuleByStartDeptId(idDept2Word);
-            var vehicles = dt311_VehicleManagementBUS.Instance.GetList();
-            var invoiceItems = dt311_InvoiceItemBUS.Instance.GetList()
-                    .GroupBy(r => r.IdInvoice)
-                    .Select(g => new
-                    {
-                        IdInvoice = g.Key,
-                        Quantity = CalculateInvoiceFuelQuantity(g),
-                        FuelName = g.Select(item => item.DisplayName)
-                            .FirstOrDefault(name => !string.IsNullOrWhiteSpace(name))
-                    })
-                    .ToList();
-
-            var data = (from fuel in fuelDatas
-                        join vehicle in vehicles on fuel.LicensePlate equals vehicle.LicensePlate
-                        join item in invoiceItems on fuel.TransactionID equals item.IdInvoice
-                        select new
-                        {
-                            fuel,
-                            vehicle,
-                            item
-                        }).ToList();
-
-            var dataExcels = (from dt in data
-                              select new
-                              {
-                                  Month = dt.fuel.IssueDate?.Month,
-                                  Date = dt.fuel.IssueDate,
-                                  Invoice = dt.fuel.InvoiceCode + dt.fuel.InvoiceNumber,
-                                  Plate = dt.fuel.LicensePlate,
-                                  Amount = dt.item.Quantity,
-                                  FuelName = !string.IsNullOrWhiteSpace(dt.item.FuelName)
-                                      ? dt.item.FuelName
-                                      : dt.vehicle.FuelType?.Split('/').FirstOrDefault(),
-                                  VehicleType = dt.vehicle.VehicleType.Split('/')[1]
-                              }).OrderBy(r => r.Date).ToList();
-
-            SaveFileDialog saveFile = new SaveFileDialog()
+            int year;
+            using (var editor = new TextEdit
+            {
+                Font = new System.Drawing.Font("Microsoft JhengHei UI", 14.25F),
+                EditValue = DateTime.Today.Year.ToString(CultureInfo.InvariantCulture)
+            })
+            {
+                editor.Properties.MaskSettings.Set("MaskManagerType", typeof(DevExpress.Data.Mask.RegExpMaskManager));
+                editor.Properties.MaskSettings.Set("mask", @"\d{4}");
+                editor.Properties.MaskSettings.Set("isAutoComplete", true);
+                editor.Properties.Mask.UseMaskAsDisplayFormat = true;
+                var args = new XtraInputBoxArgs
+                {
+                    Caption = "\u9078\u64c7\u5e74\u5ea6",
+                    Prompt = "\u8acb\u8f38\u5165\u5e74\u5ea6 (\u683c\u5f0f yyyy)",
+                    Editor = editor,
+                    DefaultButtonIndex = 0,
+                    DefaultResponse = editor.EditValue.ToString()
+                };
+                object result = XtraInputBox.Show(args);
+                if (result == null) return;
+                if (!int.TryParse(result.ToString().Trim(), out year) || year < 1000 || year > 9998)
+                {
+                    XtraMessageBox.Show("\u8acb\u8f38\u5165\u6709\u6548\u7684\u897f\u5143\u56db\u4f4d\u6578\u5e74\u5ea6\u3002", "\u932f\u8aa4", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    return;
+                }
+            }
+            var reportRows = BuildFuelUsageStatisticsRows(year);
+            if (reportRows.Count == 0)
+            {
+                XtraMessageBox.Show($"{year} 年沒有可匯出的燃料資料。", "提示", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                return;
+            }
+            using (var saveFile = new SaveFileDialog
             {
                 RestoreDirectory = true,
-                FileName = $"廠處使用燃料量統計表-{DateTime.Now:yyyyMMddHHmmss}.xlsx",
+                FileName = $"廠處使用燃料量統計表-{year}-{DateTime.Now:yyyyMMddHHmmss}.xlsx",
                 Filter = "Excel 檔案|*.xlsx"
-            };
-            if (saveFile.ShowDialog() != DialogResult.OK) return;
-
-            string pathExport = saveFile.FileName;
-            string pathTemplate = Path.Combine(TPConfigs.Folder311_Template, "fuel_usage_statistics.xlsx");
-
-            File.Copy(pathTemplate, pathExport, true);
-
-            FileInfo newFile = new FileInfo(pathExport);
-            using (ExcelPackage pck = new ExcelPackage(newFile))
+            })
             {
-                foreach (string vehicleType in dataExcels.Select(r => r.VehicleType).Distinct())
+                if (saveFile.ShowDialog() != DialogResult.OK) return;
+                try
                 {
-                    var ws = pck.Workbook.Worksheets[vehicleType];
-                    var excelBySheet = dataExcels.Where(r => r.VehicleType == vehicleType).ToList();
-                    int startRow = 3, endRow = excelBySheet.Count + 2;
-
-                    if (excelBySheet.Count == 0)
-                        continue;
-
-                    for (int row = startRow; row <= endRow; row++)
-                    {
-                        if (row > startRow)
-                        {
-                            ws.Cells[startRow, 1, startRow, 11].Copy(ws.Cells[row, 1, row, 11]);
-                            ws.Row(row).Height = ws.Row(startRow).Height;
-                        }
-
-                        var item = excelBySheet[row - startRow];
-                        ws.Cells[row, 1].Value = TPConfigs.LoginUser.IdDepartment;
-                        ws.Cells[row, 2].Value = row - startRow + 1;
-                        ws.Cells[row, 4].Value = item.Month;
-                        ws.Cells[row, 5].Value = item.Date;
-                        ws.Cells[row, 6].Value = item.Invoice;
-                        ws.Cells[row, 7].Value = item.Plate;
-                        ws.Cells[row, 10].Value = item.FuelName;
-                        ws.Cells[row, 11].Value = item.Amount;
-                    }
-
-                    var reportRange = ws.Cells[startRow, 1, endRow, 11];
-                    reportRange.Style.Font.Name = "Microsoft JhengHei UI";
-                    reportRange.Style.Font.Size = 11;
-                    reportRange.Style.VerticalAlignment = ExcelVerticalAlignment.Center;
-                    reportRange.Style.HorizontalAlignment = ExcelHorizontalAlignment.Center;
-                    reportRange.Style.WrapText = true;
-                    reportRange.Style.Border.Top.Style = ExcelBorderStyle.Thin;
-                    reportRange.Style.Border.Bottom.Style = ExcelBorderStyle.Thin;
-                    reportRange.Style.Border.Left.Style = ExcelBorderStyle.Thin;
-                    reportRange.Style.Border.Right.Style = ExcelBorderStyle.Thin;
-                    ws.Cells[startRow, 5, endRow, 5].Style.Numberformat.Format = "yyyy/mm/dd";
-                    ws.Cells[startRow, 11, endRow, 11].Style.Numberformat.Format = "0.###";
-
-                    ws.Column(1).Width = 12;
-                    ws.Column(2).Width = 8;
-                    ws.Column(4).Width = 10;
-                    ws.Column(5).Width = 14;
-                    ws.Column(6).Width = 22;
-                    ws.Column(7).Width = 16;
-                    ws.Column(10).Width = 24;
-                    ws.Column(11).Width = 16;
-                    ws.View.ShowGridLines = false;
-                    ws.View.ZoomScale = 90;
-                    ws.View.FreezePanes(startRow, 1);
-                    ws.PrinterSettings.Orientation = eOrientation.Landscape;
-                    ws.PrinterSettings.FitToPage = true;
-                    ws.PrinterSettings.FitToWidth = 1;
-                    ws.PrinterSettings.FitToHeight = 0;
-                    ws.PrinterSettings.PrintArea = ws.Cells[1, 1, endRow, 11];
-
-                    List<int> cols = new List<int>() { 1, 4 };
-                    foreach (int col in cols)
-                    {
-                        int mergeStart = startRow;
-                        for (int row = startRow + 1; row <= endRow + 1; row++)
-                        {
-                            var curr = ws.Cells[row, col].Text;
-                            var prev = ws.Cells[mergeStart, col].Text;
-
-                            if (curr != prev || row == endRow + 1)
-                            {
-                                if (row - 1 > mergeStart)
-                                    ws.Cells[mergeStart, col, row - 1, col].Merge = true;
-                                mergeStart = row;
-                            }
-                        }
-                    }
+                    string templatePath = Path.Combine(TPConfigs.Folder311_Template, "fuel_usage_statistics.xlsx");
+                    string departments = string.Join("、", reportRows.Select(row => row.Department).Distinct().OrderBy(value => value));
+                    FuelUsageStatisticsExporter.Export(templatePath, saveFile.FileName, year, departments, reportRows);
+                    Process.Start(saveFile.FileName);
                 }
-
-                pck.Save();
+                catch (Exception ex)
+                {
+                    XtraMessageBox.Show(ex.Message, "匯出失敗", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                }
             }
+        }
 
-            Process.Start(pathExport);
+        private List<FuelUsageDetail> BuildFuelUsageStatisticsRows(int year)
+        {
+            var fuelDatas = dt311_InvoiceBUS.Instance.GetListFuleByStartDeptId(idDept2Word, year);
+            var vehicles = dt311_VehicleManagementBUS.Instance.GetList();
+            var itemsByInvoice = dt311_InvoiceItemBUS.Instance.GetListByStartDeptId(idDept2Word)
+                .GroupBy(item => item.IdInvoice).ToDictionary(group => group.Key, group => group.ToList());
+            var sellerTypeByTax = dt311_SellerBuyerBUS.Instance.GetList()
+                .Where(seller => !string.IsNullOrWhiteSpace(seller.Tax)).GroupBy(seller => seller.Tax)
+                .ToDictionary(group => group.Key, group => group.First().Type);
+            var reportRows = new List<FuelUsageDetail>();
+            foreach (var invoice in fuelDatas.Where(invoice => IsFuelInvoiceForPdf(invoice, sellerTypeByTax, itemsByInvoice)))
+            {
+                var vehicle = vehicles.FirstOrDefault(item => item.LicensePlate == invoice.LicensePlate);
+                itemsByInvoice.TryGetValue(invoice.TransactionID, out List<dt311_InvoiceItem> items);
+                var fuelItems = (items ?? new List<dt311_InvoiceItem>()).Where(item => IsFuelItemDisplayName(item.DisplayName)).ToList();
+                var quantityItems = fuelItems.Count > 0 ? fuelItems : items;
+                string itemName = quantityItems?.Select(item => item.DisplayName).FirstOrDefault(name => !string.IsNullOrWhiteSpace(name));
+                reportRows.Add(new FuelUsageDetail
+                {
+                    Department = invoice.IdDept,
+                    Date = invoice.IssueDate.Value,
+                    Invoice = invoice.InvoiceCode + invoice.InvoiceNumber,
+                    Plate = invoice.LicensePlate,
+                    Quantity = CalculateInvoiceFuelQuantity(quantityItems),
+                    FuelCategory = GetFuelUsageCategoryName(null, itemName) ?? GetFuelUsageCategoryName(vehicle?.FuelType, null),
+                    FuelName = itemName,
+                    VehicleType = GetFuelUsageWorksheetName(vehicle?.VehicleType)
+                });
+            }
+            return reportRows;
+        }
+
+        private static string GetFuelUsageWorksheetName(string vehicleType)
+        {
+            var parts = (vehicleType ?? string.Empty).Split('/');
+            string name = parts.Length > 1 ? parts[1].Trim() : parts[0].Trim();
+            return name;
         }
 
         private void btnFillFuelTablePdf_ItemClick(object sender, DevExpress.XtraBars.ItemClickEventArgs e)

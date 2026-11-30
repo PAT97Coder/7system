@@ -116,7 +116,7 @@ namespace KnowledgeSystem.Views._03_DepartmentManage._11_ExpenseReimbursement
             var erpActionsByStep = erpActions.Where(r => r.Step == step).ToList();
             if (erpActionsByStep == null || erpActionsByStep.Count == 0)
             {
-                XtraMessageBox.Show("Dữ liệu trống!", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                XtraMessageBox.Show("沒有可輸入的資料。", "錯誤", MessageBoxButtons.OK, MessageBoxIcon.Error);
                 return;
             }
 
@@ -151,7 +151,16 @@ namespace KnowledgeSystem.Views._03_DepartmentManage._11_ExpenseReimbursement
                     // ⌨️ Xử lý hành động gửi phím
                     else if (!string.IsNullOrEmpty(action.Text))
                     {
-                        SendKeys.SendWait(action.Text);
+                        try
+                        {
+                            SendKeys.SendWait(action.Text);
+                        }
+                        catch (ArgumentException ex)
+                        {
+                            XtraMessageBox.Show("按鍵字串格式不正確：\n" + ex.Message, "輸入錯誤",
+                                MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                            return;
+                        }
                     }
 
                     // ⏳ Tạm dừng giữa các hành động
