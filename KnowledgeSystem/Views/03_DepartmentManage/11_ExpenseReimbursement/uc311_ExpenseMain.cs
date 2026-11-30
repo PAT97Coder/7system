@@ -123,6 +123,8 @@ namespace KnowledgeSystem.Views._03_DepartmentManage._11_ExpenseReimbursement
         DXMenuItem itemERP01;
         DXMenuItem itemERP02;
         DXMenuItem itemERP03;
+        DXMenuItem itemERP04;
+        DXMenuItem itemERP05;
         DXMenuItem itemUpdateAddFuel;
         DXMenuItem itemViewFile;
         DXMenuItem itemAddFile;
@@ -147,6 +149,9 @@ namespace KnowledgeSystem.Views._03_DepartmentManage._11_ExpenseReimbursement
             itemERP01 = CreateMenuItem("ERP：一般費用發票輸入", ItemERP01_Click, TPSvgimages.Num1);
             itemERP02 = CreateMenuItem("ERP：車輛稅費繳納管理", ItemERP02_Click, TPSvgimages.Num2);
             itemERP03 = CreateMenuItem("ERP：一般費用報銷輸入", ItemERP03_Click, TPSvgimages.Num3);
+            itemERP04 = CreateMenuItem("ERP：外包發票資料輸入", ItemERP04_Click, TPSvgimages.Num4);
+            itemERP04.BeginGroup = true;
+            itemERP05 = CreateMenuItem("ERP：外包費用報銷資料輸入", ItemERP05_Click, TPSvgimages.Num5);
             itemUpdateAddFuel = CreateMenuItem("車輛：加油資料", ItemUpdateAddFuel_Click, TPSvgimages.UpLevel);
 
             itemAddFile = CreateMenuItem("上傳發票PDF", ItemAddFile_Click, TPSvgimages.UploadFile);
@@ -168,7 +173,7 @@ namespace KnowledgeSystem.Views._03_DepartmentManage._11_ExpenseReimbursement
         private void ItemAddFile_Click(object sender, EventArgs e)
         {
             UploadAttachmentForFocusedInvoice(
-                "PDF files (*.pdf)|*.pdf",
+                "PDF 檔案 (*.pdf)|*.pdf",
                 InvoiceAttachmentThread,
                 invoice => invoice.AttId,
                 (invoice, attachmentId) => invoice.AttId = attachmentId,
@@ -178,7 +183,7 @@ namespace KnowledgeSystem.Views._03_DepartmentManage._11_ExpenseReimbursement
         private void ItemAddFuelPhoto_Click(object sender, EventArgs e)
         {
             UploadAttachmentForFocusedInvoice(
-                "Image files (*.jpg;*.jpeg;*.png)|*.jpg;*.jpeg;*.png",
+                "圖片檔案 (*.jpg;*.jpeg;*.png)|*.jpg;*.jpeg;*.png",
                 FuelPhotoAttachmentThread,
                 invoice => invoice.FuelPhotoAttId,
                 (invoice, attachmentId) => invoice.FuelPhotoAttId = attachmentId,
@@ -1038,6 +1043,109 @@ namespace KnowledgeSystem.Views._03_DepartmentManage._11_ExpenseReimbursement
             }
         }
 
+        private string lastErpTestSequence = "";
+
+        private void btnErpTest_ItemClick(object sender, DevExpress.XtraBars.ItemClickEventArgs e)
+        {
+            if (!dt311_InvoiceBUS.Instance.CanImportFpgFuel(TPConfigs.LoginUser?.Id))
+            {
+                btnErpTest.Visibility = DevExpress.XtraBars.BarItemVisibility.Never;
+                return;
+            }
+            using (var editor = new MemoEdit())
+            {
+                editor.Properties.Appearance.Font = new Font("Microsoft JhengHei UI", 14.25F);
+                editor.Properties.Appearance.ForeColor = Color.Black;
+                editor.Properties.Appearance.Options.UseFont = true;
+                editor.Properties.Appearance.Options.UseForeColor = true;
+                editor.Properties.MaxLength = 100000;
+                editor.Size = new Size(700, 180);
+                var input = XtraInputBox.Show(new XtraInputBoxArgs
+                {
+                    Caption = "ERP 按鍵字串測試",
+                    Prompt = "輸入按鍵字串，例如 A{TAB}B{TAB}VNW0014732{TAB}。\n換行僅供排版；按 Enter 請使用 {ENTER}。",
+                    Editor = editor,
+                    DefaultResponse = lastErpTestSequence,
+                    DefaultButtonIndex = 0
+                });
+                if (input == null) return;
+                lastErpTestSequence = input.ToString();
+                try
+                {
+                    var actions = ContractorInvoiceErp.BuildTestInput(lastErpTestSequence);
+                    MsgBoxAlert();
+                    using (var autoErp = new f311_AutoERP(actions)) autoErp.ShowDialog();
+                }
+                catch (InvalidOperationException ex)
+                {
+                    XtraMessageBox.Show(ex.Message, "提示", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                }
+            }
+        }
+
+        private void ItemERP04_Click(object sender, EventArgs e)
+        {
+            ShowContractorInvoiceErp(false);
+        }
+
+        private void ItemERP05_Click(object sender, EventArgs e)
+        {
+            ShowContractorInvoiceErp(true);
+        }
+
+        private void ShowContractorInvoiceErp(bool reimbursement)
+        {
+            if (gvData.FocusedRowHandle < 0 || !KeyboardHelper.IsEnglishAndCapsOff()) return;
+            var invoices = gvData.GetSelectedRows()
+                .Select(handle => gvData.GetRow(handle) as dynamic)
+                .Select(row => row != null ? row.data as dt311_Invoice : null)
+                .Where(invoice => invoice != null).ToList();
+            try
+            {
+                List<ErpAction> actions;
+                if (reimbursement)
+                {
+                    if (invoices.Count == 0)
+                        throw new InvalidOperationException("請選取要輸入的發票。");
+                    using (var info = new uc311_ContractorReimbursementInfo())
+                    {
+                        if (XtraDialog.Show(info, "外包費用報銷資料", MessageBoxButtons.OKCancel) != DialogResult.OK) return;
+                        actions = ContractorInvoiceErp.BuildReimbursementInput(invoices, TPConfigs.LoginUser?.Id,
+                            info.RelatedNumber, info.Description);
+                    }
+                }
+                else
+                {
+                    if (invoices.Count == 0)
+                        throw new InvalidOperationException("請選取要輸入的發票。");
+                    using (var editor = new TextEdit())
+                    {
+                        editor.Properties.Appearance.Font = new Font("Microsoft JhengHei UI", 14.25F);
+                        editor.Properties.Appearance.ForeColor = Color.Black;
+                        editor.Properties.Appearance.Options.UseFont = true;
+                        editor.Properties.Appearance.Options.UseForeColor = true;
+                        editor.Properties.MaxLength = 255;
+                        var input = XtraInputBox.Show(new XtraInputBoxArgs
+                        {
+                            Caption = "外包發票資料",
+                            Prompt = "品名",
+                            Editor = editor,
+                            DefaultButtonIndex = 0
+                        });
+                        if (input == null) return;
+                        actions = ContractorInvoiceErp.BuildContractorInvoiceInput(invoices, TPConfigs.LoginUser?.Id, input.ToString());
+                    }
+                }
+
+                MsgBoxAlert();
+                using (var autoErp = new f311_AutoERP(actions)) autoErp.ShowDialog();
+            }
+            catch (InvalidOperationException ex)
+            {
+                XtraMessageBox.Show(ex.Message, "提示", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            }
+        }
+
         private void ItemERP01_Click(object sender, EventArgs e)
         {
             GridView gridView = gvData;
@@ -1194,7 +1302,27 @@ namespace KnowledgeSystem.Views._03_DepartmentManage._11_ExpenseReimbursement
                     return false;
                 }
 
-                var root = XElement.Parse(xmlString);
+                var root = HDonInvoiceXml.Read(xmlString);
+                var hdon = !string.IsNullOrEmpty(xmlFilePath) ? HDonInvoiceXml.Parse(root) : null;
+                if (hdon != null)
+                {
+                    var invoice = hdon.Invoice;
+                    string preview = $"發票識別碼：{invoice.TransactionID}\n發票字軌：{invoice.InvoiceCode}\n發票號碼：{invoice.InvoiceNumber}\n" +
+                        $"開立日期：{invoice.IssueDate:yyyy/MM/dd}\n賣方：{hdon.Seller.DisplayName}\n" +
+                        $"賣方統編：{invoice.SellerTax}\n買方：{hdon.Buyer.DisplayName}\n" +
+                        $"未稅金額：{invoice.TotalBeforeVAT:N0}\n稅額：{invoice.VATAmount:N0}\n" +
+                        $"含稅金額：{invoice.TotalAfterVAT:N0}\n明細筆數：{hdon.Items.Count}\n\n確認匯入此發票？";
+                    if (XtraMessageBox.Show(preview, "確認匯入 XML", MessageBoxButtons.YesNo,
+                        MessageBoxIcon.Question) != DialogResult.Yes) return false;
+                    string message;
+                    if (!dt311_InvoiceBUS.Instance.ImportHDonXml(xmlString, TPConfigs.LoginUser?.Id, out message))
+                    {
+                        XtraMessageBox.Show(message, "匯入結果", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                        return false;
+                    }
+                    XtraMessageBox.Show("發票已匯入。", "完成", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    return true;
+                }
                 var formats = JObject.Parse(File.ReadAllText(Path.Combine(TPConfigs.Folder311_Template, "invoice_formats.json")));
 
                 string fmtName = DetectFormat(root, formats);
@@ -1564,6 +1692,7 @@ namespace KnowledgeSystem.Views._03_DepartmentManage._11_ExpenseReimbursement
 
         private async void btnAddXmlFile_ItemClick(object sender, DevExpress.XtraBars.ItemClickEventArgs e)
         {
+            if (!btnAddXmlFile.Enabled) return;
             using (OpenFileDialog openFileDialog = new OpenFileDialog())
             {
                 openFileDialog.Title = "選擇 XML 檔案";
@@ -1575,6 +1704,7 @@ namespace KnowledgeSystem.Views._03_DepartmentManage._11_ExpenseReimbursement
                 string filePath = openFileDialog.FileName;
 
                 btnAdd.Enabled = false;
+                btnAddXmlFile.Enabled = false;
                 try
                 {
                     using (var handle = SplashScreenManager.ShowOverlayForm(this))
@@ -1585,6 +1715,7 @@ namespace KnowledgeSystem.Views._03_DepartmentManage._11_ExpenseReimbursement
                 finally
                 {
                     btnAdd.Enabled = true;
+                    btnAddXmlFile.Enabled = true;
                 }
 
                 LoadData();
@@ -1595,6 +1726,7 @@ namespace KnowledgeSystem.Views._03_DepartmentManage._11_ExpenseReimbursement
         {
             btnImportFpgFuel.Visibility = dt311_InvoiceBUS.Instance.CanImportFpgFuel(TPConfigs.LoginUser?.Id)
                 ? DevExpress.XtraBars.BarItemVisibility.Always : DevExpress.XtraBars.BarItemVisibility.Never;
+            btnErpTest.Visibility = btnImportFpgFuel.Visibility;
             gvData.ReadOnlyGridView();
             gvData.KeyDown += GridControlHelper.GridViewCopyCellData_KeyDown;
             gvData.OptionsDetail.AllowOnlyOneMasterRowExpanded = true;
@@ -1659,6 +1791,8 @@ namespace KnowledgeSystem.Views._03_DepartmentManage._11_ExpenseReimbursement
                 e.Menu.Items.Add(itemERP01);
                 e.Menu.Items.Add(itemERP02);
                 e.Menu.Items.Add(itemERP03);
+                e.Menu.Items.Add(itemERP04);
+                e.Menu.Items.Add(itemERP05);
 
                 GridView view = gvData;
                 string typeOfSeller = view.GetRowCellValue(view.FocusedRowHandle, gColSellerType)?.ToString();

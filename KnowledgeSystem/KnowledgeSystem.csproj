@@ -273,6 +273,7 @@
     <Compile Include="Helpers\FuelUsageStatisticsExporter.cs" />
     <Compile Include="Helpers\ContractorAcceptanceWorkbook.cs" />
     <Compile Include="Helpers\ContractorAcceptanceErp.cs" />
+    <Compile Include="Helpers\ContractorInvoiceErp.cs" />
     <Compile Include="Program.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
     <Compile Include="Views\00_Generals\f00_AdminChangeUser.cs">
@@ -1040,6 +1041,12 @@
     </Compile>
     <Compile Include="Views\03_DepartmentManage\11_ExpenseReimbursement\uc311_MoreInfo.cs">
       <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="Views\03_DepartmentManage\11_ExpenseReimbursement\uc311_ContractorReimbursementInfo.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="Views\03_DepartmentManage\11_ExpenseReimbursement\uc311_ContractorReimbursementInfo.Designer.cs">
+      <DependentUpon>uc311_ContractorReimbursementInfo.cs</DependentUpon>
     </Compile>
     <Compile Include="Views\03_DepartmentManage\11_ExpenseReimbursement\uc311_MoreInfo.Designer.cs">
       <DependentUpon>uc311_MoreInfo.cs</DependentUpon>

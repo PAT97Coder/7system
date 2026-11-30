@@ -241,6 +241,60 @@ namespace BusinessLayer
             }
         }
 
+        public bool ImportHDonXml(string xml, string userId, out string message)
+        {
+            message = null;
+            try
+            {
+                var parsed = HDonInvoiceXml.Parse(HDonInvoiceXml.Read(xml));
+                if (parsed == null) { message = "不支援此發票 XML 格式。"; return false; }
+                userId = (userId ?? "").Trim().ToUpperInvariant();
+                using (var context = new DBDocumentManagementSystemEntities())
+                using (var transaction = context.Database.BeginTransaction(System.Data.IsolationLevel.Serializable))
+                {
+                    if (!HasFpgImportPermission(context, userId))
+                    {
+                        message = "您沒有匯入發票的權限。";
+                        return false;
+                    }
+                    var actor = context.dm_User.Single(u => u.Id == userId);
+                    if (string.IsNullOrWhiteSpace(actor.IdDepartment) || actor.IdDepartment.Length < 2)
+                    {
+                        message = "使用者部門資料不完整，無法匯入。";
+                        return false;
+                    }
+                    var invoice = parsed.Invoice;
+                    var existingNumbers = context.dt311_Invoice
+                        .Where(i => i.SellerTax == invoice.SellerTax && i.InvoiceCode == invoice.InvoiceCode)
+                        .Select(i => i.InvoiceNumber).ToList();
+                    if (existingNumbers.Any(n => HDonInvoiceXml.NormalizeNumber(n) == HDonInvoiceXml.NormalizeNumber(invoice.InvoiceNumber))
+                        || context.dt311_Invoice.Any(i => i.TransactionID == invoice.TransactionID))
+                    {
+                        message = "此賣方、發票字軌及號碼已存在，未重複匯入。";
+                        return false;
+                    }
+                    invoice.IdDept = actor.IdDepartment.Substring(0, 2);
+                    invoice.CreateBy = userId;
+                    foreach (var party in new[] { parsed.Seller, parsed.Buyer })
+                    {
+                        var existing = context.dt311_SellerBuyer.Find(party.Tax);
+                        if (existing == null) context.dt311_SellerBuyer.Add(party);
+                    }
+                    context.dt311_Invoice.Add(invoice);
+                    context.dt311_InvoiceItem.AddRange(parsed.Items);
+                    context.SaveChanges();
+                    transaction.Commit();
+                    return true;
+                }
+            }
+            catch (Exception ex)
+            {
+                logger.Error(MethodBase.GetCurrentMethod().ReflectedType.Name, ex.ToString());
+                message = "匯入發票失敗：" + ex.Message;
+                return false;
+            }
+        }
+
         // Dùng quyền mở chức năng hóa đơn hiện có, không tạo mã quyền song song.
         public bool CanImportFpgFuel(string userId)
         {

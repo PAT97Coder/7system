@@ -73,6 +73,7 @@
             this.barManagerTP = new DevExpress.XtraBars.BarManager(this.components);
             this.bar2 = new DevExpress.XtraBars.Bar();
             this.btnImportFpgFuel = new DevExpress.XtraBars.BarButtonItem();
+            this.btnErpTest = new DevExpress.XtraBars.BarButtonItem();
             this.btnAdd = new DevExpress.XtraBars.BarButtonItem();
             this.btnAddXmlFile = new DevExpress.XtraBars.BarButtonItem();
             this.btnReload = new DevExpress.XtraBars.BarButtonItem();
@@ -128,6 +129,9 @@
             this.gridColumn24});
             this.gvDetail.GridControl = this.gcData;
             this.gvDetail.Name = "gvDetail";
+            this.gvDetail.OptionsBehavior.AutoPopulateColumns = false;
+            this.gvDetail.OptionsBehavior.Editable = false;
+            this.gvDetail.OptionsSelection.EnableAppearanceFocusedCell = false;
             this.gvDetail.OptionsCustomization.AllowGroup = false;
             this.gvDetail.OptionsCustomization.AllowQuickHideColumns = false;
             this.gvDetail.OptionsCustomization.AllowSort = false;
@@ -138,7 +142,8 @@
             // 
             // gridColumn10
             // 
-            this.gridColumn10.Caption = "Id";
+            this.gridColumn10.Caption = "識別碼";
+            this.gridColumn10.OptionsColumn.ShowInCustomizationForm = false;
             this.gridColumn10.FieldName = "Id";
             this.gridColumn10.Name = "gridColumn10";
             // 
@@ -163,6 +168,8 @@
             this.gridColumn17.Name = "gridColumn17";
             this.gridColumn17.Visible = true;
             this.gridColumn17.VisibleIndex = 1;
+            this.gridColumn17.Width = 480;
+            this.gridColumn17.MaxWidth = 600;
             // 
             // gridColumn18
             // 
@@ -175,6 +182,7 @@
             // gridColumn19
             // 
             this.gridColumn19.Caption = "數量";
+            this.gridColumn19.DisplayFormat.FormatString = "#,##0.###";
             this.gridColumn19.DisplayFormat.FormatType = DevExpress.Utils.FormatType.Numeric;
             this.gridColumn19.FieldName = "Quantity";
             this.gridColumn19.Name = "gridColumn19";
@@ -203,7 +211,7 @@
             // 
             // gridColumn22
             // 
-            this.gridColumn22.Caption = "VAT稅率";
+            this.gridColumn22.Caption = "增值稅率";
             this.gridColumn22.FieldName = "VATRate";
             this.gridColumn22.Name = "gridColumn22";
             this.gridColumn22.Visible = true;
@@ -211,7 +219,7 @@
             // 
             // gridColumn23
             // 
-            this.gridColumn23.Caption = "VAT稅額";
+            this.gridColumn23.Caption = "增值稅額";
             this.gridColumn23.DisplayFormat.FormatString = "#,##0.##";
             this.gridColumn23.DisplayFormat.FormatType = DevExpress.Utils.FormatType.Numeric;
             this.gridColumn23.FieldName = "VATAmount";
@@ -226,6 +234,7 @@
             this.gridColumn24.Name = "gridColumn24";
             this.gridColumn24.Visible = true;
             this.gridColumn24.VisibleIndex = 8;
+            this.gridColumn24.MaxWidth = 300;
             // 
             // gcData
             // 
@@ -235,7 +244,7 @@
             this.gcData.EmbeddedNavigator.Buttons.EndEdit.Visible = false;
             this.gcData.EmbeddedNavigator.Buttons.Remove.Visible = false;
             gridLevelNode1.LevelTemplate = this.gvDetail;
-            gridLevelNode1.RelationName = "Detail";
+            gridLevelNode1.RelationName = "明細";
             this.gcData.LevelTree.Nodes.AddRange(new DevExpress.XtraGrid.GridLevelNode[] {
             gridLevelNode1});
             this.gcData.Location = new System.Drawing.Point(12, 12);
@@ -563,9 +572,10 @@
             this.btnFuelUsageStatistics,
             this.btnFillFuelTablePdf,
             this.btnFuelUsageStatisticsChart,
-            this.btnImportFpgFuel});
+            this.btnImportFpgFuel,
+            this.btnErpTest});
             this.barManagerTP.MainMenu = this.bar2;
-            this.barManagerTP.MaxItemId = 24;
+            this.barManagerTP.MaxItemId = 25;
             this.btnReload.ImageOptions.SvgImage = KnowledgeSystem.Helpers.TPSvgimages.Reload;
             this.barSubExcel.ImageOptions.SvgImage = KnowledgeSystem.Helpers.TPSvgimages.Excel;
             this.btnFillFuelTable.ImageOptions.SvgImage = KnowledgeSystem.Helpers.TPSvgimages.Num1;
@@ -616,6 +626,16 @@
             this.btnImportFpgFuel.PaintStyle = DevExpress.XtraBars.BarItemPaintStyle.CaptionGlyph;
             this.btnImportFpgFuel.Visibility = DevExpress.XtraBars.BarItemVisibility.Never;
             this.btnImportFpgFuel.ItemClick += new DevExpress.XtraBars.ItemClickEventHandler(this.btnImportFpgFuel_ItemClick);
+            this.bar2.AddItem(this.btnErpTest);
+            this.btnErpTest.Alignment = DevExpress.XtraBars.BarItemLinkAlignment.Right;
+            this.btnErpTest.Caption = "ERP 測試";
+            this.btnErpTest.Id = 24;
+            this.btnErpTest.Name = "btnErpTest";
+            this.btnErpTest.ImageOptions.SvgImage = KnowledgeSystem.Helpers.TPSvgimages.Edit;
+            this.btnErpTest.ImageOptions.SvgImageSize = new System.Drawing.Size(32, 32);
+            this.btnErpTest.PaintStyle = DevExpress.XtraBars.BarItemPaintStyle.CaptionGlyph;
+            this.btnErpTest.Visibility = DevExpress.XtraBars.BarItemVisibility.Never;
+            this.btnErpTest.ItemClick += new DevExpress.XtraBars.ItemClickEventHandler(this.btnErpTest_ItemClick);
             this.btnAdd.Caption = "新增【線上】";
             this.btnAdd.Id = 0;
             this.btnAdd.ImageOptions.SvgImage = ((DevExpress.Utils.Svg.SvgImage)(resources.GetObject("btnAdd.ImageOptions.SvgImage")));
@@ -844,6 +864,7 @@
         private DevExpress.XtraBars.BarManager barManagerTP;
         private DevExpress.XtraBars.Bar bar2;
         private DevExpress.XtraBars.BarButtonItem btnImportFpgFuel;
+        private DevExpress.XtraBars.BarButtonItem btnErpTest;
         private DevExpress.XtraBars.BarButtonItem btnAdd;
         private DevExpress.XtraBars.BarButtonItem btnReload;
         private DevExpress.XtraBars.BarDockControl barDockControlTop;
