@@ -38,7 +38,7 @@
             this.barDockControlLeft = new DevExpress.XtraBars.BarDockControl();
             this.barDockControlRight = new DevExpress.XtraBars.BarDockControl();
             this.layoutControl1 = new DevExpress.XtraLayout.LayoutControl();
-            this.cbbDept = new DevExpress.XtraEditors.ComboBoxEdit();
+            this.cbbDept = new DevExpress.XtraEditors.CheckedComboBoxEdit();
             this.ckPaperType = new DevExpress.XtraEditors.CheckEdit();
             this.txbDisplayName = new DevExpress.XtraEditors.TextEdit();
             this.txbDocCode = new DevExpress.XtraEditors.TextEdit();
@@ -174,6 +174,7 @@
             this.layoutControl1.Controls.Add(this.txbNotifyCycle);
             this.layoutControl1.Controls.Add(this.txbDisplayNameVN);
             this.layoutControl1.Controls.Add(this.cbbDocType);
+            this.layoutControl1.HiddenItems.AddRange(new DevExpress.XtraLayout.BaseLayoutItem[] { this.lcDocType });
             this.layoutControl1.Controls.Add(this.txbArticles);
             this.layoutControl1.Dock = System.Windows.Forms.DockStyle.Fill;
             this.layoutControl1.Location = new System.Drawing.Point(0, 49);
@@ -197,6 +198,7 @@
             this.cbbDept.Properties.Buttons.AddRange(new DevExpress.XtraEditors.Controls.EditorButton[] {
             new DevExpress.XtraEditors.Controls.EditorButton(DevExpress.XtraEditors.Controls.ButtonPredefines.Combo)});
             this.cbbDept.Properties.TextEditStyle = DevExpress.XtraEditors.Controls.TextEditStyles.DisableTextEditor;
+            this.cbbDept.Properties.SelectAllItemCaption = "全選";
             this.cbbDept.Size = new System.Drawing.Size(120, 32);
             this.cbbDept.StyleController = this.layoutControl1;
             this.cbbDept.TabIndex = 15;
@@ -325,15 +327,14 @@
             this.lcDocumentCategory.AllowHtmlStringInCaption = true;
             this.lcDocumentCategory.AppearanceItemCaption.Font = new System.Drawing.Font("Microsoft JhengHei UI", 14.25F);
             this.lcDocumentCategory.AppearanceItemCaption.Options.UseFont = true;
-            this.lcDocumentCategory.Location = new System.Drawing.Point(310, 108);
-            this.lcDocumentCategory.Size = new System.Drawing.Size(200, 36);
+            this.lcDocumentCategory.Location = new System.Drawing.Point(0, 144);
+            this.lcDocumentCategory.Size = new System.Drawing.Size(212, 36);
             this.Root.EnableIndentsWithoutBorders = DevExpress.Utils.DefaultBoolean.True;
             this.Root.GroupBordersVisible = false;
             this.Root.Items.AddRange(new DevExpress.XtraLayout.BaseLayoutItem[] {
             this.lcNotifyCycle,
             this.lcDept,
             this.lcDocCode,
-            this.lcDocType,
             this.layoutControlItem3,
             this.lcDisplayNameVN,
             this.lcDisplayName,
@@ -408,6 +409,7 @@
             this.lcDocType.Location = new System.Drawing.Point(0, 144);
             this.lcDocType.AllowHtmlStringInCaption = true;
             this.lcDocType.Name = "lcDocType";
+            this.lcDocType.Visibility = DevExpress.XtraLayout.Utils.LayoutVisibility.Never;
             this.lcDocType.Size = new System.Drawing.Size(212, 36);
             this.lcDocType.Text = "文件類";
             this.lcDocType.TextSize = new System.Drawing.Size(76, 24);
@@ -468,7 +470,7 @@
             this.lcArticles.Location = new System.Drawing.Point(0, 108);
             this.lcArticles.AllowHtmlStringInCaption = true;
             this.lcArticles.Name = "lcArticles";
-            this.lcArticles.Size = new System.Drawing.Size(310, 36);
+            this.lcArticles.Size = new System.Drawing.Size(510, 36);
             this.lcArticles.Text = "對應條文";
             this.lcArticles.TextSize = new System.Drawing.Size(76, 24);
             // 
@@ -538,7 +540,7 @@
         private DevExpress.XtraEditors.CheckEdit ckPaperType;
         private DevExpress.XtraLayout.LayoutControlItem lcDocType;
         private DevExpress.XtraLayout.LayoutControlItem layoutControlItem3;
-        private DevExpress.XtraEditors.ComboBoxEdit cbbDept;
+        private DevExpress.XtraEditors.CheckedComboBoxEdit cbbDept;
         private DevExpress.XtraLayout.LayoutControlItem lcDept;
         private DevExpress.XtraEditors.TextEdit txbDisplayNameVN;
         private DevExpress.XtraLayout.LayoutControlItem lcDisplayNameVN;

@@ -57,7 +57,6 @@ namespace KnowledgeSystem.Views._02_StandardsAndTechs._09_ISO14001Docs
                               select data.IdDept).ToList();
 
             users = dm_UserBUS.Instance.GetList();
-            var records = dt209_RecordCodeBUS.Instance.GetList();
 
             var baseRecords = dt209_BaseBUS.Instance.GetList()
                 .Where(r => deptAccess.Contains(r.IdDept) && r.NotifyCycle != 0 && r.IsDisable != true).ToList();
@@ -111,12 +110,10 @@ namespace KnowledgeSystem.Views._02_StandardsAndTechs._09_ISO14001Docs
                             } into dt
                             group dt by dt.category.IdParent into dtg
                             let parentCategory = baseRecords.FirstOrDefault(r => r.Id == dtg.Key)
-                            let parentRecordCode = records.FirstOrDefault(r => r.Id == parentCategory.IdRecordCode)
                             select new
                             {
                                 Key = dtg.Key,
                                 category = parentCategory,
-                                recordCode = parentRecordCode,
                                 detailData = dtg.Select(r => new
                                 {
                                     Year = dtg.First().category.DisplayName,

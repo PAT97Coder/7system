@@ -90,7 +90,6 @@ namespace DataAccessLayer
         public virtual DbSet<dt201_Base> dt201_Base { get; set; }
         public virtual DbSet<dt209_Base> dt209_Base { get; set; }
         public virtual DbSet<dt201_RecordCode> dt201_RecordCode { get; set; }
-        public virtual DbSet<dt209_RecordCode> dt209_RecordCode { get; set; }
         public virtual DbSet<dt201_ReqUpdateDocs> dt201_ReqUpdateDocs { get; set; }
         public virtual DbSet<dt201_UpdateUsrReq_Detail> dt201_UpdateUsrReq_Detail { get; set; }
         public virtual DbSet<dm_Sign> dm_Sign { get; set; }

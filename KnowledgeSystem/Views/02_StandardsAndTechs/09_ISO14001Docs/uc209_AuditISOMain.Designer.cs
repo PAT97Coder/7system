@@ -53,10 +53,7 @@
             this.treeListColumn5 = new DevExpress.XtraTreeList.Columns.TreeListColumn();
             this.treeListColumn9 = new DevExpress.XtraTreeList.Columns.TreeListColumn();
             this.treeListColumn3 = new DevExpress.XtraTreeList.Columns.TreeListColumn();
-            this.treeListColumn10 = new DevExpress.XtraTreeList.Columns.TreeListColumn();
-            this.treeListColumn11 = new DevExpress.XtraTreeList.Columns.TreeListColumn();
             this.colDocumentCategory = new DevExpress.XtraTreeList.Columns.TreeListColumn();
-            this.colRecordNameVN = new DevExpress.XtraTreeList.Columns.TreeListColumn();
             this.Root = new DevExpress.XtraLayout.LayoutControlGroup();
             this.layoutControlItem1 = new DevExpress.XtraLayout.LayoutControlItem();
             ((System.ComponentModel.ISupportInitialize)(this.barManagerTP)).BeginInit();
@@ -75,7 +72,7 @@
             this.treeListColumn2.MaxWidth = 300;
             this.treeListColumn2.Name = "treeListColumn2";
             this.treeListColumn2.Visible = true;
-            this.treeListColumn2.VisibleIndex = 4;
+            this.treeListColumn2.VisibleIndex = 3;
             this.treeListColumn2.Width = 240;
             // 
             // barManagerTP
@@ -196,7 +193,7 @@
             this.barDockControlTop.Dock = System.Windows.Forms.DockStyle.Top;
             this.barDockControlTop.Location = new System.Drawing.Point(0, 0);
             this.barDockControlTop.Manager = this.barManagerTP;
-            this.barDockControlTop.Size = new System.Drawing.Size(1037, 49);
+            this.barDockControlTop.Size = new System.Drawing.Size(1287, 49);
             // 
             // barDockControlBottom
             // 
@@ -204,7 +201,7 @@
             this.barDockControlBottom.Dock = System.Windows.Forms.DockStyle.Bottom;
             this.barDockControlBottom.Location = new System.Drawing.Point(0, 585);
             this.barDockControlBottom.Manager = this.barManagerTP;
-            this.barDockControlBottom.Size = new System.Drawing.Size(1037, 0);
+            this.barDockControlBottom.Size = new System.Drawing.Size(1287, 0);
             // 
             // barDockControlLeft
             // 
@@ -218,7 +215,7 @@
             // 
             this.barDockControlRight.CausesValidation = false;
             this.barDockControlRight.Dock = System.Windows.Forms.DockStyle.Right;
-            this.barDockControlRight.Location = new System.Drawing.Point(1037, 49);
+            this.barDockControlRight.Location = new System.Drawing.Point(1287, 49);
             this.barDockControlRight.Manager = this.barManagerTP;
             this.barDockControlRight.Size = new System.Drawing.Size(0, 536);
             // 
@@ -230,7 +227,7 @@
             this.layoutControl1.Location = new System.Drawing.Point(0, 49);
             this.layoutControl1.Name = "layoutControl1";
             this.layoutControl1.Root = this.Root;
-            this.layoutControl1.Size = new System.Drawing.Size(1037, 536);
+            this.layoutControl1.Size = new System.Drawing.Size(1287, 536);
             this.layoutControl1.TabIndex = 4;
             this.layoutControl1.Text = "layoutControl1";
             // 
@@ -255,9 +252,7 @@
             this.treeListColumn5,
             this.treeListColumn9,
             this.treeListColumn3,
-            this.treeListColumn10,
-            this.treeListColumn11,
-            this.colRecordNameVN, this.colDocumentCategory});
+            this.colDocumentCategory});
             this.tlsData.Font = new System.Drawing.Font("Microsoft JhengHei UI", 12F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.tlsData.KeyFieldName = "";
             this.tlsData.Location = new System.Drawing.Point(12, 12);
@@ -270,7 +265,7 @@
             this.tlsData.OptionsView.EnableAppearanceOddRow = true;
             this.tlsData.OptionsView.ShowAutoFilterRow = true;
             this.tlsData.ParentFieldName = "";
-            this.tlsData.Size = new System.Drawing.Size(1013, 512);
+            this.tlsData.Size = new System.Drawing.Size(1263, 512);
             this.tlsData.TabIndex = 4;
             this.tlsData.CustomUnboundColumnData += new DevExpress.XtraTreeList.CustomColumnDataEventHandler(this.tlsData_CustomUnboundColumnData);
             this.tlsData.PopupMenuShowing += new DevExpress.XtraTreeList.PopupMenuShowingEventHandler(this.tlsData_PopupMenuShowing);
@@ -305,7 +300,7 @@
             this.treeListColumn6.MaxWidth = 300;
             this.treeListColumn6.Name = "treeListColumn6";
             this.treeListColumn6.Visible = true;
-            this.treeListColumn6.VisibleIndex = 5;
+            this.treeListColumn6.VisibleIndex = 4;
             this.treeListColumn6.Width = 260;
             // 
             // tlsColDept
@@ -316,17 +311,11 @@
             this.tlsColDept.FieldName = "data.IdDept";
             this.tlsColDept.Name = "tlsColDept";
             this.tlsColDept.Visible = true;
-            this.tlsColDept.VisibleIndex = 3;
+            this.tlsColDept.VisibleIndex = 2;
             this.tlsColDept.Width = 100;
             // 
             // treeListColumn4
             // 
-            this.colDocumentCategory.Caption = "文件大類";
-            this.colDocumentCategory.FieldName = "data.DocumentCategory";
-            this.colDocumentCategory.Name = "colDocumentCategory";
-            this.colDocumentCategory.Visible = true;
-            this.colDocumentCategory.VisibleIndex = 12;
-            this.colDocumentCategory.Width = 100;
             this.treeListColumn4.Caption = "對應條文";
             this.treeListColumn4.FieldName = "data.Articles";
             this.treeListColumn4.Name = "treeListColumn4";
@@ -341,8 +330,7 @@
             this.treeListColumn5.Caption = "文件類";
             this.treeListColumn5.FieldName = "data.DocType";
             this.treeListColumn5.Name = "treeListColumn5";
-            this.treeListColumn5.Visible = true;
-            this.treeListColumn5.VisibleIndex = 2;
+            this.treeListColumn5.OptionsColumn.ShowInCustomizationForm = false;
             this.treeListColumn5.Width = 90;
             // 
             // treeListColumn9
@@ -359,39 +347,17 @@
             this.treeListColumn3.Name = "treeListColumn3";
             this.treeListColumn3.UnboundDataType = typeof(string);
             this.treeListColumn3.Visible = true;
-            this.treeListColumn3.VisibleIndex = 9;
+            this.treeListColumn3.VisibleIndex = 6;
             this.treeListColumn3.Width = 130;
             // 
-            // treeListColumn10
-            // 
-            this.treeListColumn10.AppearanceCell.Options.UseTextOptions = true;
-            this.treeListColumn10.AppearanceCell.TextOptions.HAlignment = DevExpress.Utils.HorzAlignment.Center;
-            this.treeListColumn10.Caption = "附屬表單編碼";
-            this.treeListColumn10.FieldName = "record.Code";
-            this.treeListColumn10.Name = "treeListColumn10";
-            this.treeListColumn10.Visible = true;
-            this.treeListColumn10.VisibleIndex = 6;
-            this.treeListColumn10.Width = 160;
-            // 
-            // treeListColumn11
-            // 
-            this.treeListColumn11.Caption = "附屬表單中文";
-            this.treeListColumn11.FieldName = "RecordNameTW";
-            this.treeListColumn11.MaxWidth = 300;
-            this.treeListColumn11.Name = "treeListColumn11";
-            this.treeListColumn11.Visible = true;
-            this.treeListColumn11.VisibleIndex = 7;
-            this.treeListColumn11.Width = 240;
-            // 
-            // colRecordNameVN
+            // colDocumentCategory
             //
-            this.colRecordNameVN.Caption = "附屬表單越文";
-            this.colRecordNameVN.FieldName = "RecordNameVN";
-            this.colRecordNameVN.Name = "colRecordNameVN";
-            this.colRecordNameVN.MaxWidth = 300;
-            this.colRecordNameVN.Visible = true;
-            this.colRecordNameVN.VisibleIndex = 8;
-            this.colRecordNameVN.Width = 260;
+            this.colDocumentCategory.Caption = "文件大類";
+            this.colDocumentCategory.FieldName = "data.DocumentCategory";
+            this.colDocumentCategory.Name = "colDocumentCategory";
+            this.colDocumentCategory.Visible = true;
+            this.colDocumentCategory.VisibleIndex = 5;
+            this.colDocumentCategory.Width = 100;
             //
             // Root
             // 
@@ -400,7 +366,7 @@
             this.Root.Items.AddRange(new DevExpress.XtraLayout.BaseLayoutItem[] {
             this.layoutControlItem1});
             this.Root.Name = "Root";
-            this.Root.Size = new System.Drawing.Size(1037, 536);
+            this.Root.Size = new System.Drawing.Size(1287, 536);
             this.Root.TextVisible = false;
             // 
             // layoutControlItem1
@@ -408,7 +374,7 @@
             this.layoutControlItem1.Control = this.tlsData;
             this.layoutControlItem1.Location = new System.Drawing.Point(0, 0);
             this.layoutControlItem1.Name = "layoutControlItem1";
-            this.layoutControlItem1.Size = new System.Drawing.Size(1017, 516);
+            this.layoutControlItem1.Size = new System.Drawing.Size(1267, 516);
             this.layoutControlItem1.TextSize = new System.Drawing.Size(0, 0);
             this.layoutControlItem1.TextVisible = false;
             // 
@@ -424,7 +390,7 @@
             this.Controls.Add(this.barDockControlBottom);
             this.Controls.Add(this.barDockControlTop);
             this.Name = "uc209_AuditISOMain";
-            this.Size = new System.Drawing.Size(1037, 585);
+            this.Size = new System.Drawing.Size(1287, 585);
             this.Load += new System.EventHandler(this.uc209_AuditISOMain_Load);
             ((System.ComponentModel.ISupportInitialize)(this.barManagerTP)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.cbbDepts)).EndInit();
@@ -465,9 +431,6 @@
         private DevExpress.XtraEditors.Repository.RepositoryItemCheckedComboBoxEdit cbbDepts;
         private DevExpress.XtraTreeList.Columns.TreeListColumn treeListColumn3;
         private DevExpress.XtraTreeList.Columns.TreeListColumn treeListColumn6;
-        private DevExpress.XtraTreeList.Columns.TreeListColumn treeListColumn10;
-        private DevExpress.XtraTreeList.Columns.TreeListColumn treeListColumn11;
-        private DevExpress.XtraTreeList.Columns.TreeListColumn colRecordNameVN;
         private DevExpress.XtraTreeList.Columns.TreeListColumn colDocumentCategory;
     }
 }

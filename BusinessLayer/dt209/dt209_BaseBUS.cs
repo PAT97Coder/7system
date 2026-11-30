@@ -24,6 +24,77 @@ namespace BusinessLayer
 
         private dt209_BaseBUS() { logger = new TPLogger(MethodBase.GetCurrentMethod().DeclaringType.FullName); }
 
+        public bool CanCreateRoot(string userId)
+        {
+            if (string.IsNullOrWhiteSpace(userId)) return false;
+            userId = userId.Trim().ToUpperInvariant();
+            using (var context = new DBDocumentManagementSystemEntities())
+            {
+                return (from membership in context.dm_GroupUser
+                        join groupInfo in context.dm_Group on membership.IdGroup equals groupInfo.Id
+                        where membership.IdUser == userId
+                            && groupInfo.DisplayName == "ISO14001組"
+                            && groupInfo.IdDept == "7"
+                        select membership.Id).Any();
+            }
+        }
+
+        public int AddForUser(dt209_Base item, string userId)
+        {
+            if (item.IdParent == -1 && !CanCreateRoot(userId)) return -1;
+            return Add(item);
+        }
+
+        public List<string> GetRootDepartments(string userId)
+        {
+            if (!CanCreateRoot(userId)) return new List<string>();
+            using (var context = new DBDocumentManagementSystemEntities())
+            {
+                return context.dm_Group.Where(g => g.DisplayName == "ISO14001組"
+                    && g.IdDept != null && g.IdDept != "")
+                    .Select(g => g.IdDept).Distinct().OrderBy(d => d).ToList();
+            }
+        }
+
+        public bool AddRootsForUser(dt209_Base template, IEnumerable<string> departmentIds, string userId)
+        {
+            try
+            {
+                var selected = departmentIds.Distinct().ToList();
+                var allowed = GetRootDepartments(userId);
+                if (selected.Count == 0 || selected.Any(d => !allowed.Contains(d))) return false;
+
+                using (var context = new DBDocumentManagementSystemEntities())
+                using (var transaction = context.Database.BeginTransaction())
+                {
+                    foreach (var departmentId in selected)
+                    {
+                        context.dt209_Base.Add(new dt209_Base
+                        {
+                            IdParent = -1,
+                            IdDept = departmentId,
+                            DocCode = template.DocCode,
+                            DisplayName = template.DisplayName,
+                            DisplayNameVN = template.DisplayNameVN,
+                            Articles = template.Articles,
+                            DocumentCategory = template.DocumentCategory,
+                            DocType = template.DocType,
+                            NotifyCycle = template.NotifyCycle,
+                            IsPaperType = template.IsPaperType
+                        });
+                    }
+                    context.SaveChanges();
+                    transaction.Commit();
+                    return true;
+                }
+            }
+            catch (Exception ex)
+            {
+                logger.Error(MethodBase.GetCurrentMethod().ReflectedType.Name, ex.ToString());
+                return false;
+            }
+        }
+
         public int Add(dt209_Base item)
         {
             try

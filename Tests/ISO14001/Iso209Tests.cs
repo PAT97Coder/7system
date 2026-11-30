@@ -61,7 +61,7 @@ internal static class Iso209Tests
                 Check(typeof(DBDocumentManagementSystemEntities).GetProperty("dt209_UpdateUsrReq") == null && typeof(DBDocumentManagementSystemEntities).GetProperty("dt209_ReqUpdateDocs") == null, "personnel entities removed from EF6 context");
                 Check(db.dm_Function.Single(f => f.ControlName == "mnu209_ISO14001Docs").IdParent == 73, "ISO14001 remains inside the ISO menu");
                 Check(db.dm_FunctionRole.Count() == 0 && db.dm_GroupUser.Count() == 0, "installation grants no roles or memberships");
-                Check(db.dt209_RecordCode.Count() == 0, "ISO17025-specific reference catalogues not silently adopted");
+                Check(typeof(DBDocumentManagementSystemEntities).GetProperty("dt209_RecordCode") == null && typeof(dt209_Base).GetProperty("IdRecordCode") == null, "retired catalogue and link removed from EF6");
                 Check(db.dt201_Base.Single().DocCode == "SOURCE-201", "source module retained");
                 var sourceGroup = db.dm_Group.Single(g => g.DisplayName == "ISO組");
                 db.dm_GroupUser.Add(new dm_GroupUser { IdGroup = sourceGroup.Id, IdUser = UserId });
@@ -78,8 +78,7 @@ internal static class Iso209Tests
             }
             Check(Permission("CanEditCurrentUser") && !Permission("CanDeleteCurrentUser"), "209 edit-only group separates edit and delete");
 
-            Check(dt209_RecordCodeBUS.Instance.Add(new dt209_RecordCode { Id = 90, Code = "ENV-TEST", DisplayName = "Ho so moi truong\n測試環境文件", Articles = "TEST" }), "EF6 creates ISO14001 reference code");
-            var parent = new dt209_Base { IdParent = -1, DocCode = "ENV-TEST", DisplayName = "環境管理文件", DisplayNameVN = "Ho so moi truong", IdDept = "7820", IsDel = false, IsFinalNode = false, IsDisable = false, IsPaperType = false, IdRecordCode = 90, DocType = "一階" };
+            var parent = new dt209_Base { IdParent = -1, DocCode = "ENV-TEST", DisplayName = "環境管理文件", DisplayNameVN = "Ho so moi truong", IdDept = "7820", IsDel = false, IsFinalNode = false, IsDisable = false, IsPaperType = false, DocType = "一階" };
             parent.Articles = "6.1.2、8.1 自訂條文";
             parent.DocumentCategory = "環保";
             parent.DocType = "四階";
@@ -87,7 +86,7 @@ internal static class Iso209Tests
             Check(parentId > 0, "EF6 creates independent document tree");
             var saved = dt209_BaseBUS.Instance.GetItemById(parentId);
             Check(saved.Articles == parent.Articles && saved.DocumentCategory == "環保" && saved.DocType == "四階", "EF6 preserves handwritten articles, category and fourth level");
-            var child = new dt209_Base { IdParent = parentId, DocCode = "ENV-TEST", DisplayName = "2026", DisplayNameVN = "2026", IdDept = "7820", IsDel = false, IsFinalNode = true, IsDisable = false, IsPaperType = false, IdRecordCode = 90 };
+            var child = new dt209_Base { IdParent = parentId, DocCode = "ENV-TEST", DisplayName = "2026", DisplayNameVN = "2026", IdDept = "7820", IsDel = false, IsFinalNode = true, IsDisable = false, IsPaperType = false };
             int childId = dt209_BaseBUS.Instance.Add(child);
             Check(childId > 0 && dt209_BaseBUS.Instance.GetAllChildByParentId(parentId).Count == 2, "document hierarchy loaded through LINQ");
             parent.DocCode = "ENV-REVISED";
@@ -102,14 +101,12 @@ internal static class Iso209Tests
             Check(dt209_ProgressBUS.Instance.GetListByIdForm(formId).Count == 1 && dt209_ProgInfoBUS.Instance.GetListByIdForm(formId).Count == 1, "EF6 reads signing steps and history");
 
             TestConstructors();
-            Check(dt209_RecordCodeBUS.Instance.Add(new dt209_RecordCode { Id = 91, Code = "SINGLE", DisplayName = "單行名稱", Articles = "TEST" }), "create one-line catalogue regression fixture");
-            Check(dt209_RecordCodeBUS.Instance.Add(new dt209_RecordCode { Id = 92, Code = "EMPTY", DisplayName = "", Articles = "TEST" }), "create empty-name catalogue fixture");
-            Check(dt209_RecordCodeBUS.Instance.Add(new dt209_RecordCode { Id = 93, Code = "VN-ONLY", DisplayName = "Ten Viet\r\n", Articles = "TEST" }), "create catalogue fixture without Chinese name");
             using (var dialog = new f209_AddNode())
             {
+                dialog.parentData = parent;
                 InvokeLoad(dialog, "f209_AddNode_Load");
                 var levels = ((DevExpress.XtraEditors.ComboBoxEdit)GetField(dialog, "cbbDocType"));
-                Check(levels.Properties.Items.Contains("四階"), "fourth level available with existing settings");
+                Check(!((List<DevExpress.XtraLayout.LayoutControlItem>)GetField(dialog, "lcImpControls")).Any(item => item.Name == "lcDocType"), "unused document type is optional");
                 var categories = ((DevExpress.XtraEditors.ComboBoxEdit)GetField(dialog, "cbbDocumentCategory"));
                 Check(categories.Properties.Items.Count == 3 && categories.Properties.Items.Contains("共通") && categories.Properties.Items.Contains("工安") && categories.Properties.Items.Contains("環保"), "all three document categories available");
                 Check(((DevExpress.XtraEditors.TextEdit)GetField(dialog, "txbArticles")).GetType() == typeof(DevExpress.XtraEditors.TextEdit), "articles accept free text");
@@ -125,9 +122,8 @@ internal static class Iso209Tests
                 var dialogHandle = dialog.Handle;
                 dialog.GetType().GetMethod("btnConfirm_ItemClick", BindingFlags.Instance | BindingFlags.NonPublic).Invoke(dialog, new object[] { null, null });
                 var savedWithoutRecord = dt209_BaseBUS.Instance.GetItemById(dialog.currentData.Id);
-                Check(savedWithoutRecord != null && savedWithoutRecord.Articles == "" && savedWithoutRecord.IdRecordCode == 0, "document saves without record book or articles");
+                Check(savedWithoutRecord != null && savedWithoutRecord.Articles == "" && savedWithoutRecord.DocType == null, "document saves with NULL unused document type");
             }
-            foreach (int codeId in new[] { 91, 92, 93 }) Check(dt209_RecordCodeBUS.Instance.RemoveById(codeId), "remove catalogue regression fixture " + codeId);
             TestSigningWorkflow(childId);
             TestLargeRecordId();
             CaptureMain();
