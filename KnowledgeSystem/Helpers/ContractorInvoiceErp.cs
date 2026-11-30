@@ -3,12 +3,23 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
+using System.Text.RegularExpressions;
 using static KnowledgeSystem.Views._03_DepartmentManage._11_ExpenseReimbursement.f311_AutoERP;
 
 namespace KnowledgeSystem.Helpers
 {
     public static class ContractorInvoiceErp
     {
+        public static string ExtractContractNumber(string relatedNumber)
+        {
+            var match = Regex.Match((relatedNumber ?? "").Trim(), @"^(?<contract>[0-9]+)-(?<period>[0-9]{6})$");
+            DateTime period;
+            if (!match.Success || !DateTime.TryParseExact(match.Groups["period"].Value, "yyyyMM",
+                CultureInfo.InvariantCulture, DateTimeStyles.None, out period))
+                throw new InvalidOperationException("相關號碼格式不正確，應為外包編號及年月，例如 1002594-202610。");
+            return match.Groups["contract"].Value;
+        }
+
         public static List<ErpAction> BuildTestInput(string sequence)
         {
             // Xuống dòng chỉ để trình bày; phím điều hướng phải được viết rõ trong chuỗi.
@@ -66,18 +77,39 @@ namespace KnowledgeSystem.Helpers
         }
 
         public static List<ErpAction> BuildReimbursementInput(IList<dt311_Invoice> invoices, string userId,
-            string relatedNumber, string description)
+            string relatedNumber, string description, string costDepartment,
+            string summaryCode = "WW", string environmentCode = "E136", string voucherCode = "E")
         {
             if (string.IsNullOrWhiteSpace(relatedNumber) || string.IsNullOrWhiteSpace(description))
                 throw new InvalidOperationException("請填寫相關編號及說明。");
-            var actions = BuildInvoiceInput(invoices, userId);
+            ValidateInvoices(invoices, userId);
+            if (new[] { costDepartment, summaryCode, environmentCode, voucherCode }.Any(string.IsNullOrWhiteSpace))
+                throw new InvalidOperationException("請填寫成本部門、摘要代碼、環境代碼及憑證。");
+            var contractNumber = ExtractContractNumber(relatedNumber);
             if (invoices.Select(i => new { i.SellerTax, i.BuyerTax }).Distinct().Count() != 1)
                 throw new InvalidOperationException("請選取相同買賣方的發票。");
-            actions.Insert(0, new ErpAction
+            const string tab = "{Tab}";
+            var first = invoices[0];
+            var header = string.Join(tab, new[]
             {
-                Text = Literal(relatedNumber.Trim()) + "{Tab}" + Literal(description.Trim()) + "{Tab}"
+                "", "LG", "", Literal(costDepartment.Trim()), "", "2", "W",
+                "", "", "", "", "", "", Literal(first.SellerTax), Literal(first.BuyerTax), "VND", "1", ""
             });
-            return actions;
+            var rows = invoices.Select(i => string.Join(tab, new[]
+            {
+                Literal(costDepartment.Trim()), Literal(relatedNumber.Trim()), Literal(summaryCode.Trim()),
+                Literal(environmentCode.Trim()), Literal(voucherCode.Trim()), Literal(i.InvoiceCode),
+                Literal(i.InvoiceNumber), Literal(i.SellerTax),
+                i.TotalBeforeVAT.Value.ToString("0", CultureInfo.InvariantCulture),
+                i.VATAmount.Value.ToString("0", CultureInfo.InvariantCulture), "", "", ""
+            }) + tab);
+            return new List<ErpAction>
+            {
+                new ErpAction { Text = contractNumber + tab },
+                new ErpAction { Text = header },
+                new ErpAction { Text = Literal(description.Trim()) + "{ENTER}" },
+                new ErpAction { Text = string.Concat(rows) }
+            };
         }
 
         private static string Literal(string value)

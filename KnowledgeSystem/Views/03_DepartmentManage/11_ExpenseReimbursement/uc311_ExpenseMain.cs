@@ -1111,7 +1111,8 @@ namespace KnowledgeSystem.Views._03_DepartmentManage._11_ExpenseReimbursement
                     {
                         if (XtraDialog.Show(info, "外包費用報銷資料", MessageBoxButtons.OKCancel) != DialogResult.OK) return;
                         actions = ContractorInvoiceErp.BuildReimbursementInput(invoices, TPConfigs.LoginUser?.Id,
-                            info.RelatedNumber, info.Description);
+                            info.RelatedNumber, info.Description, info.CostDepartment,
+                            info.SummaryCode, info.EnvironmentCode, info.VoucherCode);
                     }
                 }
                 else
@@ -1137,6 +1138,7 @@ namespace KnowledgeSystem.Views._03_DepartmentManage._11_ExpenseReimbursement
                     }
                 }
 
+                lastErpTestSequence = string.Concat(actions.Select(action => action.Text));
                 MsgBoxAlert();
                 using (var autoErp = new f311_AutoERP(actions)) autoErp.ShowDialog();
             }
