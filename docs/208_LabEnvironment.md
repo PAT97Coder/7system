@@ -1,4 +1,4 @@
-﻿# Module 208 — Quản lý nhiệt độ và độ ẩm phòng thí nghiệm
+# Module 208 — Quản lý nhiệt độ và độ ẩm phòng thí nghiệm
 
 Module 208 nằm trong khu vực menu ISO, control `uc208_LabEnvironment`, nằm trong
 `Views/02_StandardsAndTechs/08_LabEnvironment`. Dữ liệu do app riêng gửi vào SQL Server;
@@ -181,4 +181,13 @@ Kiểm tra giao diện bằng dữ liệu giả, không ghi vào DB:
 powershell -NoProfile -ExecutionPolicy Bypass -File Tests/LabEnvironment/Run-UiTests.ps1
 ```
 
-Thông báo ngoài ứng dụng, quản lý hiệu chuẩn/chứng thư và xuất biểu đồ vào báo cáo là phần bổ sung sau.
+Thông báo ngoài ứng dụng đã có project `KnowledgeService/Srv208LabEnvironment`: kiểm tra mỗi phút,
+gửi tổng hợp theo bộ phận vào 08:00/16:00 giờ Việt Nam (khởi động muộn thực hiện lượt gần nhất trong ngày).
+Người nhận chính là `溫濕度組` đúng bộ phận, cộng người phụ trách có quyền VIEW bộ phận đó qua nhóm 208.
+Số đo vượt giới hạn dùng ngưỡng/bộ phận/người phụ trách tại thời điểm đo; nhắc lại số đo chưa đóng xử lý
+và cảnh báo thiết bị đang sử dụng nhưng thiếu/quá hạn dữ liệu. Không có bất thường thì không gửi.
+Truy vấn thông báo mới dùng EF6/LINQ qua `dt208_NotificationBUS` và mapping các bảng hiện có trong
+`Lab208NotificationContext`, không dùng SQL runtime, không thay đổi schema.
+Service có chế độ `--preview yyyy-MM-ddTHH:mm` để xuất HTML/Excel và danh sách người nhận mà không gửi mail.
+Xem README trong project service để build, cài đặt và giữ dấu gửi khi nâng cấp.
+Quản lý hiệu chuẩn/chứng thư và xuất biểu đồ vào báo cáo vẫn là phần bổ sung sau.
