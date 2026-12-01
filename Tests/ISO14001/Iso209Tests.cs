@@ -96,6 +96,17 @@ internal static class Iso209Tests
             var form = new dt209_Forms { IdBase = childId, DisplayName = "環境管理附件", Code = "ENV-REVISED", UploadUser = UserId, UploadTime = DateTime.Now, IsProcessing = true, IsDel = false, NextStepProg = UserId };
             int formId = dt209_FormsBUS.Instance.Add(form);
             Check(formId > 0 && dt209_FormsBUS.Instance.GetListProcessing().Any(f => f.Id == formId), "EF6 attachment and pending workflow queries");
+            Check(!dt209_FormsBUS.Instance.GetItemById(formId).SuggestedUpdateDate.HasValue, "legacy documents retain an empty suggested date");
+            Check(dt209_FormsBUS.Instance.SaveDocument(form, UserId) == -1, "document editing requires a suggested date in Business");
+            form.SuggestedUpdateDate = new DateTime(2027, 12, 1);
+            form.Descript = "退回說明歷史";
+            Check(dt209_FormsBUS.Instance.SaveDocument(form, UserId) == formId, "authorized document date update through EF6");
+            var dated = dt209_FormsBUS.Instance.GetItemById(formId);
+            Check(dated.SuggestedUpdateDate == new DateTime(2027, 12, 1) && dated.Descript == "退回說明歷史", "date stored independently without overwriting return history");
+            dated.SuggestedUpdateDate = null;
+            Check(dt209_FormsBUS.Instance.SaveDocument(dated, UserId) == -1
+                && dt209_FormsBUS.Instance.GetItemById(formId).SuggestedUpdateDate.HasValue, "cannot clear a required date through document editing");
+            Check(dt209_FormsBUS.Instance.SaveDocument(form, "VNW9999999") == -1, "Business rejects an unauthorized date update");
             Check(dt209_ProgressBUS.Instance.Add(new dt209_Progress { IdForm = formId, IdRole = 1, IdUsr = UserId }) > 0, "EF6 stores independent signing step");
             Check(dt209_ProgInfoBUS.Instance.Add(new dt209_ProgInfo { IdForm = formId, IdUsr = UserId, Desc = "測試核簽", RespTime = DateTime.Now }) > 0, "EF6 stores signing history");
             Check(dt209_ProgressBUS.Instance.GetListByIdForm(formId).Count == 1 && dt209_ProgInfoBUS.Instance.GetListByIdForm(formId).Count == 1, "EF6 reads signing steps and history");
@@ -288,6 +299,29 @@ internal static class Iso209Tests
                 if (type == typeof(f209_AddNode))
                 {
                     Check(GetField(control, "cbbDocumentCategory") != null && GetField(control, "txbArticles") is DevExpress.XtraEditors.TextEdit, "209 document dialog includes classification and handwritten articles");
+                    continue;
+                }
+                if (type == typeof(f209_AddAttachment))
+                {
+                    var date = GetField(control, "dateSuggestedUpdateDate") as DevExpress.XtraEditors.DateEdit;
+                    var item = GetField(control, "lcSuggestedUpdateDate") as DevExpress.XtraLayout.LayoutControlItem;
+                    Check(date != null && date.EditValue == null && item.AllowHtmlStringInCaption
+                        && item.Text.Contains("建議下次更新日期<color=red>*</color>"), "document dialog has an empty, required suggested date selector");
+                    continue;
+                }
+                if (type == typeof(f209_AddRangeAtts))
+                {
+                    var column = GetField(control, "colSuggestedUpdateDate") as DevExpress.XtraGrid.Columns.GridColumn;
+                    Check(column != null && column.FieldName == "SuggestedUpdateDate"
+                        && column.ColumnEdit is DevExpress.XtraEditors.Repository.RepositoryItemDateEdit,
+                        "batch upload has a separate date selector for each file");
+                    continue;
+                }
+                if (type == typeof(uc209_AuditISOMain))
+                {
+                    var column = GetField(control, "colNotifyCycle") as DevExpress.XtraTreeList.Columns.TreeListColumn;
+                    Check(column != null && column.FieldName == "data.NotifyCycle" && column.Visible
+                        && column.Caption == "通知週期(月)", "document tree shows notification cycle instead of remarks");
                     continue;
                 }
                 var sourceType = assembly.GetType(type.FullName.Replace("_09_ISO14001Docs", "_01_ISOAuditDocs").Replace("f209_", "f201_").Replace("uc209_", "uc201_"), true);

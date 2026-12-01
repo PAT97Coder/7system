@@ -123,6 +123,7 @@ namespace KnowledgeSystem.Views._02_StandardsAndTechs._09_ISO14001Docs
             txbDisplayName.Enabled = _enable;
             txbDisplayNameVN.Enabled = _enable;
             txbAtt.Enabled = _enable;
+            dateSuggestedUpdateDate.Enabled = _enable;
         }
 
         private void IniControl()
@@ -179,7 +180,7 @@ namespace KnowledgeSystem.Views._02_StandardsAndTechs._09_ISO14001Docs
             {
                 if (item.Control.Enabled)
                 {
-                    item.Text += "<color=red>*</color>";
+                    if (!item.Text.Contains("<color=red>*</color>")) item.Text += "<color=red>*</color>";
                 }
                 else
                 {
@@ -200,8 +201,8 @@ namespace KnowledgeSystem.Views._02_StandardsAndTechs._09_ISO14001Docs
             txbDisplayName.EditValue = parentData.DisplayName;
             txbDisplayNameVN.EditValue = parentData.DisplayNameVN;
 
-            lcControls = new List<LayoutControlItem>() { lcDocCode, lcDisplayName, lcDisplayNameVN, lcAtt };
-            lcImpControls = new List<LayoutControlItem>() { lcDisplayName, lcDisplayNameVN, lcAtt };
+            lcControls = new List<LayoutControlItem>() { lcDocCode, lcDisplayName, lcDisplayNameVN, lcAtt, lcSuggestedUpdateDate };
+            lcImpControls = new List<LayoutControlItem>() { lcDisplayName, lcDisplayNameVN, lcAtt, lcSuggestedUpdateDate };
             foreach (var item in lcControls)
             {
                 item.AllowHtmlStringInCaption = true;
@@ -255,7 +256,7 @@ namespace KnowledgeSystem.Views._02_StandardsAndTechs._09_ISO14001Docs
                     txbDocCode.EditValue = baseForm.Code;
                     txbDisplayName.EditValue = baseForm.DisplayName;
                     txbDisplayNameVN.EditValue = baseForm.DisplayNameVN;
-                    txbDesc.EditValue = baseForm.Descript.Contains("退回說明") ? "" : baseForm.Descript;
+                    dateSuggestedUpdateDate.EditValue = baseForm.SuggestedUpdateDate;
 
                     break;
                 case EventFormInfo.Delete:
@@ -300,11 +301,18 @@ namespace KnowledgeSystem.Views._02_StandardsAndTechs._09_ISO14001Docs
                 return;
             }
 
+            if (!(dateSuggestedUpdateDate.EditValue is DateTime))
+            {
+                XtraMessageBox.Show("請填寫有效的建議下次更新日期。", TPConfigs.SoftNameTW, MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                dateSuggestedUpdateDate.Focus();
+                return;
+            }
+
             // Get form inputs
             string code = txbDocCode.Text.Trim();
             string displayName = txbDisplayName.Text.Trim();
             string displayNameVN = txbDisplayNameVN.Text.Trim();
-            string desc = txbDesc.Text.Trim();
+            DateTime suggestedUpdateDate = dateSuggestedUpdateDate.DateTime.Date;
             bool isDigitalSign = ckSignOrPaper.SelectedIndex == 1;
 
             if (StringHelper.CheckUpcase(displayNameVN, 33) && displayNameVN.Length > 20)
@@ -375,7 +383,7 @@ namespace KnowledgeSystem.Views._02_StandardsAndTechs._09_ISO14001Docs
                 baseForm.Code = code;
                 baseForm.DisplayName = displayName;
                 baseForm.DisplayNameVN = displayNameVN;
-                baseForm.Descript = desc;
+                baseForm.SuggestedUpdateDate = suggestedUpdateDate;
                 baseForm.UploadUser = TPConfigs.LoginUser.Id;
                 baseForm.UploadTime = uploadTime;
 
@@ -425,7 +433,8 @@ namespace KnowledgeSystem.Views._02_StandardsAndTechs._09_ISO14001Docs
             baseForm.AttId = idAtt;
             baseForm.NextStepProg = progresses.FirstOrDefault()?.IdUsr ?? "";
 
-            int idForm = dt209_FormsBUS.Instance.Add(baseForm);
+            int idForm = dt209_FormsBUS.Instance.SaveDocument(baseForm, TPConfigs.LoginUser.Id);
+            if (idForm <= 0) { result = false; return; }
 
             if (baseForm.DigitalSign == true)
             {
@@ -443,7 +452,8 @@ namespace KnowledgeSystem.Views._02_StandardsAndTechs._09_ISO14001Docs
         {
             if (string.IsNullOrEmpty(txbAtt.EditValue?.ToString()))
             {
-                result = dt209_FormsBUS.Instance.AddOrUpdate(baseForm);
+                result = (dt209_FormsBUS.Instance.SaveDocument(baseForm, TPConfigs.LoginUser.Id) > 0);
+                if (!result) return;
             }
             else
             {
@@ -464,7 +474,8 @@ namespace KnowledgeSystem.Views._02_StandardsAndTechs._09_ISO14001Docs
                 baseForm.AttId = idAtt;
                 baseForm.NextStepProg = progresses.FirstOrDefault()?.IdUsr ?? "";
 
-                result = dt209_FormsBUS.Instance.AddOrUpdate(baseForm);
+                result = (dt209_FormsBUS.Instance.SaveDocument(baseForm, TPConfigs.LoginUser.Id) > 0);
+                if (!result) return;
                 int idForm = baseForm.Id;
 
                 if (baseForm.DigitalSign == true)

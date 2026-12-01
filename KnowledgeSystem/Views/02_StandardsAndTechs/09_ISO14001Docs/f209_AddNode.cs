@@ -85,7 +85,7 @@ namespace KnowledgeSystem.Views._02_StandardsAndTechs._09_ISO14001Docs
             {
                 if (item.Control.Enabled)
                 {
-                    item.Text += "<color=red>*</color>";
+                    if (!item.Text.Contains("<color=red>*</color>")) item.Text += "<color=red>*</color>";
                 }
                 else
                 {

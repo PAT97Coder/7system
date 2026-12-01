@@ -304,6 +304,7 @@
           <Property Name="Descript" Type="nvarchar" MaxLength="256" />
           <Property Name="IsDel" Type="bit" />
           <Property Name="DelTime" Type="datetime" />
+          <Property Name="SuggestedUpdateDate" Type="date" Nullable="true" />
         </EntityType>
         <EntityType Name="dt201_ProgInfo">
           <Key>
@@ -3087,6 +3088,7 @@ warning 6002: The table/view 'DBDocumentManagementSystem.dbo.vw310_EquipmentInfo
           <Property Name="Descript" Type="String" MaxLength="256" FixedLength="false" Unicode="true" />
           <Property Name="IsDel" Type="Boolean" />
           <Property Name="DelTime" Type="DateTime" Precision="3" />
+          <Property Name="SuggestedUpdateDate" Type="DateTime" Nullable="true" />
         </EntityType>
         <EntityType Name="dt204_DocCatorary">
           <Key>
@@ -5211,6 +5213,7 @@ warning 6002: The table/view 'DBDocumentManagementSystem.dbo.vw310_EquipmentInfo
           <EntitySetMapping Name="dt209_Forms">
             <EntityTypeMapping TypeName="DBDocumentManagementSystemModel.dt209_Forms">
               <MappingFragment StoreEntitySet="dt209_Forms">
+                <ScalarProperty Name="SuggestedUpdateDate" ColumnName="SuggestedUpdateDate" />
                 <ScalarProperty Name="DelTime" ColumnName="DelTime" />
                 <ScalarProperty Name="IsDel" ColumnName="IsDel" />
                 <ScalarProperty Name="Descript" ColumnName="Descript" />

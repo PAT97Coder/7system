@@ -24,6 +24,47 @@ namespace BusinessLayer
 
         private dt209_FormsBUS() { logger = new TPLogger(MethodBase.GetCurrentMethod().DeclaringType.FullName); }
 
+        public static void ValidateSuggestedUpdateDate(DateTime? date)
+        {
+            if (!date.HasValue) throw new ArgumentException("請填寫建議下次更新日期。");
+        }
+
+        // Dùng cho luồng thêm/sửa nội dung; luồng ký/trả hồ sơ vẫn giữ nguyên ngày của bản ghi cũ.
+        public int SaveDocument(dt209_Forms item, string userId)
+        {
+            try
+            {
+                ValidateSuggestedUpdateDate(item?.SuggestedUpdateDate);
+                userId = (userId ?? "").Trim().ToUpperInvariant();
+                using (var context = new DBDocumentManagementSystemEntities())
+                {
+                    bool allowed = (from member in context.dm_GroupUser
+                        join groupInfo in context.dm_Group on member.IdGroup equals groupInfo.Id
+                        join user in context.dm_User on member.IdUser equals user.Id
+                        where member.IdUser == userId && user.Status == 0
+                            && (groupInfo.DisplayName == "ISO14001文件【編輯及刪除】" || groupInfo.DisplayName == "ISO14001文件【僅編輯】")
+                        select member.Id).Any();
+                    if (!allowed) throw new UnauthorizedAccessException("無權新增或修改文件。");
+                    item.SuggestedUpdateDate = item.SuggestedUpdateDate.Value.Date;
+                    if (item.Id == 0) context.dt209_Forms.Add(item);
+                    else
+                    {
+                        var existing = context.dt209_Forms.Single(r => r.Id == item.Id);
+                        if (existing.IsDel == true || existing.IdBase != item.IdBase)
+                            throw new InvalidOperationException("文件狀態已變更，請重新載入。");
+                        context.Entry(existing).CurrentValues.SetValues(item);
+                    }
+                    context.SaveChanges();
+                    return item.Id;
+                }
+            }
+            catch (Exception ex)
+            {
+                logger.Error(MethodBase.GetCurrentMethod().ReflectedType.Name, ex.ToString());
+                return -1;
+            }
+        }
+
         public int Add(dt209_Forms item)
         {
             try

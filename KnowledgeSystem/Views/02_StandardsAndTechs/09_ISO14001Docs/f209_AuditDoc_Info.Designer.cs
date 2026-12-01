@@ -228,8 +228,11 @@
             // 
             // gridColumn7
             // 
-            this.gridColumn7.Caption = "備註";
-            this.gridColumn7.FieldName = "data.Descript";
+            this.gridColumn7.Caption = "建議下次更新日期";
+            this.gridColumn7.FieldName = "data.SuggestedUpdateDate";
+            this.gridColumn7.DisplayFormat.FormatType = DevExpress.Utils.FormatType.DateTime;
+            this.gridColumn7.DisplayFormat.FormatString = "yyyy/MM/dd";
+            this.gridColumn7.Width = 190;
             this.gridColumn7.Name = "gridColumn7";
             this.gridColumn7.Visible = true;
             this.gridColumn7.VisibleIndex = 7;
