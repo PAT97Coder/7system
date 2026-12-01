@@ -341,6 +341,14 @@ namespace KnowledgeSystem.Views._02_StandardsAndTechs._09_ISO14001Docs
             gvProgress.FocusedRowHandle = GridControl.AutoFilterRowHandle;
             gvInfo.FocusedRowHandle = GridControl.AutoFilterRowHandle;
 
+            gvInfo.CloseEditor();
+            gvInfo.UpdateCurrentRow();
+            if (forms.Any(r => !r.SuggestedUpdateDate.HasValue))
+            {
+                XtraMessageBox.Show("請填寫每個文件的建議下次更新日期。", TPConfigs.SoftNameTW, MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+
             // Kiểm tra thông tin hợp lệ
             if (forms.Count() <= 0)
             {
@@ -429,6 +437,7 @@ namespace KnowledgeSystem.Views._02_StandardsAndTechs._09_ISO14001Docs
                     baseForm.DisplayNameVN = item.DisplayNameVN;
                     baseForm.UploadUser = TPConfigs.LoginUser.Id;
                     baseForm.UploadTime = uploadTime;
+                    baseForm.SuggestedUpdateDate = item.SuggestedUpdateDate.Value.Date;
                     baseForm.IdBase = idBase;
                     baseForm.IsProcessing = true;
                     baseForm.DigitalSign = true;
@@ -445,7 +454,8 @@ namespace KnowledgeSystem.Views._02_StandardsAndTechs._09_ISO14001Docs
                     baseForm.AttId = idAtt;
                     baseForm.NextStepProg = progresses.FirstOrDefault()?.IdUsr ?? "";
 
-                    int idForm = dt209_FormsBUS.Instance.Add(baseForm);
+                    int idForm = dt209_FormsBUS.Instance.SaveDocument(baseForm, TPConfigs.LoginUser.Id);
+                    if (idForm <= 0) { MsgTP.MsgErrorDB(); return; }
 
                     HandleDigitalSign(idAtt, idForm, item);
                     result = idForm > 0;

@@ -186,7 +186,7 @@
             // 
             // cbbDept
             // 
-            this.cbbDept.Location = new System.Drawing.Point(100, 12);
+            this.cbbDept.Location = new System.Drawing.Point(100, 120);
             this.cbbDept.MenuManager = this.barManagerTP;
             this.cbbDept.Name = "cbbDept";
             this.cbbDept.Properties.Appearance.Font = new System.Drawing.Font("Microsoft JhengHei UI", 14.25F);
@@ -199,7 +199,7 @@
             new DevExpress.XtraEditors.Controls.EditorButton(DevExpress.XtraEditors.Controls.ButtonPredefines.Combo)});
             this.cbbDept.Properties.TextEditStyle = DevExpress.XtraEditors.Controls.TextEditStyles.DisableTextEditor;
             this.cbbDept.Properties.SelectAllItemCaption = "全選";
-            this.cbbDept.Size = new System.Drawing.Size(120, 32);
+            this.cbbDept.Size = new System.Drawing.Size(418, 32);
             this.cbbDept.StyleController = this.layoutControl1;
             this.cbbDept.TabIndex = 15;
             // 
@@ -294,7 +294,7 @@
             // 
             // txbArticles
             // 
-            this.txbArticles.Location = new System.Drawing.Point(386, 120);
+            this.txbArticles.Location = new System.Drawing.Point(100, 12);
             this.txbArticles.MenuManager = this.barManagerTP;
             this.txbArticles.Name = "txbArticles";
             this.txbArticles.Properties.Appearance.Font = new System.Drawing.Font("Microsoft JhengHei UI", 14.25F);
@@ -302,9 +302,9 @@
             this.txbArticles.Properties.Appearance.Options.UseFont = true;
             this.txbArticles.Properties.Appearance.Options.UseForeColor = true;
             this.txbArticles.Properties.MaxLength = 512;
-            this.txbArticles.Size = new System.Drawing.Size(132, 32);
+            this.txbArticles.Size = new System.Drawing.Size(120, 32);
             this.txbArticles.StyleController = this.layoutControl1;
-            this.txbArticles.TabIndex = 12;
+            this.txbArticles.TabIndex = 4;
             // 
             // Root
             // 
@@ -323,7 +323,7 @@
             this.cbbDocumentCategory.Properties.TextEditStyle = DevExpress.XtraEditors.Controls.TextEditStyles.DisableTextEditor;
             this.lcDocumentCategory.Name = "lcDocumentCategory";
             this.lcDocumentCategory.Control = this.cbbDocumentCategory;
-            this.lcDocumentCategory.Text = "文件大類";
+            this.lcDocumentCategory.Text = "文件大類<color=red>*</color>";
             this.lcDocumentCategory.AllowHtmlStringInCaption = true;
             this.lcDocumentCategory.AppearanceItemCaption.Font = new System.Drawing.Font("Microsoft JhengHei UI", 14.25F);
             this.lcDocumentCategory.AppearanceItemCaption.Options.UseFont = true;
@@ -359,7 +359,7 @@
             this.lcNotifyCycle.AllowHtmlStringInCaption = true;
             this.lcNotifyCycle.Name = "lcNotifyCycle";
             this.lcNotifyCycle.Size = new System.Drawing.Size(219, 36);
-            this.lcNotifyCycle.Text = "通知週期(月)";
+            this.lcNotifyCycle.Text = "通知週期(月)<color=red>*</color>";
             this.lcNotifyCycle.TextAlignMode = DevExpress.XtraLayout.TextAlignModeItem.AutoSize;
             this.lcNotifyCycle.TextSize = new System.Drawing.Size(107, 24);
             this.lcNotifyCycle.TextToControlDistance = 5;
@@ -373,10 +373,11 @@
             this.lcDept.AppearanceItemCaptionDisabled.ForeColor = System.Drawing.Color.Black;
             this.lcDept.AppearanceItemCaptionDisabled.Options.UseForeColor = true;
             this.lcDept.Control = this.cbbDept;
-            this.lcDept.Location = new System.Drawing.Point(0, 0);
+            this.lcDept.Location = new System.Drawing.Point(0, 108);
+            this.lcDept.AllowHtmlStringInCaption = true;
             this.lcDept.Name = "lcDept";
-            this.lcDept.Size = new System.Drawing.Size(212, 36);
-            this.lcDept.Text = "責任單位";
+            this.lcDept.Size = new System.Drawing.Size(510, 36);
+            this.lcDept.Text = "責任單位<color=red>*</color>";
             this.lcDept.TextSize = new System.Drawing.Size(76, 24);
             // 
             // lcDocCode
@@ -394,7 +395,7 @@
             this.lcDocCode.AllowHtmlStringInCaption = true;
             this.lcDocCode.Name = "lcDocCode";
             this.lcDocCode.Size = new System.Drawing.Size(298, 36);
-            this.lcDocCode.Text = "文件編碼";
+            this.lcDocCode.Text = "文件編碼<color=red>*</color>";
             this.lcDocCode.TextSize = new System.Drawing.Size(76, 24);
             // 
             // lcDocType
@@ -439,7 +440,7 @@
             this.lcDisplayNameVN.AllowHtmlStringInCaption = true;
             this.lcDisplayNameVN.Name = "lcDisplayNameVN";
             this.lcDisplayNameVN.Size = new System.Drawing.Size(510, 36);
-            this.lcDisplayNameVN.Text = "越文名稱";
+            this.lcDisplayNameVN.Text = "越文名稱<color=red>*</color>";
             this.lcDisplayNameVN.TextSize = new System.Drawing.Size(76, 24);
             // 
             // lcDisplayName
@@ -455,7 +456,7 @@
             this.lcDisplayName.AllowHtmlStringInCaption = true;
             this.lcDisplayName.Name = "lcDisplayName";
             this.lcDisplayName.Size = new System.Drawing.Size(510, 36);
-            this.lcDisplayName.Text = "中文名稱";
+            this.lcDisplayName.Text = "中文名稱<color=red>*</color>";
             this.lcDisplayName.TextSize = new System.Drawing.Size(76, 24);
             // 
             // lcArticles
@@ -467,10 +468,10 @@
             this.lcArticles.AppearanceItemCaptionDisabled.ForeColor = System.Drawing.Color.Black;
             this.lcArticles.AppearanceItemCaptionDisabled.Options.UseForeColor = true;
             this.lcArticles.Control = this.txbArticles;
-            this.lcArticles.Location = new System.Drawing.Point(0, 108);
+            this.lcArticles.Location = new System.Drawing.Point(0, 0);
             this.lcArticles.AllowHtmlStringInCaption = true;
             this.lcArticles.Name = "lcArticles";
-            this.lcArticles.Size = new System.Drawing.Size(510, 36);
+            this.lcArticles.Size = new System.Drawing.Size(212, 36);
             this.lcArticles.Text = "對應條文";
             this.lcArticles.TextSize = new System.Drawing.Size(76, 24);
             // 

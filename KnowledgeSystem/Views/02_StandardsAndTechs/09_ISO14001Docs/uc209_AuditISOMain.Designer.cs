@@ -52,7 +52,7 @@
             this.treeListColumn4 = new DevExpress.XtraTreeList.Columns.TreeListColumn();
             this.treeListColumn5 = new DevExpress.XtraTreeList.Columns.TreeListColumn();
             this.treeListColumn9 = new DevExpress.XtraTreeList.Columns.TreeListColumn();
-            this.treeListColumn3 = new DevExpress.XtraTreeList.Columns.TreeListColumn();
+            this.colNotifyCycle = new DevExpress.XtraTreeList.Columns.TreeListColumn();
             this.colDocumentCategory = new DevExpress.XtraTreeList.Columns.TreeListColumn();
             this.Root = new DevExpress.XtraLayout.LayoutControlGroup();
             this.layoutControlItem1 = new DevExpress.XtraLayout.LayoutControlItem();
@@ -251,7 +251,7 @@
             this.treeListColumn4,
             this.treeListColumn5,
             this.treeListColumn9,
-            this.treeListColumn3,
+            this.colNotifyCycle,
             this.colDocumentCategory});
             this.tlsData.Font = new System.Drawing.Font("Microsoft JhengHei UI", 12F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.tlsData.KeyFieldName = "";
@@ -267,7 +267,7 @@
             this.tlsData.ParentFieldName = "";
             this.tlsData.Size = new System.Drawing.Size(1263, 512);
             this.tlsData.TabIndex = 4;
-            this.tlsData.CustomUnboundColumnData += new DevExpress.XtraTreeList.CustomColumnDataEventHandler(this.tlsData_CustomUnboundColumnData);
+
             this.tlsData.PopupMenuShowing += new DevExpress.XtraTreeList.PopupMenuShowingEventHandler(this.tlsData_PopupMenuShowing);
             this.tlsData.DoubleClick += new System.EventHandler(this.tlsData_DoubleClick);
             // 
@@ -339,16 +339,19 @@
             this.treeListColumn9.FieldName = "data.IsFinalNode";
             this.treeListColumn9.Name = "treeListColumn9";
             // 
-            // treeListColumn3
+            // colNotifyCycle
             // 
-            this.treeListColumn3.Caption = "備註";
-            this.treeListColumn3.FieldName = "Desc";
-            this.treeListColumn3.MaxWidth = 300;
-            this.treeListColumn3.Name = "treeListColumn3";
-            this.treeListColumn3.UnboundDataType = typeof(string);
-            this.treeListColumn3.Visible = true;
-            this.treeListColumn3.VisibleIndex = 6;
-            this.treeListColumn3.Width = 130;
+            this.colNotifyCycle.Caption = "通知週期(月)";
+            this.colNotifyCycle.FieldName = "data.NotifyCycle";
+            this.colNotifyCycle.MaxWidth = 300;
+            this.colNotifyCycle.Name = "colNotifyCycle";
+            this.colNotifyCycle.Format.FormatType = DevExpress.Utils.FormatType.Numeric;
+            this.colNotifyCycle.Format.FormatString = "N0";
+            this.colNotifyCycle.AppearanceCell.Options.UseTextOptions = true;
+            this.colNotifyCycle.AppearanceCell.TextOptions.HAlignment = DevExpress.Utils.HorzAlignment.Center;
+            this.colNotifyCycle.Visible = true;
+            this.colNotifyCycle.VisibleIndex = 6;
+            this.colNotifyCycle.Width = 130;
             // 
             // colDocumentCategory
             //
@@ -429,7 +432,7 @@
         private DevExpress.XtraTreeList.Columns.TreeListColumn treeListColumn8;
         private DevExpress.XtraTreeList.Columns.TreeListColumn treeListColumn9;
         private DevExpress.XtraEditors.Repository.RepositoryItemCheckedComboBoxEdit cbbDepts;
-        private DevExpress.XtraTreeList.Columns.TreeListColumn treeListColumn3;
+        private DevExpress.XtraTreeList.Columns.TreeListColumn colNotifyCycle;
         private DevExpress.XtraTreeList.Columns.TreeListColumn treeListColumn6;
         private DevExpress.XtraTreeList.Columns.TreeListColumn colDocumentCategory;
     }

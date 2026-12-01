@@ -47,6 +47,31 @@
             this.gridColumn8 = new DevExpress.XtraGrid.Columns.GridColumn();
             this.gridColumn9 = new DevExpress.XtraGrid.Columns.GridColumn();
             this.gridColumn10 = new DevExpress.XtraGrid.Columns.GridColumn();
+            this.colSuggestedUpdateDate = new DevExpress.XtraGrid.Columns.GridColumn();
+            this.repositorySuggestedUpdateDate = new DevExpress.XtraEditors.Repository.RepositoryItemDateEdit();
+            this.gcInfo.RepositoryItems.Add(this.repositorySuggestedUpdateDate);
+            this.repositorySuggestedUpdateDate.Name = "repositorySuggestedUpdateDate";
+            this.repositorySuggestedUpdateDate.Buttons.Add(new DevExpress.XtraEditors.Controls.EditorButton(DevExpress.XtraEditors.Controls.ButtonPredefines.Combo));
+            this.repositorySuggestedUpdateDate.CalendarTimeProperties.Buttons.Add(new DevExpress.XtraEditors.Controls.EditorButton(DevExpress.XtraEditors.Controls.ButtonPredefines.Combo));
+            this.repositorySuggestedUpdateDate.DisplayFormat.FormatType = DevExpress.Utils.FormatType.DateTime;
+            this.repositorySuggestedUpdateDate.DisplayFormat.FormatString = "yyyy/MM/dd";
+            this.repositorySuggestedUpdateDate.EditFormat.FormatType = DevExpress.Utils.FormatType.DateTime;
+            this.repositorySuggestedUpdateDate.EditFormat.FormatString = "yyyy/MM/dd";
+            this.repositorySuggestedUpdateDate.MaskSettings.Set("mask", "yyyy/MM/dd");
+            this.repositorySuggestedUpdateDate.Appearance.Font = new System.Drawing.Font("Microsoft JhengHei UI", 14.25F);
+            this.repositorySuggestedUpdateDate.Appearance.Options.UseFont = true;
+            this.colSuggestedUpdateDate.Name = "colSuggestedUpdateDate";
+            this.colSuggestedUpdateDate.Caption = "建議下次更新日期<color=red>*</color>";
+            this.colSuggestedUpdateDate.AppearanceHeader.Options.UseTextOptions = true;
+            this.colSuggestedUpdateDate.OptionsColumn.AllowEdit = true;
+            this.colSuggestedUpdateDate.FieldName = "SuggestedUpdateDate";
+            this.colSuggestedUpdateDate.ColumnEdit = this.repositorySuggestedUpdateDate;
+            this.colSuggestedUpdateDate.DisplayFormat.FormatType = DevExpress.Utils.FormatType.DateTime;
+            this.colSuggestedUpdateDate.DisplayFormat.FormatString = "yyyy/MM/dd";
+            this.colSuggestedUpdateDate.Visible = true;
+            this.colSuggestedUpdateDate.VisibleIndex = 3;
+            this.colSuggestedUpdateDate.Width = 190;
+            this.gvInfo.OptionsView.AllowHtmlDrawHeaders = true;
             this.btnDel = new DevExpress.XtraEditors.Repository.RepositoryItemButtonEdit();
             this.btnDefaultProgress = new DevExpress.XtraEditors.SimpleButton();
             this.gcProgress = new DevExpress.XtraGrid.GridControl();
@@ -259,7 +284,7 @@
             this.gridColumn7,
             this.gridColumn8,
             this.gridColumn9,
-            this.gridColumn10});
+            this.gridColumn10, this.colSuggestedUpdateDate});
             this.gvInfo.GridControl = this.gcInfo;
             this.gvInfo.Name = "gvInfo";
             this.gvInfo.NewItemRowText = "按一下此處新增流程";
@@ -300,7 +325,7 @@
             this.gridColumn9.Name = "gridColumn9";
             this.gridColumn9.OptionsColumn.AllowEdit = false;
             this.gridColumn9.Visible = true;
-            this.gridColumn9.VisibleIndex = 3;
+            this.gridColumn9.VisibleIndex = 4;
             // 
             // gridColumn10
             // 
@@ -310,7 +335,7 @@
             this.gridColumn10.MinWidth = 30;
             this.gridColumn10.Name = "gridColumn10";
             this.gridColumn10.Visible = true;
-            this.gridColumn10.VisibleIndex = 4;
+            this.gridColumn10.VisibleIndex = 5;
             this.gridColumn10.Width = 30;
             // 
             // btnDel
@@ -661,5 +686,7 @@
         private DevExpress.XtraLayout.LayoutControlItem layoutControlItem2;
         private DevExpress.XtraLayout.LayoutControlItem layoutControlItem3;
         private DevExpress.XtraLayout.EmptySpaceItem emptySpaceItem2;
+        private DevExpress.XtraGrid.Columns.GridColumn colSuggestedUpdateDate;
+        private DevExpress.XtraEditors.Repository.RepositoryItemDateEdit repositorySuggestedUpdateDate;
     }
 }

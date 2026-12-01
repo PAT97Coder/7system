@@ -114,11 +114,6 @@ namespace KnowledgeSystem.Views._02_StandardsAndTechs._09_ISO14001Docs
                 }
             });
 
-            tlsData.FormatRules.AddExpressionRule(treeListColumn3, new DevExpress.Utils.AppearanceDefault()
-            {
-                ForeColor = DevExpress.LookAndFeel.DXSkinColors.ForeColors.Critical,
-                Font = new Font(tlsData.Appearance.Row.Font, FontStyle.Regular)
-            }, "[Desc] != ''");
         }
 
         private void InitializeMenuItems()
@@ -695,19 +690,5 @@ namespace KnowledgeSystem.Views._02_StandardsAndTechs._09_ISO14001Docs
             Process.Start(filePath);
         }
 
-        private void tlsData_CustomUnboundColumnData(object sender, TreeListCustomColumnDataEventArgs e)
-        {
-            if (e.IsGetData && e.Column.FieldName == "Desc")
-            {
-                dt209_Base currentRow = ((dynamic)e.Row).data as dt209_Base;
-                if (currentRow == null) return;
-
-                string des1 = currentRow.IsPaperType == true ? "紙本" : "";
-                string des2 = currentRow.IsDisable == true ? "停用" : "";
-
-                // Tạo một mảng các chuỗi và chỉ lấy các chuỗi không rỗng
-                e.Value = string.Join("、", new[] { des1, des2 }.Where(s => !string.IsNullOrEmpty(s)));
-            }
-        }
     }
 }

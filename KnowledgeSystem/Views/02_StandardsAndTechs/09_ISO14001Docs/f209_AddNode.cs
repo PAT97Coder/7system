@@ -83,9 +83,9 @@ namespace KnowledgeSystem.Views._02_StandardsAndTechs._09_ISO14001Docs
             // Các thông tin phải điền có thêm dấu * màu đỏ
             foreach (var item in lcImpControls)
             {
-                if (item.Control.Enabled)
+                if (item == lcDept || item.Control.Enabled)
                 {
-                    item.Text += "<color=red>*</color>";
+                    if (!item.Text.Contains("<color=red>*</color>")) item.Text += "<color=red>*</color>";
                 }
                 else
                 {
@@ -111,7 +111,7 @@ namespace KnowledgeSystem.Views._02_StandardsAndTechs._09_ISO14001Docs
             }
 
             lcControls = new List<LayoutControlItem>() { lcDept, lcDocCode, lcDisplayName, lcDisplayNameVN, lcDocumentCategory, lcArticles, lcDocType, lcNotifyCycle };
-            lcImpControls = new List<LayoutControlItem>() { lcDocCode, lcDisplayName, lcDisplayNameVN, lcNotifyCycle, lcDocumentCategory };
+            lcImpControls = new List<LayoutControlItem>() { lcDept, lcDocCode, lcDisplayName, lcDisplayNameVN, lcNotifyCycle, lcDocumentCategory };
             foreach (var item in lcControls)
             {
                 item.AllowHtmlStringInCaption = true;
@@ -132,10 +132,6 @@ namespace KnowledgeSystem.Views._02_StandardsAndTechs._09_ISO14001Docs
 
             foreach (var departmentId in cbbDepts.Where(d => !string.IsNullOrWhiteSpace(d)).Distinct().OrderBy(d => d))
                 cbbDept.Properties.Items.Add(departmentId, departmentId, CheckState.Unchecked, true);
-
-            if (eventInfo == EventFormInfo.Create && parentData == null)
-                lcImpControls.Add(lcDept);
-
 
             IniControl();
 
@@ -176,8 +172,13 @@ namespace KnowledgeSystem.Views._02_StandardsAndTechs._09_ISO14001Docs
 
             // Kiểm tra xem đã điền đầy đủ thông tin yêu cầu hay chưa
             bool IsValidate = true;
-            if (eventInfo == EventFormInfo.Create && parentData == null && selectedDepartments.Count == 0)
-                IsValidate = false;
+            if (selectedDepartments.Count == 0)
+            {
+                XtraMessageBox.Show("請選擇責任單位；若為繼承資料，請先確認上級文件的責任單位。", TPConfigs.SoftNameTW,
+                    MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                cbbDept.Focus();
+                return;
+            }
             foreach (var item in lcImpControls)
             {
                 if (string.IsNullOrEmpty(item.Control.Text)) IsValidate = false;
