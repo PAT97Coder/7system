@@ -264,14 +264,27 @@ namespace BusinessLayer
                         return false;
                     }
                     var invoice = parsed.Invoice;
+                    var existingInvoice = context.dt311_Invoice.SingleOrDefault(i => i.TransactionID == invoice.TransactionID);
                     var existingNumbers = context.dt311_Invoice
-                        .Where(i => i.SellerTax == invoice.SellerTax && i.InvoiceCode == invoice.InvoiceCode)
+                        .Where(i => i.TransactionID != invoice.TransactionID && i.SellerTax == invoice.SellerTax
+                            && (i.InvoiceCode == invoice.InvoiceCode || i.InvoiceCode == parsed.InvoiceSymbol))
                         .Select(i => i.InvoiceNumber).ToList();
-                    if (existingNumbers.Any(n => HDonInvoiceXml.NormalizeNumber(n) == HDonInvoiceXml.NormalizeNumber(invoice.InvoiceNumber))
-                        || context.dt311_Invoice.Any(i => i.TransactionID == invoice.TransactionID))
+                    if (existingNumbers.Any(n => HDonInvoiceXml.NormalizeNumber(n) == HDonInvoiceXml.NormalizeNumber(invoice.InvoiceNumber)))
                     {
-                        message = "此賣方、發票字軌及號碼已存在，未重複匯入。";
+                        message = "此賣方、發票字軌及號碼已存在，但識別碼不同；未重複匯入，請確認來源資料。";
                         return false;
+                    }
+                    if (existingInvoice != null)
+                    {
+                        if (existingInvoice.IdDept != actor.IdDepartment.Substring(0, 2))
+                        {
+                            message = "無權更新其他部門的發票。";
+                            return false;
+                        }
+                        if (!HDonInvoiceXml.TryUpdateInvoiceCode(existingInvoice, parsed, out message)) return false;
+                        context.SaveChanges();
+                        transaction.Commit();
+                        return true;
                     }
                     invoice.IdDept = actor.IdDepartment.Substring(0, 2);
                     invoice.CreateBy = userId;
@@ -284,6 +297,7 @@ namespace BusinessLayer
                     context.dt311_InvoiceItem.AddRange(parsed.Items);
                     context.SaveChanges();
                     transaction.Commit();
+                    message = "發票已匯入。";
                     return true;
                 }
             }

@@ -1322,7 +1322,6 @@ namespace KnowledgeSystem.Views._03_DepartmentManage._11_ExpenseReimbursement
                         XtraMessageBox.Show(message, "匯入結果", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                         return false;
                     }
-                    XtraMessageBox.Show("發票已匯入。", "完成", MessageBoxButtons.OK, MessageBoxIcon.Information);
                     return true;
                 }
                 var formats = JObject.Parse(File.ReadAllText(Path.Combine(TPConfigs.Folder311_Template, "invoice_formats.json")));
@@ -1431,11 +1430,6 @@ namespace KnowledgeSystem.Views._03_DepartmentManage._11_ExpenseReimbursement
                 // --- Lưu danh sách hàng ---
                 dt311_InvoiceItemBUS.Instance.RemoveRangeByIdInvoice(invoiceId);
                 dt311_InvoiceItemBUS.Instance.AddRange(itemsList);
-
-                XtraMessageBox.Show(
-                    $"已新增發票號碼 {invoiceData.InvoiceNumber} ({invoiceData.InvoiceCode})\n" +
-                    $"賣方：{seller.DisplayName}\n買方：{buyer.DisplayName}",
-                    "完成", MessageBoxButtons.OK, MessageBoxIcon.Information);
 
                 if (attId == -1 && !string.IsNullOrEmpty(transactionId))
                 {

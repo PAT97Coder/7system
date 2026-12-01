@@ -1,4 +1,5 @@
 using BusinessLayer;
+using DataAccessLayer;
 using System;
 using System.Globalization;
 using System.IO;
@@ -44,11 +45,47 @@ internal static class HDonXmlTests
         noCode.Descendants().Single(e => e.Name.LocalName == "SHDon").Value = "000143";
         Check(HDonInvoiceXml.Parse(noCode).Invoice.TransactionID == fallback.Invoice.TransactionID,
             "fallback identity normalizes leading zeros");
-        Check(invoice.InvoiceCode == "C26TYY" && invoice.InvoiceNumber == "143"
+        Check(invoice.InvoiceCode == "1C26TYY" && invoice.InvoiceNumber == "143"
             && invoice.SellerTax == "3001794449" && invoice.BuyerTax == "3000437821"
             && invoice.IssueDate == new DateTime(2026, 4, 3), "sample invoice identity and date");
         Check(invoice.TotalBeforeVAT == 7920000m && invoice.VATAmount == 633600m
             && invoice.TotalAfterVAT == 8553600m, "sample invoice totals");
+        var existing = new dt311_Invoice
+        {
+            TransactionID = invoice.TransactionID, SourceType = "HDon", InvoiceCode = parsed.InvoiceSymbol,
+            InvoiceNumber = "000143", IssueDate = invoice.IssueDate, SellerTax = invoice.SellerTax,
+            BuyerTax = invoice.BuyerTax, TotalBeforeVAT = invoice.TotalBeforeVAT, VATAmount = invoice.VATAmount,
+            TotalAfterVAT = invoice.TotalAfterVAT, IdDept = "78", CreateBy = "VNW0014732", AttId = 123,
+            LicensePlate = "38LD-002.16", OdometerReading = 3456
+        };
+        string updateMessage;
+        Check(HDonInvoiceXml.TryUpdateInvoiceCode(existing, parsed, out updateMessage)
+            && existing.InvoiceCode == "1C26TYY", "reimport same TransactionID corrects legacy serial");
+        Check(existing.TransactionID == invoice.TransactionID && existing.AttId == 123
+            && existing.IdDept == "78" && existing.CreateBy == "VNW0014732"
+            && existing.InvoiceNumber == "000143" && existing.LicensePlate == "38LD-002.16" && existing.OdometerReading == 3456,
+            "correction preserves stored identity, attachment, department and business fields");
+        Check(HDonInvoiceXml.TryUpdateInvoiceCode(existing, parsed, out updateMessage)
+            && existing.InvoiceCode == "1C26TYY", "repeated reimport is an unchanged success");
+        existing.InvoiceCode = parsed.InvoiceSymbol;
+        existing.TotalAfterVAT += 1m;
+        Check(!HDonInvoiceXml.TryUpdateInvoiceCode(existing, parsed, out updateMessage)
+            && existing.InvoiceCode == parsed.InvoiceSymbol, "amount conflict rejects without modifying serial");
+        existing.TotalAfterVAT = invoice.TotalAfterVAT;
+        existing.BuyerTax = "OTHER";
+        Check(!HDonInvoiceXml.TryUpdateInvoiceCode(existing, parsed, out updateMessage), "buyer mismatch rejected");
+        existing.BuyerTax = invoice.BuyerTax;
+        existing.IssueDate = invoice.IssueDate.Value.AddDays(1);
+        Check(!HDonInvoiceXml.TryUpdateInvoiceCode(existing, parsed, out updateMessage), "date mismatch rejected");
+        existing.IssueDate = invoice.IssueDate;
+        existing.TransactionID = "OTHER";
+        Check(!HDonInvoiceXml.TryUpdateInvoiceCode(existing, parsed, out updateMessage), "different lookup ID rejected");
+        existing.TransactionID = invoice.TransactionID;
+        existing.SourceType = "OTHER";
+        Check(!HDonInvoiceXml.TryUpdateInvoiceCode(existing, parsed, out updateMessage), "other import source protected");
+        existing.SourceType = "HDon";
+        existing.InvoiceCode = "C25THP";
+        Check(!HDonInvoiceXml.TryUpdateInvoiceCode(existing, parsed, out updateMessage), "unrelated serial cannot be overwritten");
         Check(parsed.Items.Count == 2 && parsed.Items[0].Amount == 0m
             && parsed.Items[0].VATRate == "KCT" && parsed.Items[0].DisplayName.Contains("1002594"),
             "zero-value descriptive row and non-taxable code preserved");
@@ -77,6 +114,16 @@ internal static class HDonXmlTests
         }
         finally { CultureInfo.CurrentCulture = oldCulture; }
         var incomplete = new XElement(source);
+        incomplete.Descendants().First(e => e.Name.LocalName == "KHMSHDon").Remove();
+        Reject<InvalidDataException>(() => HDonInvoiceXml.Parse(incomplete), "missing invoice form number rejected");
+        var missingSymbol = new XElement(source);
+        missingSymbol.Descendants().First(e => e.Name.LocalName == "KHHDon").Remove();
+        Reject<InvalidDataException>(() => HDonInvoiceXml.Parse(missingSymbol), "missing invoice symbol rejected");
+        var displaySample = new XElement(source);
+        displaySample.Descendants().First(e => e.Name.LocalName == "KHHDon").Value = " C25THP ";
+        displaySample.Descendants().First(e => e.Name.LocalName == "KHMSHDon").Value = " 1 ";
+        Check(HDonInvoiceXml.Parse(displaySample).Invoice.InvoiceCode == "1C25THP", "printed serial combines form number and trimmed symbol");
+        incomplete = new XElement(source);
         incomplete.Descendants().First(e => e.Name.LocalName == "SHDon").Remove();
         Reject<InvalidDataException>(() => HDonInvoiceXml.Parse(incomplete), "missing identity rejected");
         var mismatch = new XElement(source);
@@ -92,7 +139,7 @@ internal static class HDonXmlTests
             Check(second.Invoice.TransactionID == "LUE2JZRMT664RE1"
                 && second.Items.All(i => i.IdInvoice == second.Invoice.TransactionID),
                 "second provider secret code is the invoice and detail ID");
-            Check(second.Invoice.SellerTax == "3001761757" && second.Invoice.InvoiceCode == "C25THP"
+            Check(second.Invoice.SellerTax == "3001761757" && second.Invoice.InvoiceCode == "1C25THP"
                 && second.Invoice.InvoiceNumber == "179" && second.Invoice.IssueDate == new DateTime(2025, 12, 16),
                 "second provider invoice identity and date");
             Check(second.Invoice.TotalBeforeVAT == 850000m && second.Invoice.VATAmount == 68000m
