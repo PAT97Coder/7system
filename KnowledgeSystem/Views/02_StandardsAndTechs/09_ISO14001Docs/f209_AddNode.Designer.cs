@@ -377,7 +377,7 @@
             this.lcDept.AllowHtmlStringInCaption = true;
             this.lcDept.Name = "lcDept";
             this.lcDept.Size = new System.Drawing.Size(510, 36);
-            this.lcDept.Text = "責任單位";
+            this.lcDept.Text = "責任單位<color=red>*</color>";
             this.lcDept.TextSize = new System.Drawing.Size(76, 24);
             // 
             // lcDocCode

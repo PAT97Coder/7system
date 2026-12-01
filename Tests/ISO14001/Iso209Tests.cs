@@ -299,6 +299,8 @@ internal static class Iso209Tests
                 if (type == typeof(f209_AddNode))
                 {
                     Check(GetField(control, "cbbDocumentCategory") != null && GetField(control, "txbArticles") is DevExpress.XtraEditors.TextEdit, "209 document dialog includes classification and handwritten articles");
+                    var departmentItem = (DevExpress.XtraLayout.LayoutControlItem)GetField(control, "lcDept");
+                    Check(departmentItem.AllowHtmlStringInCaption && departmentItem.Text.Contains("責任單位<color=red>*</color>"), "responsible department is marked required in Designer");
                     continue;
                 }
                 if (type == typeof(f209_AddAttachment))
