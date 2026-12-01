@@ -17,6 +17,7 @@ namespace BusinessLayer
         public List<dt311_InvoiceItem> Items { get; set; }
         public dt311_SellerBuyer Seller { get; set; }
         public dt311_SellerBuyer Buyer { get; set; }
+        public string InvoiceSymbol { get; set; }
     }
 
     public static class HDonInvoiceXml
@@ -73,7 +74,8 @@ namespace BusinessLayer
             var invoice = new dt311_Invoice
             {
                 SourceType = "HDon",
-                InvoiceCode = Text(header, "KHHDon"),
+                InvoiceCode = string.IsNullOrWhiteSpace(Text(header, "KHMSHDon")) || string.IsNullOrWhiteSpace(Text(header, "KHHDon"))
+                    ? null : Text(header, "KHMSHDon") + Text(header, "KHHDon"),
                 InvoiceNumber = Text(header, "SHDon"),
                 IssueDate = issueDate,
                 SellerTax = Text(seller, "MST"),
@@ -118,7 +120,7 @@ namespace BusinessLayer
 
             return new HDonInvoiceData
             {
-                Invoice = invoice, Items = items,
+                Invoice = invoice, Items = items, InvoiceSymbol = Text(header, "KHHDon"),
                 Seller = new dt311_SellerBuyer { Tax = invoice.SellerTax, DisplayName = Text(seller, "Ten") },
                 Buyer = new dt311_SellerBuyer { Tax = invoice.BuyerTax, DisplayName = Text(buyer, "Ten") }
             };
@@ -151,6 +153,37 @@ namespace BusinessLayer
             if (result != null && (result.Length > 50 || result.Any(char.IsControl)))
                 throw new InvalidDataException("發票查詢碼格式不正確。");
             return result;
+        }
+
+        // Chỉ hiệu chỉnh ký hiệu, giữ khóa và toàn bộ dữ liệu nghiệp vụ của hóa đơn đã nhập.
+        public static bool TryUpdateInvoiceCode(dt311_Invoice existing, HDonInvoiceData parsed, out string message)
+        {
+            var incoming = parsed?.Invoice;
+            if (existing == null || incoming == null || string.IsNullOrWhiteSpace(incoming.TransactionID)
+                || existing.TransactionID != incoming.TransactionID || existing.SourceType != "HDon")
+            {
+                message = "發票識別碼或來源不一致，無法更新。";
+                return false;
+            }
+            if (existing.SellerTax != incoming.SellerTax || existing.BuyerTax != incoming.BuyerTax
+                || NormalizeNumber(existing.InvoiceNumber) != NormalizeNumber(incoming.InvoiceNumber)
+                || existing.IssueDate?.Date != incoming.IssueDate?.Date
+                || existing.TotalBeforeVAT != incoming.TotalBeforeVAT || existing.VATAmount != incoming.VATAmount
+                || existing.TotalAfterVAT != incoming.TotalAfterVAT
+                || string.IsNullOrWhiteSpace(incoming.InvoiceCode)
+                || (existing.InvoiceCode != incoming.InvoiceCode && existing.InvoiceCode != parsed.InvoiceSymbol))
+            {
+                message = "此識別碼的發票資料與原紀錄不一致，請確認買賣方、字軌、號碼、日期與金額；原資料未變更。";
+                return false;
+            }
+            if (existing.InvoiceCode == incoming.InvoiceCode)
+                message = "發票已存在且字軌一致，無須更新。";
+            else
+            {
+                existing.InvoiceCode = incoming.InvoiceCode;
+                message = "發票字軌已更新，原有明細與業務關聯保持不變。";
+            }
+            return true;
         }
 
         public static string NormalizeNumber(string value)
