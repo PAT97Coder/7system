@@ -35,11 +35,16 @@ namespace BusinessLayer
         }
         public static DataRow SelectReportSample(IEnumerable<DataRow> rows, DateTime target)
         {
-            return rows.Where(r => !r.IsNull("MeasuredAt") && !r.IsNull("TempMin") && !r.IsNull("TempMax")
-                    && !r.IsNull("HumidityMin") && !r.IsNull("HumidityMax")
-                    && Math.Abs(((DateTime)r["MeasuredAt"] - target).Ticks) <= TimeSpan.FromMinutes(30).Ticks)
-                .OrderBy(r => Math.Abs(((DateTime)r["MeasuredAt"] - target).Ticks))
-                .ThenBy(r => (DateTime)r["MeasuredAt"]).ThenBy(r => Convert.ToInt64(r["Id"])).FirstOrDefault();
+            return SelectReportSample(rows.Where(r => !r.IsNull("MeasuredAt") && !r.IsNull("TempMin") && !r.IsNull("TempMax")
+                    && !r.IsNull("HumidityMin") && !r.IsNull("HumidityMax")), target,
+                r => (DateTime)r["MeasuredAt"], r => Convert.ToInt64(r["Id"]));
+        }
+        public static T SelectReportSample<T>(IEnumerable<T> rows, DateTime target, Func<T, DateTime> measuredAt, Func<T, long> id)
+            where T : class
+        {
+            return rows.Where(r => Math.Abs((measuredAt(r) - target).Ticks) <= TimeSpan.FromMinutes(30).Ticks)
+                .OrderBy(r => Math.Abs((measuredAt(r) - target).Ticks))
+                .ThenBy(measuredAt).ThenBy(id).FirstOrDefault();
         }
         public static HashSet<long> ReportSampleIds(IEnumerable<DataRow> rows)
         {

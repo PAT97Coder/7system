@@ -15,6 +15,8 @@ namespace BusinessLayer
         public string Location { get; set; }
         public long? ReadingId { get; set; }
         public DateTime? MeasuredAt { get; set; }
+        public DateTime? ReceivedAt { get; set; }
+        public DateTime? ReportSlot { get; set; }
         public decimal? Temperature { get; set; }
         public decimal? Humidity { get; set; }
         public decimal TempMin { get; set; }
@@ -61,19 +63,33 @@ namespace BusinessLayer
             using (var db = new Lab208NotificationContext(providerConnectionString))
             {
                 db.Configuration.AutoDetectChangesEnabled = false;
-                var abnormal = (from r in db.Readings.AsNoTracking()
+                DateTime cutoff = slot.AddMinutes(30);
+                var candidates = (from r in db.Readings.AsNoTracking()
                     join d in db.Devices.AsNoTracking() on r.SN equals d.SN
-                    where r.MeasuredAt <= slot && r.ReceivedAt <= slot
+                    where r.MeasuredAt <= cutoff && r.ReceivedAt <= cutoff
+                        && ((r.MeasuredAt.Hour == 7 && r.MeasuredAt.Minute >= 30)
+                            || (r.MeasuredAt.Hour == 8 && r.MeasuredAt.Minute <= 30)
+                            || (r.MeasuredAt.Hour == 15 && r.MeasuredAt.Minute >= 30)
+                            || (r.MeasuredAt.Hour == 16 && r.MeasuredAt.Minute <= 30))
                     let c = db.Configs.Where(c => c.IdDevice == d.Id && c.EffectiveFrom <= r.MeasuredAt)
                         .OrderByDescending(c => c.EffectiveFrom).FirstOrDefault()
-                    let action = db.Actions.Where(a => a.ReadingId == r.Id && a.CreatedAt <= slot)
+                    let action = db.Actions.Where(a => a.ReadingId == r.Id && a.CreatedAt <= cutoff)
                         .OrderByDescending(a => a.Id).FirstOrDefault()
-                    where c != null && c.DeviceState == 0
-                        && (r.Temperature < c.TempMin || r.Temperature > c.TempMax || r.Humidity < c.HumidityMin || r.Humidity > c.HumidityMax)
-                        && (r.ReceivedAt > since || action == null || !action.IsClosed)
+                    where c != null
                     select new { Reading = r, Config = c, Closed = action != null && action.IsClosed }).ToList();
-                var alerts = abnormal.Select(x => MakeAlert(x.Config, x.Reading.SN, x.Reading,
-                    x.Closed ? "本期超限（已結案）" : x.Reading.ReceivedAt > since ? "新增超限／待處理" : "超限未結案")).ToList();
+                // Select before checking limits: an abnormal neighbour must not replace a normal report sample.
+                var samples = candidates.Where(x => dt208_EnvironmentRules.ReportTarget(x.Reading.MeasuredAt).HasValue)
+                    .GroupBy(x => new { x.Reading.SN, x.Config.IdDept, x.Config.Location,
+                        Target = dt208_EnvironmentRules.ReportTarget(x.Reading.MeasuredAt).Value })
+                    .Where(g => g.Key.Target <= slot)
+                    .Select(g => dt208_EnvironmentRules.SelectReportSample(g, g.Key.Target,
+                        x => x.Reading.MeasuredAt, x => x.Reading.Id));
+                var alerts = samples.Where(x => x.Config.DeviceState == 0
+                        && (dt208_EnvironmentRules.IsOutside(x.Reading.Temperature, x.Config.TempMin, x.Config.TempMax)
+                            || dt208_EnvironmentRules.IsOutside(x.Reading.Humidity, x.Config.HumidityMin, x.Config.HumidityMax))
+                        && (x.Reading.ReceivedAt > since.AddMinutes(30) || !x.Closed))
+                    .Select(x => MakeAlert(x.Config, x.Reading.SN, x.Reading,
+                        x.Closed ? "本期取樣超限（已結案）" : x.Reading.ReceivedAt > since.AddMinutes(30) ? "新增取樣超限／待處理" : "取樣超限未結案")).ToList();
 
                 var devices = (from d in db.Devices.AsNoTracking()
                     let c = db.Configs.Where(c => c.IdDevice == d.Id && c.EffectiveFrom <= slot)
@@ -93,6 +109,7 @@ namespace BusinessLayer
         {
             return new Lab208Alert { Department = c.IdDept, ManagerUserId = c.IdManager, SN = sn,
                 DeviceName = c.DisplayName, Location = c.Location, ReadingId = r?.Id, MeasuredAt = r?.MeasuredAt,
+                ReceivedAt = r?.ReceivedAt, ReportSlot = r == null ? null : dt208_EnvironmentRules.ReportTarget(r.MeasuredAt),
                 Temperature = r?.Temperature, Humidity = r?.Humidity, TempMin = c.TempMin, TempMax = c.TempMax,
                 HumidityMin = c.HumidityMin, HumidityMax = c.HumidityMax, Status = status };
         }

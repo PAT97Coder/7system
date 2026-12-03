@@ -64,6 +64,7 @@ namespace KnowledgeSystem.Views._04_SystemAdministrator._01_Moderator
             "私大學一",
             "重大學一",
             "重大學工",
+            "博士工科",
             "高中",
             "高専一般",
             "高専工科",
