@@ -73,7 +73,8 @@ namespace KnowledgeSystem.Views._04_SystemAdministrator._01_Moderator
             "公大學工",
             "私大學一",
             "重大學一",
-            "重大學工"
+            "重大學工",
+            "博士工科"
         };
 
         DXMenuItem itemOffboardingHistory;

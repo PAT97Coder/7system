@@ -630,6 +630,8 @@ namespace KnowledgeSystem.Views._00_Generals
             {
                 EditValue = currentDate
             };
+            dateEdit.Properties.Appearance.Font = new Font("Microsoft JhengHei UI", 14.25F);
+            dateEdit.Properties.Appearance.Options.UseFont = true;
             dateEdit.Properties.DisplayFormat.FormatString = "yyyy.MM.dd";
             dateEdit.Properties.DisplayFormat.FormatType = DevExpress.Utils.FormatType.DateTime;
             dateEdit.Properties.EditFormat.FormatString = "yyyy.MM.dd";
