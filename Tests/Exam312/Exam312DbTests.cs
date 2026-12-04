@@ -471,8 +471,8 @@ internal static class Exam312DbTests
         var attempt = bus.GetItemById(assignedId);
         var results = JsonConvert.DeserializeObject<List<f312_DoExam.ExamResult>>(attempt.ExamData);
         int index = results.Single(r => r.Questions.IsEssay).QuestionIndex;
-        decimal half = decimal.Round((results.Single(r => r.Questions.IsEssay).MaxScore ?? 100m) / 2m, 2, MidpointRounding.AwayFromZero);
-        var marks = new Dictionary<int, decimal> { { index, half } };
+        decimal half = (results.Single(r => r.Questions.IsEssay).MaxScore ?? 100m) / 2m;
+        var marks = new Dictionary<int, decimal> { { index, 5m } };
         H.Check(!bus.CanGrade(Manager) && !bus.CanGrade(Learner), "View/question rights grant grading implicitly");
         Expect<UnauthorizedAccessException>(() => bus.FinishGrading(Learner, assignedId, attempt.ExamData, marks), "Viewer can save scores");
         As(Learner);
@@ -499,7 +499,7 @@ internal static class Exam312DbTests
             form.Show();
             var browser = (WebBrowser)H.Get(form, "browser");
             Wait(() => browser.ReadyState == WebBrowserReadyState.Complete && browser.Document?.GetElementById("essay-score-" + index) != null, "grading editor");
-            browser.Document.GetElementById("essay-score-" + index).SetAttribute("value", half.ToString(System.Globalization.CultureInfo.InvariantCulture));
+            browser.Document.GetElementById("essay-score-" + index).SetAttribute("value", "5");
             H.Screenshot(form, "08-essay-grading.png");
             H.Call(form, "FinishGrading_Click", null, null);
             H.Check(form.DialogResult == DialogResult.OK, "Grading form did not save/close");
@@ -507,7 +507,7 @@ internal static class Exam312DbTests
         var saved = bus.GetItemById(assignedId);
         CheckResultMenu(assignedId,"查看詳情");
         var graded = JsonConvert.DeserializeObject<List<f312_DoExam.ExamResult>>(saved.ExamData).Single(r => r.Questions.IsEssay);
-        H.Check(saved.Score == 83 && saved.IsPass == true && graded.EssayScore == half && graded.GradedBy == Manager && graded.GradedAt.HasValue, "Combined score/audit not persisted");
+        H.Check(saved.Score == 83 && saved.IsPass == true && graded.EssayScore == half && graded.EssayRating == 5m && graded.GradedBy == Manager && graded.GradedAt.HasValue, "Converted score/rating/audit not persisted");
         Expect<InvalidOperationException>(() => bus.FinishGrading(Manager, assignedId, saved.ExamData, marks), "Completed grading overwritten");
         Pass("Separate grading permission; view-only rejection; missing/range/stale checks; actual grading UI save; combined score and audit; duplicate rejection");
     }
@@ -533,19 +533,21 @@ internal static class Exam312DbTests
         string snapshot=bus.GetItemById(id).ExamData;
         Expect<ArgumentException>(()=>bus.FinishGrading(Manager,id,snapshot,new Dictionary<int,decimal>{{2,12.31m}}),"Above decimal maximum accepted");
         Expect<ArgumentException>(()=>bus.FinishGrading(Manager,id,snapshot,new Dictionary<int,decimal>{{2,10.001m}}),"More than two decimals accepted");
+        Expect<ArgumentException>(()=>bus.FinishGrading(Manager,id,snapshot,new Dictionary<int,decimal>{{2,0m}}),"Rating below one accepted");
         using(var form=new f312_ExamReview(id,true))
         {
             form.Show(); var browser=(WebBrowser)H.Get(form,"browser");
             Wait(()=>browser.ReadyState==WebBrowserReadyState.Complete && browser.Document?.GetElementById("essay-score-2")!=null,"decimal grading editor");
-            H.Check(browser.Document.Body.InnerText.Contains("12.3"),"Actual maximum not shown");
-            browser.Document.GetElementById("essay-score-2").SetAttribute("value","10,5");
+            H.Check(browser.Document.Body.InnerText.Contains("評分（1–10）") && !browser.Document.Body.InnerText.Contains("滿分："),"Grading scale or hidden maximum incorrect");
+            browser.Document.GetElementById("essay-score-2").SetAttribute("value","8,5");
             H.Screenshot(form,"10-weighted-decimal-grading.png");
             H.Call(form,"FinishGrading_Click",null,null);
             H.Check(form.DialogResult==DialogResult.OK,"Decimal input not saved");
         }
         var saved=bus.GetItemById(id);
         H.Check(saved.Score==98 && saved.IsPass==true,"Saved weights or passing threshold changed with current settings");
-        H.Check(JsonConvert.DeserializeObject<List<f312_DoExam.ExamResult>>(saved.ExamData)[1].EssayScore==10.5m,"Comma decimal input corrupted");
+        var converted=JsonConvert.DeserializeObject<List<f312_DoExam.ExamResult>>(saved.ExamData)[1];
+        H.Check(converted.EssayScore==10.455m && converted.EssayRating==8.5m,"Decimal rating was not converted precisely");
         using(var db=new DBDocumentManagementSystemEntities()) { db.dt312_Setting.Find(1).ChoiceScorePercent=70; db.dt312_Setting.Find(1).PassingScore=60; db.SaveChanges(); }
         Pass("Decimal weighted grading: actual maximum, comma input, range and precision checks, stored weight/threshold independence");
     }
@@ -569,16 +571,16 @@ internal static class Exam312DbTests
         {
             form.Show(); var browser=(WebBrowser)H.Get(form,"browser");
             Wait(()=>browser.ReadyState==WebBrowserReadyState.Complete && browser.Document?.GetElementById("essay-score-8")!=null,"legacy grading editor");
-            H.Check(browser.Document.Body.InnerText.Contains("滿分：10 分"),"Legacy 10-question paper still shows 100 points per question");
+            H.Check(browser.Document.Body.InnerText.Contains("評分（1–10）") && !browser.Document.Body.InnerText.Contains("滿分："),"Legacy grading scale or hidden maximum incorrect");
             H.Check(bus.GetItemById(id).ExamData==original,"Opening grading changes stored paper");
             browser.Document.GetElementById("essay-score-8").SetAttribute("value","10");
             browser.Document.GetElementById("essay-score-9").SetAttribute("value","5");
-            browser.Document.GetElementById("essay-score-10").SetAttribute("value","0");
+            browser.Document.GetElementById("essay-score-10").SetAttribute("value","1");
             H.Call(form,"FinishGrading_Click",null,null);
             H.Check(form.DialogResult==DialogResult.OK,"Legacy grading save failed");
         }
         var saved=bus.GetItemById(id);
-        H.Check(saved.Score==85 && JsonConvert.DeserializeObject<List<f312_DoExam.ExamResult>>(saved.ExamData).All(r=>r.MaxScore==10m),"Legacy maximum or total not saved correctly");
+        H.Check(saved.Score==86 && JsonConvert.DeserializeObject<List<f312_DoExam.ExamResult>>(saved.ExamData).All(r=>r.MaxScore==10m),"Legacy maximum or total not saved correctly");
         H.Check(dt312_ExamScoring.PreparePendingGradingData(saved.ExamData)==saved.ExamData,"Completed grading changed");
         Pass("Legacy pending paper: actual per-question maximum, unchanged on open, over-limit rejection, correct saved total, completed-paper preservation");
     }

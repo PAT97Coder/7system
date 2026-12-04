@@ -83,6 +83,9 @@ internal static class Exam312Tests
             Check(!dt312_ExamScoring.IsCorrect("", "") && !dt312_ExamScoring.IsCorrect("1", null), "Blank/missing key counted as correct");
             Check(dt312_ExamScoring.Score(1, 2) == 50 && dt312_ExamScoring.Score(2, 3) == 67, "Score rounding incorrect");
             Check(dt312_ExamScoring.Score(0, 0) == null, "All-essay exam receives a grade");
+            Check(dt312_ExamScoring.ConvertEssayRating(8m,20m)==16m,"Rating 8/10 not converted to question points");
+            Check(dt312_ExamScoring.ConvertEssayRating(1m,12.3m)==1.23m && dt312_ExamScoring.ConvertEssayRating(10m,12.3m)==12.3m,"Rating endpoints incorrect");
+            Check(dt312_ExamScoring.ConvertEssayRating(8.5m,12.3m)==10.455m,"Rating conversion rounds too early");
             var weighted = dt312_ExamScoring.AllocateEqualPoints(Enumerable.Repeat(false, 7).Concat(Enumerable.Repeat(true, 3)).ToArray());
             Check(weighted.Take(7).Sum()==70m && weighted.Skip(7).Sum()==30m && weighted.All(v=>v==10m),"7/3 equal point allocation incorrect");
             Check(dt312_ExamScoring.AllocateEqualPoints(Enumerable.Repeat(false, 6).Concat(Enumerable.Repeat(true, 4)).ToArray()).All(v=>v==10m),"6/4 changes per-question points");

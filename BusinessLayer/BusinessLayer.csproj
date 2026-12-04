@@ -189,6 +189,8 @@
     <Compile Include="dt312\dt312_GroupsBUS.cs" />
     <Compile Include="dt312\dt312_QuestionsBUS.cs" />
     <Compile Include="dt312\dt312_ExamScoring.cs" />
+    <Compile Include="dt312\dt312_ExamWorkflowBUS.cs" />
+    <Compile Include="dt312\dt312_ResultExportBUS.cs" />
     <Compile Include="dt312\dt312_SettingBUS.cs" />
     <Compile Include="dt312\dt312_PracticeBUS.cs" />
     <Compile Include="dt313\dt313_AbnormalCatalogBUS.cs" />

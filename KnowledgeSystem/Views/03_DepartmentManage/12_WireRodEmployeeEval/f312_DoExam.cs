@@ -70,6 +70,7 @@ namespace KnowledgeSystem.Views._03_DepartmentManage._12_WireRodEmployeeEval
             public bool IsCorrect { get; set; }
             public bool IsMultiChoice { get; set; }
             public decimal? EssayScore { get; set; }
+            public decimal? EssayRating { get; set; }
             public decimal? MaxScore { get; set; }
             public int? SnapshotPassingScore { get; set; }
             public string GradedBy { get; set; }

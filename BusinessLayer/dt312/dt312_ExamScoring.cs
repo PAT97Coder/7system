@@ -6,6 +6,14 @@ namespace BusinessLayer
 {
     public static class dt312_ExamScoring
     {
+        public static decimal ConvertEssayRating(decimal rating, decimal maximum)
+        {
+            if (rating < 1m || rating > 10m || decimal.Round(rating, 2) != rating)
+                throw new ArgumentException("申論題評分請輸入1至10，最多兩位小數。");
+            if (maximum < 0m || maximum > 100m) throw new ArgumentException("試卷配分資料不正確。");
+            return maximum * rating / 10m;
+        }
+
         public static bool IsGradingComplete(string examData)
         {
             if (string.IsNullOrWhiteSpace(examData)) return false;

@@ -1,5 +1,13 @@
 # Chấm tự luận — yêu cầu và triển khai
 
+Thang chấm hiện tại: người chấm nhập1–10, tối đa hai chữ số thập phân.
+Điểm thực tế = điểm nhập /10 × MaxScore của câu trong bài thi đã lưu.
+Ví dụ8/10 cho câu tối đa20 điểm được16 điểm;8,5/10 cho câu tối đa12,3
+được10,455 điểm. Không làm tròn từng câu khi cộng tổng; điểm tổng cuối cùng
+vẫn làm tròn số nguyên. JSON lưu EssayRating (điểm chấm1–10) và EssayScore
+(điểm thực tế). Bài đã chấm trước đây giữ nguyên; không sửa schema CSDL.
+Các mô tả nhập trực tiếp điểm thực tế bên dưới ghi lại phiên bản trước.
+
 Menu kết quả dùng trạng thái bài thi, tương tự các module307/315/316:
 chưa nộp không có hành động; đã nộp còn tự luận chưa có điểm chỉ hiện
 進行評分 cho người có quyền; đã chấm hết chỉ hiện 查看詳情. Bài chỉ có trắc

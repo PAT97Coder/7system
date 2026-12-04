@@ -2444,6 +2444,13 @@
   -->
   <ItemGroup>
     <Compile Include="Views\03_DepartmentManage\12_WireRodEmployeeEval\Exam312Ui.cs" />
+    <Compile Include="Views\03_DepartmentManage\12_WireRodEmployeeEval\Exam312ResultExcel.cs" />
+    <Compile Include="Views\03_DepartmentManage\12_WireRodEmployeeEval\f312_ExportPeriod.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Content Include="AppResources\312\312_Diem_ThiLai.xlsx">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
     <Compile Include="Views\03_DepartmentManage\12_WireRodEmployeeEval\Exam312QuestionExcel.cs" />
     <Compile Include="Views\03_DepartmentManage\12_WireRodEmployeeEval\uc312_ExamAnalysis.cs">
       <SubType>UserControl</SubType>

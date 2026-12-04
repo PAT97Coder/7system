@@ -66,10 +66,9 @@ namespace KnowledgeSystem.Views._03_DepartmentManage._12_WireRodEmployeeEval
                 {
                     string value = browser.Document.GetElementById("essay-score-" + row.QuestionIndex)?.GetAttribute("value");
                     decimal mark;
-                    decimal maximum = row.MaxScore ?? 100m;
                     if (!decimal.TryParse((value ?? "").Trim().Replace(',', '.'), System.Globalization.NumberStyles.AllowDecimalPoint,
-                        System.Globalization.CultureInfo.InvariantCulture, out mark) || mark < 0 || mark > maximum || decimal.Round(mark, 2) != mark)
-                        throw new System.ArgumentException("第 " + row.QuestionIndex + " 題滿分 " + maximum.ToString("0.##") + "，請輸入範圍內的評分（最多兩位小數）。");
+                        System.Globalization.CultureInfo.InvariantCulture, out mark) || mark < 1 || mark > 10 || decimal.Round(mark, 2) != mark)
+                        throw new System.ArgumentException("第 " + row.QuestionIndex + " 題請輸入1至10的評分（最多兩位小數）。");
                     marks.Add(row.QuestionIndex, mark);
                 }
                 BusinessLayer.dt312_ExamUserBUS.Instance.FinishGrading(TPConfigs.LoginUser.Id,
@@ -212,7 +211,7 @@ namespace KnowledgeSystem.Views._03_DepartmentManage._12_WireRodEmployeeEval
                 .Append(!practice && rows.Any(r => r.Questions.IsEssay && !r.EssayScore.HasValue) ? "待評分"
                     : score.HasValue ? score.Value + "／100" : "不計分（全為申論題）").Append("</div></div>");
             if (grading) html.Append(rows.All(r => r.MaxScore.HasValue)
-                ? "<p class='note'>請依各題滿分輸入實際得分（最多兩位小數）。各題得分相加，總分最後四捨五入為整數。填妥後按「結束評分」儲存。</p>"
+                ? "<p class='note'>申論題統一按1–10評分（最多兩位小數）。系統自動換算：實際得分＝評分÷10×該題滿分。總分最後四捨五入為整數。填妥後按「結束評分」儲存。</p>"
                 : "<p class='note'>本試卷使用舊制：每題按0–100評分，總分為各題評分的平均值。填妥後按「結束評分」儲存。</p>");
             if (practice) html.Append("<p class='note'>本次為模擬測驗，不列入正式考試成績。</p>");
             html.Append("</div>");
@@ -222,7 +221,7 @@ namespace KnowledgeSystem.Views._03_DepartmentManage._12_WireRodEmployeeEval
                 html.Append("<section class='q'><div class='qhead'><h2>第 ").Append(result.QuestionIndex)
                     .Append(" 題<span class='tag'>").Append(essay ? "申論題" : result.Questions.IsmultiAns ? "複選題" : "單選題")
                     .Append("</span></h2></div><div class='badge ").Append(essay ? "neutral" : result.IsCorrect ? "ok" : "bad").Append("'>")
-                    .Append(essay ? (practice ? "不計分" : result.EssayScore.HasValue ? "評分：" + result.EssayScore.Value + "／" + (result.MaxScore ?? 100m).ToString("0.##") : "待評分") : result.IsCorrect ? "答對" : "答錯")
+                    .Append(essay ? (practice ? "不計分" : result.EssayScore.HasValue ? (result.EssayRating.HasValue ? "評分：" + result.EssayRating.Value.ToString("0.##") + "／10；" : "") + "得分：" + result.EssayScore.Value.ToString("0.##") + "／" + (result.MaxScore ?? 100m).ToString("0.##") : "待評分") : result.IsCorrect ? "答對" : "答錯")
                     .Append("</div><div class='question'>").Append(Encode(result.Questions.DisplayName))
                     .Append("</div>").Append(Image(result.Questions.ImageName));
                 if (!essay)
@@ -247,9 +246,9 @@ namespace KnowledgeSystem.Views._03_DepartmentManage._12_WireRodEmployeeEval
                     .Append(essay ? "</p></div>" : "</span></div>");
                 if (essay && grading)
                     html.Append("<div class='response'><label for='essay-score-").Append(result.QuestionIndex)
-                        .Append("'>評分（滿分：").Append((result.MaxScore ?? 100m).ToString("0.##")).Append(" 分）：</label><input type='text' autocomplete='off' style='font-size:20px;width:100px' id='essay-score-")
-                        .Append(result.QuestionIndex).Append("' value=''></div>");
-                if (!practice && result.MaxScore.HasValue)
+                        .Append("'>評分（1–10）：</label><input type='text' autocomplete='off' style='font-size:20px;width:100px' id='essay-score-")
+                        .Append(result.QuestionIndex).Append("' value=''> ／10</div>");
+                if (!practice && !grading && result.MaxScore.HasValue)
                     html.Append("<p class='note'>滿分：").Append(result.MaxScore.Value.ToString("0.##")).Append(" 分</p>");
                 if (essay && result.GradedAt.HasValue && !practice)
                     html.Append("<p class='note'>評分人：").Append(Encode(result.GradedBy)).Append("；評分時間：")

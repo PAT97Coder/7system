@@ -21,6 +21,6 @@ namespace DataAccessLayer
         public int TestDuration { get; set; }
         public double CycleCreate { get; set; }
         public int ChoicePercent { get; set; }
-        public int? ChoiceScorePercent { get; set; }
+        public Nullable<int> ChoiceScorePercent { get; set; }
     }
 }

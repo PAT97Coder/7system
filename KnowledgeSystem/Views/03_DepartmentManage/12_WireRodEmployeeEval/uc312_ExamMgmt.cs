@@ -29,6 +29,7 @@ namespace KnowledgeSystem.Views._03_DepartmentManage._12_WireRodEmployeeEval
             InitializeComponent();
             InitializeIcon();
             InitializeMenuItems();
+            btnExportExcel.ItemClick += ExportResults_Click;
 
             helper = new RefreshHelper(gvData, "Id");
 
@@ -37,6 +38,28 @@ namespace KnowledgeSystem.Views._03_DepartmentManage._12_WireRodEmployeeEval
         }
 
         RefreshHelper helper;
+        private void ExportResults_Click(object sender, DevExpress.XtraBars.ItemClickEventArgs e)
+        {
+            using (var period = new f312_ExportPeriod())
+            {
+                if (period.ShowDialog(FindForm()) != DialogResult.OK) return;
+                using (var save = new SaveFileDialog { Filter = "Excel (*.xlsx)|*.xlsx", FileName = "312_" + period.FromMonth.ToString("yyyyMM") + "_" + period.ToMonth.ToString("yyyyMM") + ".xlsx" })
+                {
+                    if (save.ShowDialog(FindForm()) != DialogResult.OK) return;
+                    try
+                    {
+                        using (SplashScreenManager.ShowOverlayForm(gcData))
+                        {
+                            var data = dt312_ResultExportBUS.GetData(TPConfigs.LoginUser.Id, period.FromMonth, period.ToMonth);
+                            Exam312ResultExcel.Export(Path.Combine(TPConfigs.ResourcesPath, "312", "312_Diem_ThiLai.xlsx"), save.FileName, data);
+                        }
+                        System.Diagnostics.Process.Start(save.FileName);
+                    }
+                    catch (InvalidOperationException ex) { MsgTP.MsgError(ex.Message); }
+                    catch (Exception ex) { MsgTP.MsgError(Exam312Ui.ErrorText(ex)); }
+                }
+            }
+        }
         BindingSource sourceBases = new BindingSource();
 
         List<dm_User> users = new List<dm_User>();

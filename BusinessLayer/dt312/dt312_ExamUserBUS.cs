@@ -61,10 +61,10 @@ namespace BusinessLayer
                 {
                     if ((bool?)row["Questions"]?["IsEssay"] == true)
                     {
-                        decimal mark = essayMarks[(int)row["QuestionIndex"]];
+                        decimal rating = essayMarks[(int)row["QuestionIndex"]];
                         decimal maximum = weighted ? (decimal)row["MaxScore"] : 100m;
-                        if (mark < 0 || mark > maximum || decimal.Round(mark, 2) != mark)
-                            throw new ArgumentException("評分不可超過該題滿分，最多兩位小數。");
+                        decimal mark = dt312_ExamScoring.ConvertEssayRating(rating, maximum);
+                        row["EssayRating"] = rating;
                         row["EssayScore"] = mark;
                         row["GradedBy"] = userId;
                         row["GradedAt"] = DateTime.Now;
