@@ -45,23 +45,21 @@
             this.txbNotifyCycle = new DevExpress.XtraEditors.TextEdit();
             this.txbDisplayNameVN = new DevExpress.XtraEditors.TextEdit();
             this.cbbDocType = new DevExpress.XtraEditors.ComboBoxEdit();
+            this.lcDocType = new DevExpress.XtraLayout.LayoutControlItem();
             this.txbArticles = new DevExpress.XtraEditors.TextEdit();
-            this.cbbDocumentCategory = new DevExpress.XtraEditors.ComboBoxEdit();
-            this.lcDocumentCategory = new DevExpress.XtraLayout.LayoutControlItem();
             this.Root = new DevExpress.XtraLayout.LayoutControlGroup();
             this.lcNotifyCycle = new DevExpress.XtraLayout.LayoutControlItem();
             this.lcDept = new DevExpress.XtraLayout.LayoutControlItem();
             this.lcDocCode = new DevExpress.XtraLayout.LayoutControlItem();
-            this.lcDocType = new DevExpress.XtraLayout.LayoutControlItem();
             this.layoutControlItem3 = new DevExpress.XtraLayout.LayoutControlItem();
             this.lcDisplayNameVN = new DevExpress.XtraLayout.LayoutControlItem();
             this.lcDisplayName = new DevExpress.XtraLayout.LayoutControlItem();
             this.lcArticles = new DevExpress.XtraLayout.LayoutControlItem();
+            this.lcDocumentCategory = new DevExpress.XtraLayout.LayoutControlItem();
+            this.cbbDocumentCategory = new DevExpress.XtraEditors.ComboBoxEdit();
             ((System.ComponentModel.ISupportInitialize)(this.barManagerTP)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.layoutControl1)).BeginInit();
             this.layoutControl1.SuspendLayout();
-            ((System.ComponentModel.ISupportInitialize)(this.cbbDocumentCategory.Properties)).BeginInit();
-            ((System.ComponentModel.ISupportInitialize)(this.lcDocumentCategory)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.cbbDept.Properties)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.ckPaperType.Properties)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.txbDisplayName.Properties)).BeginInit();
@@ -69,16 +67,18 @@
             ((System.ComponentModel.ISupportInitialize)(this.txbNotifyCycle.Properties)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.txbDisplayNameVN.Properties)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.cbbDocType.Properties)).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)(this.lcDocType)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.txbArticles.Properties)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.Root)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.lcNotifyCycle)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.lcDept)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.lcDocCode)).BeginInit();
-            ((System.ComponentModel.ISupportInitialize)(this.lcDocType)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.layoutControlItem3)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.lcDisplayNameVN)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.lcDisplayName)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.lcArticles)).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)(this.lcDocumentCategory)).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)(this.cbbDocumentCategory.Properties)).BeginInit();
             this.SuspendLayout();
             // 
             // barManagerTP
@@ -139,7 +139,7 @@
             this.barDockControlTop.Dock = System.Windows.Forms.DockStyle.Top;
             this.barDockControlTop.Location = new System.Drawing.Point(0, 0);
             this.barDockControlTop.Manager = this.barManagerTP;
-            this.barDockControlTop.Size = new System.Drawing.Size(530, 49);
+            this.barDockControlTop.Size = new System.Drawing.Size(630, 49);
             // 
             // barDockControlBottom
             // 
@@ -147,7 +147,7 @@
             this.barDockControlBottom.Dock = System.Windows.Forms.DockStyle.Bottom;
             this.barDockControlBottom.Location = new System.Drawing.Point(0, 249);
             this.barDockControlBottom.Manager = this.barManagerTP;
-            this.barDockControlBottom.Size = new System.Drawing.Size(530, 0);
+            this.barDockControlBottom.Size = new System.Drawing.Size(630, 0);
             // 
             // barDockControlLeft
             // 
@@ -161,7 +161,7 @@
             // 
             this.barDockControlRight.CausesValidation = false;
             this.barDockControlRight.Dock = System.Windows.Forms.DockStyle.Right;
-            this.barDockControlRight.Location = new System.Drawing.Point(530, 49);
+            this.barDockControlRight.Location = new System.Drawing.Point(630, 49);
             this.barDockControlRight.Manager = this.barManagerTP;
             this.barDockControlRight.Size = new System.Drawing.Size(0, 200);
             // 
@@ -174,9 +174,11 @@
             this.layoutControl1.Controls.Add(this.txbNotifyCycle);
             this.layoutControl1.Controls.Add(this.txbDisplayNameVN);
             this.layoutControl1.Controls.Add(this.cbbDocType);
-            this.layoutControl1.HiddenItems.AddRange(new DevExpress.XtraLayout.BaseLayoutItem[] { this.lcDocType });
             this.layoutControl1.Controls.Add(this.txbArticles);
+            this.layoutControl1.Controls.Add(this.cbbDocumentCategory);
             this.layoutControl1.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.layoutControl1.HiddenItems.AddRange(new DevExpress.XtraLayout.BaseLayoutItem[] {
+            this.lcDocType});
             this.layoutControl1.Location = new System.Drawing.Point(0, 49);
             this.layoutControl1.Name = "layoutControl1";
             this.layoutControl1.Root = this.Root;
@@ -186,7 +188,7 @@
             // 
             // cbbDept
             // 
-            this.cbbDept.Location = new System.Drawing.Point(100, 120);
+            this.cbbDept.Location = new System.Drawing.Point(109, 120);
             this.cbbDept.MenuManager = this.barManagerTP;
             this.cbbDept.Name = "cbbDept";
             this.cbbDept.Properties.Appearance.Font = new System.Drawing.Font("Microsoft JhengHei UI", 14.25F);
@@ -197,15 +199,14 @@
             this.cbbDept.Properties.AppearanceDropDown.Options.UseFont = true;
             this.cbbDept.Properties.Buttons.AddRange(new DevExpress.XtraEditors.Controls.EditorButton[] {
             new DevExpress.XtraEditors.Controls.EditorButton(DevExpress.XtraEditors.Controls.ButtonPredefines.Combo)});
-            this.cbbDept.Properties.TextEditStyle = DevExpress.XtraEditors.Controls.TextEditStyles.DisableTextEditor;
             this.cbbDept.Properties.SelectAllItemCaption = "全選";
-            this.cbbDept.Size = new System.Drawing.Size(418, 32);
+            this.cbbDept.Size = new System.Drawing.Size(509, 32);
             this.cbbDept.StyleController = this.layoutControl1;
             this.cbbDept.TabIndex = 15;
             // 
             // ckPaperType
             // 
-            this.ckPaperType.Location = new System.Drawing.Point(446, 157);
+            this.ckPaperType.Location = new System.Drawing.Point(531, 157);
             this.ckPaperType.MenuManager = this.barManagerTP;
             this.ckPaperType.Name = "ckPaperType";
             this.ckPaperType.Properties.Appearance.Font = new System.Drawing.Font("Microsoft JhengHei UI", 14.25F);
@@ -216,38 +217,38 @@
             this.ckPaperType.Properties.CheckBoxOptions.Style = DevExpress.XtraEditors.Controls.CheckBoxStyle.SvgFlag1;
             this.ckPaperType.Properties.CheckBoxOptions.SvgColorChecked = System.Drawing.Color.Red;
             this.ckPaperType.Properties.CheckBoxOptions.SvgImageSize = new System.Drawing.Size(24, 24);
-            this.ckPaperType.Size = new System.Drawing.Size(72, 28);
+            this.ckPaperType.Size = new System.Drawing.Size(87, 28);
             this.ckPaperType.StyleController = this.layoutControl1;
             this.ckPaperType.TabIndex = 14;
             // 
             // txbDisplayName
             // 
-            this.txbDisplayName.Location = new System.Drawing.Point(100, 48);
+            this.txbDisplayName.Location = new System.Drawing.Point(109, 48);
             this.txbDisplayName.MenuManager = this.barManagerTP;
             this.txbDisplayName.Name = "txbDisplayName";
             this.txbDisplayName.Properties.Appearance.Font = new System.Drawing.Font("Microsoft JhengHei UI", 14.25F);
             this.txbDisplayName.Properties.Appearance.ForeColor = System.Drawing.Color.Black;
             this.txbDisplayName.Properties.Appearance.Options.UseFont = true;
             this.txbDisplayName.Properties.Appearance.Options.UseForeColor = true;
-            this.txbDisplayName.Size = new System.Drawing.Size(418, 32);
+            this.txbDisplayName.Size = new System.Drawing.Size(509, 32);
             this.txbDisplayName.StyleController = this.layoutControl1;
             this.txbDisplayName.TabIndex = 11;
             // 
             // txbDocCode
             // 
-            this.txbDocCode.Location = new System.Drawing.Point(312, 12);
+            this.txbDocCode.Location = new System.Drawing.Point(363, 12);
             this.txbDocCode.Name = "txbDocCode";
             this.txbDocCode.Properties.Appearance.Font = new System.Drawing.Font("Microsoft JhengHei UI", 14.25F);
             this.txbDocCode.Properties.Appearance.ForeColor = System.Drawing.Color.Black;
             this.txbDocCode.Properties.Appearance.Options.UseFont = true;
             this.txbDocCode.Properties.Appearance.Options.UseForeColor = true;
-            this.txbDocCode.Size = new System.Drawing.Size(206, 32);
+            this.txbDocCode.Size = new System.Drawing.Size(255, 32);
             this.txbDocCode.StyleController = this.layoutControl1;
             this.txbDocCode.TabIndex = 11;
             // 
             // txbNotifyCycle
             // 
-            this.txbNotifyCycle.Location = new System.Drawing.Point(336, 156);
+            this.txbNotifyCycle.Location = new System.Drawing.Point(387, 156);
             this.txbNotifyCycle.Name = "txbNotifyCycle";
             this.txbNotifyCycle.Properties.Appearance.Font = new System.Drawing.Font("Microsoft JhengHei UI", 14.25F);
             this.txbNotifyCycle.Properties.Appearance.ForeColor = System.Drawing.Color.Black;
@@ -258,19 +259,19 @@
             this.txbNotifyCycle.Properties.MaskSettings.Set("MaskManagerType", typeof(DevExpress.Data.Mask.NumericMaskManager));
             this.txbNotifyCycle.Properties.MaskSettings.Set("mask", "N0");
             this.txbNotifyCycle.Properties.UseMaskAsDisplayFormat = true;
-            this.txbNotifyCycle.Size = new System.Drawing.Size(103, 32);
+            this.txbNotifyCycle.Size = new System.Drawing.Size(137, 32);
             this.txbNotifyCycle.StyleController = this.layoutControl1;
             this.txbNotifyCycle.TabIndex = 12;
             // 
             // txbDisplayNameVN
             // 
-            this.txbDisplayNameVN.Location = new System.Drawing.Point(100, 84);
+            this.txbDisplayNameVN.Location = new System.Drawing.Point(109, 84);
             this.txbDisplayNameVN.Name = "txbDisplayNameVN";
             this.txbDisplayNameVN.Properties.Appearance.Font = new System.Drawing.Font("Microsoft JhengHei UI", 14.25F);
             this.txbDisplayNameVN.Properties.Appearance.ForeColor = System.Drawing.Color.Black;
             this.txbDisplayNameVN.Properties.Appearance.Options.UseFont = true;
             this.txbDisplayNameVN.Properties.Appearance.Options.UseForeColor = true;
-            this.txbDisplayNameVN.Size = new System.Drawing.Size(418, 32);
+            this.txbDisplayNameVN.Size = new System.Drawing.Size(509, 32);
             this.txbDisplayNameVN.StyleController = this.layoutControl1;
             this.txbDisplayNameVN.TabIndex = 11;
             // 
@@ -292,9 +293,26 @@
             this.cbbDocType.StyleController = this.layoutControl1;
             this.cbbDocType.TabIndex = 13;
             // 
+            // lcDocType
+            //
+            this.lcDocType.AllowHtmlStringInCaption = true;
+            this.lcDocType.AppearanceItemCaption.Font = new System.Drawing.Font("Microsoft JhengHei UI", 14.25F);
+            this.lcDocType.AppearanceItemCaption.ForeColor = System.Drawing.Color.Black;
+            this.lcDocType.AppearanceItemCaption.Options.UseFont = true;
+            this.lcDocType.AppearanceItemCaption.Options.UseForeColor = true;
+            this.lcDocType.AppearanceItemCaptionDisabled.ForeColor = System.Drawing.Color.Black;
+            this.lcDocType.AppearanceItemCaptionDisabled.Options.UseForeColor = true;
+            this.lcDocType.Control = this.cbbDocType;
+            this.lcDocType.Location = new System.Drawing.Point(0, 144);
+            this.lcDocType.Name = "lcDocType";
+            this.lcDocType.Size = new System.Drawing.Size(212, 36);
+            this.lcDocType.Text = "文件類";
+            this.lcDocType.TextSize = new System.Drawing.Size(76, 24);
+            this.lcDocType.Visibility = DevExpress.XtraLayout.Utils.LayoutVisibility.Never;
+            //
             // txbArticles
             // 
-            this.txbArticles.Location = new System.Drawing.Point(100, 12);
+            this.txbArticles.Location = new System.Drawing.Point(109, 12);
             this.txbArticles.MenuManager = this.barManagerTP;
             this.txbArticles.Name = "txbArticles";
             this.txbArticles.Properties.Appearance.Font = new System.Drawing.Font("Microsoft JhengHei UI", 14.25F);
@@ -302,33 +320,12 @@
             this.txbArticles.Properties.Appearance.Options.UseFont = true;
             this.txbArticles.Properties.Appearance.Options.UseForeColor = true;
             this.txbArticles.Properties.MaxLength = 512;
-            this.txbArticles.Size = new System.Drawing.Size(120, 32);
+            this.txbArticles.Size = new System.Drawing.Size(153, 32);
             this.txbArticles.StyleController = this.layoutControl1;
             this.txbArticles.TabIndex = 4;
             // 
             // Root
             // 
-            this.layoutControl1.Controls.Add(this.cbbDocumentCategory);
-            this.cbbDocumentCategory.Name = "cbbDocumentCategory";
-            this.cbbDocumentCategory.MenuManager = this.barManagerTP;
-            this.cbbDocumentCategory.StyleController = this.layoutControl1;
-            this.cbbDocumentCategory.Properties.Appearance.Font = new System.Drawing.Font("Microsoft JhengHei UI", 14.25F);
-            this.cbbDocumentCategory.Properties.Appearance.ForeColor = System.Drawing.Color.Black;
-            this.cbbDocumentCategory.Properties.Appearance.Options.UseFont = true;
-            this.cbbDocumentCategory.Properties.Appearance.Options.UseForeColor = true;
-            this.cbbDocumentCategory.Properties.AppearanceDropDown.Font = new System.Drawing.Font("Microsoft JhengHei UI", 14.25F);
-            this.cbbDocumentCategory.Properties.AppearanceDropDown.Options.UseFont = true;
-            this.cbbDocumentCategory.Properties.Buttons.Add(new DevExpress.XtraEditors.Controls.EditorButton(DevExpress.XtraEditors.Controls.ButtonPredefines.Combo));
-            this.cbbDocumentCategory.Properties.Items.AddRange(new object[] { "共通", "工安", "環保" });
-            this.cbbDocumentCategory.Properties.TextEditStyle = DevExpress.XtraEditors.Controls.TextEditStyles.DisableTextEditor;
-            this.lcDocumentCategory.Name = "lcDocumentCategory";
-            this.lcDocumentCategory.Control = this.cbbDocumentCategory;
-            this.lcDocumentCategory.Text = "文件大類<color=red>*</color>";
-            this.lcDocumentCategory.AllowHtmlStringInCaption = true;
-            this.lcDocumentCategory.AppearanceItemCaption.Font = new System.Drawing.Font("Microsoft JhengHei UI", 14.25F);
-            this.lcDocumentCategory.AppearanceItemCaption.Options.UseFont = true;
-            this.lcDocumentCategory.Location = new System.Drawing.Point(0, 144);
-            this.lcDocumentCategory.Size = new System.Drawing.Size(212, 36);
             this.Root.EnableIndentsWithoutBorders = DevExpress.Utils.DefaultBoolean.True;
             this.Root.GroupBordersVisible = false;
             this.Root.Items.AddRange(new DevExpress.XtraLayout.BaseLayoutItem[] {
@@ -346,6 +343,7 @@
             // 
             // lcNotifyCycle
             // 
+            this.lcNotifyCycle.AllowHtmlStringInCaption = true;
             this.lcNotifyCycle.AppearanceItemCaption.Font = new System.Drawing.Font("Microsoft JhengHei UI", 14.25F);
             this.lcNotifyCycle.AppearanceItemCaption.ForeColor = System.Drawing.Color.Black;
             this.lcNotifyCycle.AppearanceItemCaption.Options.UseFont = true;
@@ -355,17 +353,17 @@
             this.lcNotifyCycle.Control = this.txbNotifyCycle;
             this.lcNotifyCycle.ControlAlignment = System.Drawing.ContentAlignment.TopLeft;
             this.lcNotifyCycle.CustomizationFormText = "條文";
-            this.lcNotifyCycle.Location = new System.Drawing.Point(212, 144);
-            this.lcNotifyCycle.AllowHtmlStringInCaption = true;
+            this.lcNotifyCycle.Location = new System.Drawing.Point(254, 144);
             this.lcNotifyCycle.Name = "lcNotifyCycle";
-            this.lcNotifyCycle.Size = new System.Drawing.Size(219, 36);
+            this.lcNotifyCycle.Size = new System.Drawing.Size(262, 36);
             this.lcNotifyCycle.Text = "通知週期(月)<color=red>*</color>";
             this.lcNotifyCycle.TextAlignMode = DevExpress.XtraLayout.TextAlignModeItem.AutoSize;
-            this.lcNotifyCycle.TextSize = new System.Drawing.Size(107, 24);
+            this.lcNotifyCycle.TextSize = new System.Drawing.Size(116, 24);
             this.lcNotifyCycle.TextToControlDistance = 5;
             // 
             // lcDept
             // 
+            this.lcDept.AllowHtmlStringInCaption = true;
             this.lcDept.AppearanceItemCaption.Font = new System.Drawing.Font("Microsoft JhengHei UI", 14.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.lcDept.AppearanceItemCaption.ForeColor = System.Drawing.Color.Black;
             this.lcDept.AppearanceItemCaption.Options.UseFont = true;
@@ -374,14 +372,14 @@
             this.lcDept.AppearanceItemCaptionDisabled.Options.UseForeColor = true;
             this.lcDept.Control = this.cbbDept;
             this.lcDept.Location = new System.Drawing.Point(0, 108);
-            this.lcDept.AllowHtmlStringInCaption = true;
             this.lcDept.Name = "lcDept";
-            this.lcDept.Size = new System.Drawing.Size(510, 36);
+            this.lcDept.Size = new System.Drawing.Size(610, 36);
             this.lcDept.Text = "責任單位<color=red>*</color>";
-            this.lcDept.TextSize = new System.Drawing.Size(76, 24);
+            this.lcDept.TextSize = new System.Drawing.Size(85, 24);
             // 
             // lcDocCode
             // 
+            this.lcDocCode.AllowHtmlStringInCaption = true;
             this.lcDocCode.AppearanceItemCaption.Font = new System.Drawing.Font("Microsoft JhengHei UI", 14.25F);
             this.lcDocCode.AppearanceItemCaption.ForeColor = System.Drawing.Color.Black;
             this.lcDocCode.AppearanceItemCaption.Options.UseFont = true;
@@ -391,42 +389,25 @@
             this.lcDocCode.Control = this.txbDocCode;
             this.lcDocCode.ControlAlignment = System.Drawing.ContentAlignment.TopLeft;
             this.lcDocCode.CustomizationFormText = "編碼";
-            this.lcDocCode.Location = new System.Drawing.Point(212, 0);
-            this.lcDocCode.AllowHtmlStringInCaption = true;
+            this.lcDocCode.Location = new System.Drawing.Point(254, 0);
             this.lcDocCode.Name = "lcDocCode";
-            this.lcDocCode.Size = new System.Drawing.Size(298, 36);
+            this.lcDocCode.Size = new System.Drawing.Size(356, 36);
             this.lcDocCode.Text = "文件編碼<color=red>*</color>";
-            this.lcDocCode.TextSize = new System.Drawing.Size(76, 24);
-            // 
-            // lcDocType
-            // 
-            this.lcDocType.AppearanceItemCaption.Font = new System.Drawing.Font("Microsoft JhengHei UI", 14.25F);
-            this.lcDocType.AppearanceItemCaption.ForeColor = System.Drawing.Color.Black;
-            this.lcDocType.AppearanceItemCaption.Options.UseFont = true;
-            this.lcDocType.AppearanceItemCaption.Options.UseForeColor = true;
-            this.lcDocType.AppearanceItemCaptionDisabled.ForeColor = System.Drawing.Color.Black;
-            this.lcDocType.AppearanceItemCaptionDisabled.Options.UseForeColor = true;
-            this.lcDocType.Control = this.cbbDocType;
-            this.lcDocType.Location = new System.Drawing.Point(0, 144);
-            this.lcDocType.AllowHtmlStringInCaption = true;
-            this.lcDocType.Name = "lcDocType";
-            this.lcDocType.Visibility = DevExpress.XtraLayout.Utils.LayoutVisibility.Never;
-            this.lcDocType.Size = new System.Drawing.Size(212, 36);
-            this.lcDocType.Text = "文件類";
-            this.lcDocType.TextSize = new System.Drawing.Size(76, 24);
+            this.lcDocCode.TextSize = new System.Drawing.Size(85, 24);
             // 
             // layoutControlItem3
             // 
             this.layoutControlItem3.Control = this.ckPaperType;
-            this.layoutControlItem3.Location = new System.Drawing.Point(431, 144);
+            this.layoutControlItem3.Location = new System.Drawing.Point(516, 144);
             this.layoutControlItem3.Name = "layoutControlItem3";
             this.layoutControlItem3.Padding = new DevExpress.XtraLayout.Utils.Padding(5, 2, 3, 2);
-            this.layoutControlItem3.Size = new System.Drawing.Size(79, 36);
+            this.layoutControlItem3.Size = new System.Drawing.Size(94, 36);
             this.layoutControlItem3.TextSize = new System.Drawing.Size(0, 0);
             this.layoutControlItem3.TextVisible = false;
             // 
             // lcDisplayNameVN
             // 
+            this.lcDisplayNameVN.AllowHtmlStringInCaption = true;
             this.lcDisplayNameVN.AppearanceItemCaption.Font = new System.Drawing.Font("Microsoft JhengHei UI", 14.25F);
             this.lcDisplayNameVN.AppearanceItemCaption.ForeColor = System.Drawing.Color.Black;
             this.lcDisplayNameVN.AppearanceItemCaption.Options.UseFont = true;
@@ -437,14 +418,14 @@
             this.lcDisplayNameVN.ControlAlignment = System.Drawing.ContentAlignment.TopLeft;
             this.lcDisplayNameVN.CustomizationFormText = "文件名稱";
             this.lcDisplayNameVN.Location = new System.Drawing.Point(0, 72);
-            this.lcDisplayNameVN.AllowHtmlStringInCaption = true;
             this.lcDisplayNameVN.Name = "lcDisplayNameVN";
-            this.lcDisplayNameVN.Size = new System.Drawing.Size(510, 36);
+            this.lcDisplayNameVN.Size = new System.Drawing.Size(610, 36);
             this.lcDisplayNameVN.Text = "越文名稱<color=red>*</color>";
-            this.lcDisplayNameVN.TextSize = new System.Drawing.Size(76, 24);
+            this.lcDisplayNameVN.TextSize = new System.Drawing.Size(85, 24);
             // 
             // lcDisplayName
             // 
+            this.lcDisplayName.AllowHtmlStringInCaption = true;
             this.lcDisplayName.AppearanceItemCaption.Font = new System.Drawing.Font("Microsoft JhengHei UI", 14.25F);
             this.lcDisplayName.AppearanceItemCaption.ForeColor = System.Drawing.Color.Black;
             this.lcDisplayName.AppearanceItemCaption.Options.UseFont = true;
@@ -453,14 +434,14 @@
             this.lcDisplayName.AppearanceItemCaptionDisabled.Options.UseForeColor = true;
             this.lcDisplayName.Control = this.txbDisplayName;
             this.lcDisplayName.Location = new System.Drawing.Point(0, 36);
-            this.lcDisplayName.AllowHtmlStringInCaption = true;
             this.lcDisplayName.Name = "lcDisplayName";
-            this.lcDisplayName.Size = new System.Drawing.Size(510, 36);
+            this.lcDisplayName.Size = new System.Drawing.Size(610, 36);
             this.lcDisplayName.Text = "中文名稱<color=red>*</color>";
-            this.lcDisplayName.TextSize = new System.Drawing.Size(76, 24);
+            this.lcDisplayName.TextSize = new System.Drawing.Size(85, 24);
             // 
             // lcArticles
             // 
+            this.lcArticles.AllowHtmlStringInCaption = true;
             this.lcArticles.AppearanceItemCaption.Font = new System.Drawing.Font("Microsoft JhengHei UI", 14.25F);
             this.lcArticles.AppearanceItemCaption.ForeColor = System.Drawing.Color.Black;
             this.lcArticles.AppearanceItemCaption.Options.UseFont = true;
@@ -469,11 +450,41 @@
             this.lcArticles.AppearanceItemCaptionDisabled.Options.UseForeColor = true;
             this.lcArticles.Control = this.txbArticles;
             this.lcArticles.Location = new System.Drawing.Point(0, 0);
-            this.lcArticles.AllowHtmlStringInCaption = true;
             this.lcArticles.Name = "lcArticles";
-            this.lcArticles.Size = new System.Drawing.Size(212, 36);
+            this.lcArticles.Size = new System.Drawing.Size(254, 36);
             this.lcArticles.Text = "對應條文";
-            this.lcArticles.TextSize = new System.Drawing.Size(76, 24);
+            this.lcArticles.TextSize = new System.Drawing.Size(85, 24);
+            //
+            // lcDocumentCategory
+            //
+            this.lcDocumentCategory.AllowHtmlStringInCaption = true;
+            this.lcDocumentCategory.AppearanceItemCaption.Font = new System.Drawing.Font("Microsoft JhengHei UI", 14.25F);
+            this.lcDocumentCategory.AppearanceItemCaption.Options.UseFont = true;
+            this.lcDocumentCategory.Control = this.cbbDocumentCategory;
+            this.lcDocumentCategory.Location = new System.Drawing.Point(0, 144);
+            this.lcDocumentCategory.Name = "lcDocumentCategory";
+            this.lcDocumentCategory.Size = new System.Drawing.Size(254, 36);
+            this.lcDocumentCategory.Text = "文件大類<color=red>*</color>";
+            this.lcDocumentCategory.TextSize = new System.Drawing.Size(85, 24);
+            //
+            // cbbDocumentCategory
+            //
+            this.cbbDocumentCategory.Location = new System.Drawing.Point(109, 156);
+            this.cbbDocumentCategory.MenuManager = this.barManagerTP;
+            this.cbbDocumentCategory.Name = "cbbDocumentCategory";
+            this.cbbDocumentCategory.Properties.Appearance.Font = new System.Drawing.Font("Microsoft JhengHei UI", 14.25F);
+            this.cbbDocumentCategory.Properties.Appearance.ForeColor = System.Drawing.Color.Black;
+            this.cbbDocumentCategory.Properties.Appearance.Options.UseFont = true;
+            this.cbbDocumentCategory.Properties.Appearance.Options.UseForeColor = true;
+            this.cbbDocumentCategory.Properties.AppearanceDropDown.Font = new System.Drawing.Font("Microsoft JhengHei UI", 14.25F);
+            this.cbbDocumentCategory.Properties.AppearanceDropDown.Options.UseFont = true;
+            this.cbbDocumentCategory.Properties.Buttons.AddRange(new DevExpress.XtraEditors.Controls.EditorButton[] {
+            new DevExpress.XtraEditors.Controls.EditorButton(DevExpress.XtraEditors.Controls.ButtonPredefines.Combo)});
+            this.cbbDocumentCategory.Properties.Items.AddRange(new object[] { "環安中心資料", "經理室資料", "各處工安資料", "各處環保資料" });
+            this.cbbDocumentCategory.Properties.TextEditStyle = DevExpress.XtraEditors.Controls.TextEditStyles.DisableTextEditor;
+            this.cbbDocumentCategory.Size = new System.Drawing.Size(153, 32);
+            this.cbbDocumentCategory.StyleController = this.layoutControl1;
+            this.cbbDocumentCategory.TabIndex = 16;
             // 
             // f209_AddNode
             // 
@@ -495,8 +506,6 @@
             this.Load += new System.EventHandler(this.f209_AddNode_Load);
             ((System.ComponentModel.ISupportInitialize)(this.barManagerTP)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.layoutControl1)).EndInit();
-            ((System.ComponentModel.ISupportInitialize)(this.cbbDocumentCategory.Properties)).EndInit();
-            ((System.ComponentModel.ISupportInitialize)(this.lcDocumentCategory)).EndInit();
             this.layoutControl1.ResumeLayout(false);
             ((System.ComponentModel.ISupportInitialize)(this.cbbDept.Properties)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.ckPaperType.Properties)).EndInit();
@@ -505,16 +514,18 @@
             ((System.ComponentModel.ISupportInitialize)(this.txbNotifyCycle.Properties)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.txbDisplayNameVN.Properties)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.cbbDocType.Properties)).EndInit();
+            ((System.ComponentModel.ISupportInitialize)(this.lcDocType)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.txbArticles.Properties)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.Root)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.lcNotifyCycle)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.lcDept)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.lcDocCode)).EndInit();
-            ((System.ComponentModel.ISupportInitialize)(this.lcDocType)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.layoutControlItem3)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.lcDisplayNameVN)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.lcDisplayName)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.lcArticles)).EndInit();
+            ((System.ComponentModel.ISupportInitialize)(this.lcDocumentCategory)).EndInit();
+            ((System.ComponentModel.ISupportInitialize)(this.cbbDocumentCategory.Properties)).EndInit();
             this.ResumeLayout(false);
             this.PerformLayout();
 
