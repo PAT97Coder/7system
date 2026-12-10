@@ -165,7 +165,7 @@
             // 
             // barCbbDepts
             // 
-            this.barCbbDepts.Caption = "部門代號";
+            this.barCbbDepts.Caption = "責任單位";
             this.barCbbDepts.Edit = this.cbbDepts;
             this.barCbbDepts.EditWidth = 150;
             this.barCbbDepts.Id = 11;
@@ -307,7 +307,7 @@
             // 
             this.tlsColDept.AppearanceCell.Options.UseTextOptions = true;
             this.tlsColDept.AppearanceCell.TextOptions.HAlignment = DevExpress.Utils.HorzAlignment.Center;
-            this.tlsColDept.Caption = "部門代號";
+            this.tlsColDept.Caption = "責任單位";
             this.tlsColDept.FieldName = "data.IdDept";
             this.tlsColDept.Name = "tlsColDept";
             this.tlsColDept.Visible = true;

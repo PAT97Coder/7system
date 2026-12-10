@@ -123,7 +123,6 @@ namespace KnowledgeSystem.Views._02_StandardsAndTechs._09_ISO14001Docs
             txbDisplayName.Enabled = _enable;
             txbDisplayNameVN.Enabled = _enable;
             txbAtt.Enabled = _enable;
-            dateSuggestedUpdateDate.Enabled = _enable;
         }
 
         private void IniControl()
@@ -157,7 +156,7 @@ namespace KnowledgeSystem.Views._02_StandardsAndTechs._09_ISO14001Docs
                     EnabledController(false);
                     break;
                 case EventFormInfo.View:
-                    Text = $"{formName}信息";
+                    Text = $"{formName}資訊";
 
                     btnConfirm.Visibility = DevExpress.XtraBars.BarItemVisibility.Never;
                     btnEdit.Visibility = DevExpress.XtraBars.BarItemVisibility.Always;
@@ -197,12 +196,12 @@ namespace KnowledgeSystem.Views._02_StandardsAndTechs._09_ISO14001Docs
                 return;
             }
 
-            txbDocCode.EditValue = parentData.DocCode;
-            txbDisplayName.EditValue = parentData.DisplayName;
-            txbDisplayNameVN.EditValue = parentData.DisplayNameVN;
+            txbDocCode.EditValue = parentData?.DocCode;
+            txbDisplayName.EditValue = parentData?.DisplayName;
+            txbDisplayNameVN.EditValue = parentData?.DisplayNameVN;
 
-            lcControls = new List<LayoutControlItem>() { lcDocCode, lcDisplayName, lcDisplayNameVN, lcAtt, lcSuggestedUpdateDate };
-            lcImpControls = new List<LayoutControlItem>() { lcDisplayName, lcDisplayNameVN, lcAtt, lcSuggestedUpdateDate };
+            lcControls = new List<LayoutControlItem>() { lcDocCode, lcDisplayName, lcDisplayNameVN, lcAtt };
+            lcImpControls = new List<LayoutControlItem>() { lcDisplayName, lcDisplayNameVN, lcAtt };
             foreach (var item in lcControls)
             {
                 item.AllowHtmlStringInCaption = true;
@@ -214,7 +213,7 @@ namespace KnowledgeSystem.Views._02_StandardsAndTechs._09_ISO14001Docs
             lcProgress.Visibility = DevExpress.XtraLayout.Utils.LayoutVisibility.Never;
             Size = new System.Drawing.Size(Size.Width, Size.Height - 171);
 
-            IsPaper = parentData.IsPaperType;
+            IsPaper = parentData?.IsPaperType;
             idBase = currentData.Id;
             lcSignOrPaper.Enabled = IsPaper != true;
 
@@ -256,7 +255,6 @@ namespace KnowledgeSystem.Views._02_StandardsAndTechs._09_ISO14001Docs
                     txbDocCode.EditValue = baseForm.Code;
                     txbDisplayName.EditValue = baseForm.DisplayName;
                     txbDisplayNameVN.EditValue = baseForm.DisplayNameVN;
-                    dateSuggestedUpdateDate.EditValue = baseForm.SuggestedUpdateDate;
 
                     break;
                 case EventFormInfo.Delete:
@@ -301,18 +299,10 @@ namespace KnowledgeSystem.Views._02_StandardsAndTechs._09_ISO14001Docs
                 return;
             }
 
-            if (!(dateSuggestedUpdateDate.EditValue is DateTime))
-            {
-                XtraMessageBox.Show("請填寫有效的建議下次更新日期。", TPConfigs.SoftNameTW, MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                dateSuggestedUpdateDate.Focus();
-                return;
-            }
-
             // Get form inputs
             string code = txbDocCode.Text.Trim();
             string displayName = txbDisplayName.Text.Trim();
             string displayNameVN = txbDisplayNameVN.Text.Trim();
-            DateTime suggestedUpdateDate = dateSuggestedUpdateDate.DateTime.Date;
             bool isDigitalSign = ckSignOrPaper.SelectedIndex == 1;
 
             if (StringHelper.CheckUpcase(displayNameVN, 33) && displayNameVN.Length > 20)
@@ -349,7 +339,7 @@ namespace KnowledgeSystem.Views._02_StandardsAndTechs._09_ISO14001Docs
 
             var resultDateUpload = XtraInputBox.Show(new XtraInputBoxArgs
             {
-                Caption = "TPConfigs.SoftNameTW",
+                Caption = TPConfigs.SoftNameTW,
                 AllowHtmlText = DevExpress.Utils.DefaultBoolean.True,
                 Prompt = "<font='Microsoft JhengHei UI' size=14>輸入核准時間</font>",
                 Editor = editor,
@@ -383,7 +373,6 @@ namespace KnowledgeSystem.Views._02_StandardsAndTechs._09_ISO14001Docs
                 baseForm.Code = code;
                 baseForm.DisplayName = displayName;
                 baseForm.DisplayNameVN = displayNameVN;
-                baseForm.SuggestedUpdateDate = suggestedUpdateDate;
                 baseForm.UploadUser = TPConfigs.LoginUser.Id;
                 baseForm.UploadTime = uploadTime;
 
@@ -579,7 +568,7 @@ namespace KnowledgeSystem.Views._02_StandardsAndTechs._09_ISO14001Docs
 
                     break;
                 default:
-                    OpenFileDialog openFileDialog = new OpenFileDialog { Filter = "Pdf|*.pdf" };
+                    OpenFileDialog openFileDialog = new OpenFileDialog { Filter = "PDF 檔案|*.pdf" };
 
                     if (openFileDialog.ShowDialog() != DialogResult.OK)
                         return;

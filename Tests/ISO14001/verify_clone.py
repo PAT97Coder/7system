@@ -34,8 +34,8 @@ for source in sources:
     if source.name not in ("uc201_AuditISOMain.cs", "uc201_AuditISOMain.Designer.cs",
                            "f201_AddRangeAtts.cs", "f201_AddRangeAtts.Designer.cs", "f201_AddRangeAtts.resx",
                            "f201_AddAttachment.cs", "f201_AddAttachment.Designer.cs",
-                           "dt201_FormsBUS.cs", "dt201_BaseBUS.cs", "dt201_Base.cs", "Iso201Permission.cs", "f201_AddNode.Designer.cs", "uc201_ExpiredDocs.Designer.cs", "f201_AddNode.cs", "f201_SignDoc_Info.cs", "f201_SignDoc_Info.Designer.cs",
-                           "f201_AuditDoc_Info.cs", "uc201_ApprovalProgress.cs", "uc201_ApprovalProgress.Designer.cs", "uc201_DigitalSignature.cs", "uc201_DigitalSignature.Designer.cs", "uc201_ExpiredDocs.cs"):
+                           "dt201_FormsBUS.cs", "dt201_BaseBUS.cs", "dt201_Base.cs", "dt201_Forms.cs", "Iso201Permission.cs", "f201_AddNode.Designer.cs", "uc201_ExpiredDocs.Designer.cs", "f201_AddNode.cs", "f201_SignDoc_Info.cs", "f201_SignDoc_Info.Designer.cs",
+                           "f201_AuditDoc_Info.cs", "f201_AuditDoc_Info.Designer.cs", "uc201_ApprovalProgress.cs", "uc201_ApprovalProgress.Designer.cs", "uc201_DigitalSignature.cs", "uc201_DigitalSignature.Designer.cs", "uc201_ExpiredDocs.cs"):
         assert target.read_text(encoding="utf-8-sig") == convert(source.read_text(encoding="utf-8-sig")), target
     if target.suffix == ".cs":
         assert not re.search(r"\b(?:SqlCommand|SqlQuery|ExecuteSqlCommand|ExecuteSqlRaw|SqlConnection)\b", target.read_text(encoding="utf-8-sig")), target
@@ -57,17 +57,21 @@ assert "Folder209CalibCert" not in (ROOT / "KnowledgeSystem/Helpers/TPConfigs.cs
 print("PASS: calibration options, watermark and calibration Notes removed from 209.")
 
 designer = (ROOT / "KnowledgeSystem/Views/02_StandardsAndTechs/09_ISO14001Docs/uc209_AuditISOMain.Designer.cs").read_text(encoding="utf-8-sig")
+assert 'this.barCbbDepts.Caption = "責任單位";' in designer
 columns = [
     ("treeListColumn4", "對應條文"), ("treeListColumn1", "文件編號"),
-    ("tlsColDept", "部門代號"),
+    ("tlsColDept", "責任單位"),
     ("treeListColumn2", "中文名稱"), ("treeListColumn6", "越文名稱"),
-    ("colDocumentCategory", "文件大類"), ("treeListColumn3", "備註"),
+    ("colDocumentCategory", "文件大類"), ("colNotifyCycle", "通知週期(月)"),
 ]
 for index, (name, caption) in enumerate(columns):
     assert f'this.{name}.Caption = "{caption}";' in designer, caption
     assert f'this.{name}.VisibleIndex = {index};' in designer, caption
 print("PASS: 209 document columns match the requested captions and order.")
 assert 'this.treeListColumn5.Visible = true;' not in designer
+
+attachment_list = (target_ui / "f209_AuditDoc_Info.Designer.cs").read_text(encoding="utf-8-sig")
+assert 'this.gridColumn7.FieldName = "SuggestedUpdateDate";' in attachment_list
 
 root = ET.parse(ROOT / "DataAccessLayer/ModelDocManager.edmx").getroot()
 for namespace in ["http://schemas.microsoft.com/ado/2009/11/edm/ssdl", "http://schemas.microsoft.com/ado/2009/11/edm"]:
@@ -83,9 +87,14 @@ for namespace in ["http://schemas.microsoft.com/ado/2009/11/edm/ssdl", "http://s
             assert {"Articles", "DocumentCategory"} <= target_properties
             assert source_properties - {"IdRecordCode"} <= target_properties
             continue
-        original = ET.tostring(entities[name], encoding="unicode").strip()
-        copied = ET.tostring(entities[convert(name)], encoding="unicode").strip()
-        assert convert(original) == copied, name
+        target_entity = entities[convert(name)]
+        if name == "dt201_Forms":
+            suggested_date = target_entity.find(f"{tag}Property[@Name='SuggestedUpdateDate']")
+            assert suggested_date is not None and suggested_date.get("Nullable") == "true"
+            target_entity.remove(suggested_date)
+        original = convert(ET.tostring(entities[name], encoding="unicode"))
+        copied = ET.tostring(target_entity, encoding="unicode")
+        assert [line.strip() for line in original.splitlines()] == [line.strip() for line in copied.splitlines()], name
 print("PASS: five EF6 entities have matching definitions except the documented 209 document fields.")
 
 msbuild = "{http://schemas.microsoft.com/developer/msbuild/2003}"
