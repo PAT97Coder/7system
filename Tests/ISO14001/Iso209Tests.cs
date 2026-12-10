@@ -130,7 +130,8 @@ internal static class Iso209Tests
                 var levels = ((DevExpress.XtraEditors.ComboBoxEdit)GetField(dialog, "cbbDocType"));
                 Check(!((List<DevExpress.XtraLayout.LayoutControlItem>)GetField(dialog, "lcImpControls")).Any(item => item.Name == "lcDocType"), "unused document type is optional");
                 var categories = ((DevExpress.XtraEditors.ComboBoxEdit)GetField(dialog, "cbbDocumentCategory"));
-                Check(categories.Properties.Items.Count == 3 && categories.Properties.Items.Contains("共通") && categories.Properties.Items.Contains("工安") && categories.Properties.Items.Contains("環保"), "all three document categories available");
+                Check(categories.Properties.Items.Cast<string>().SequenceEqual(new[] { "環安中心資料", "經理室資料", "各處工安資料", "各處環保資料" }),
+                    "all four document categories available in order");
                 Check(((DevExpress.XtraEditors.TextEdit)GetField(dialog, "txbArticles")).GetType() == typeof(DevExpress.XtraEditors.TextEdit), "articles accept free text");
                 Check(dialog.GetType().GetField("txbIdRecord", BindingFlags.Instance | BindingFlags.NonPublic) == null, "record book editor removed");
                 var required = (List<DevExpress.XtraLayout.LayoutControlItem>)GetField(dialog, "lcImpControls");
@@ -140,11 +141,12 @@ internal static class Iso209Tests
                 ((DevExpress.XtraEditors.TextEdit)GetField(dialog, "txbDisplayNameVN")).Text = "Tai lieu";
                 ((DevExpress.XtraEditors.TextEdit)GetField(dialog, "txbNotifyCycle")).EditValue = 0;
                 levels.EditValue = "四階";
-                categories.EditValue = "共通";
+                categories.EditValue = "環安中心資料";
                 var dialogHandle = dialog.Handle;
                 dialog.GetType().GetMethod("btnConfirm_ItemClick", BindingFlags.Instance | BindingFlags.NonPublic).Invoke(dialog, new object[] { null, null });
                 var savedWithoutRecord = dt209_BaseBUS.Instance.GetItemById(dialog.currentData.Id);
-                Check(savedWithoutRecord != null && savedWithoutRecord.Articles == "" && savedWithoutRecord.DocType == null, "document saves with NULL unused document type");
+                Check(savedWithoutRecord != null && savedWithoutRecord.Articles == "" && savedWithoutRecord.DocType == null
+                    && savedWithoutRecord.DocumentCategory == "環安中心資料", "document saves the selected category with NULL unused document type");
             }
             TestSigningWorkflow(childId);
             TestLargeRecordId();
