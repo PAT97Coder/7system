@@ -67,7 +67,6 @@
             this.txbDocCode = new DevExpress.XtraEditors.TextEdit();
             this.txbAtt = new DevExpress.XtraEditors.ButtonEdit();
             this.txbDisplayNameVN = new DevExpress.XtraEditors.TextEdit();
-            this.dateSuggestedUpdateDate = new DevExpress.XtraEditors.DateEdit();
             this.Root = new DevExpress.XtraLayout.LayoutControlGroup();
             this.lcDocCode = new DevExpress.XtraLayout.LayoutControlItem();
             this.lcDisplayName = new DevExpress.XtraLayout.LayoutControlItem();
@@ -76,7 +75,6 @@
             this.lcDisplayNameVN = new DevExpress.XtraLayout.LayoutControlItem();
             this.lcSignOrPaper = new DevExpress.XtraLayout.LayoutControlItem();
             this.lcDefaultProgress = new DevExpress.XtraLayout.LayoutControlItem();
-            this.lcSuggestedUpdateDate = new DevExpress.XtraLayout.LayoutControlItem();
             ((System.ComponentModel.ISupportInitialize)(this.layoutControl1)).BeginInit();
             this.layoutControl1.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.ckSignOrPaper.Properties)).BeginInit();
@@ -91,7 +89,6 @@
             ((System.ComponentModel.ISupportInitialize)(this.txbDocCode.Properties)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.txbAtt.Properties)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.txbDisplayNameVN.Properties)).BeginInit();
-            ((System.ComponentModel.ISupportInitialize)(this.dateSuggestedUpdateDate.Properties)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.Root)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.lcDocCode)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.lcDisplayName)).BeginInit();
@@ -100,7 +97,6 @@
             ((System.ComponentModel.ISupportInitialize)(this.lcDisplayNameVN)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.lcSignOrPaper)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.lcDefaultProgress)).BeginInit();
-            ((System.ComponentModel.ISupportInitialize)(this.lcSuggestedUpdateDate)).BeginInit();
             this.SuspendLayout();
             // 
             // layoutControl1
@@ -112,12 +108,11 @@
             this.layoutControl1.Controls.Add(this.txbDocCode);
             this.layoutControl1.Controls.Add(this.txbAtt);
             this.layoutControl1.Controls.Add(this.txbDisplayNameVN);
-            this.layoutControl1.Controls.Add(this.dateSuggestedUpdateDate);
             this.layoutControl1.Dock = System.Windows.Forms.DockStyle.Fill;
             this.layoutControl1.Location = new System.Drawing.Point(0, 49);
             this.layoutControl1.Name = "layoutControl1";
             this.layoutControl1.Root = this.Root;
-            this.layoutControl1.Size = new System.Drawing.Size(652, 413);
+            this.layoutControl1.Size = new System.Drawing.Size(652, 377);
             this.layoutControl1.TabIndex = 6;
             this.layoutControl1.Text = "layoutControl1";
             // 
@@ -130,7 +125,7 @@
             this.btnDefaultProgress.ImageOptions.ImageToTextAlignment = DevExpress.XtraEditors.ImageAlignToText.LeftCenter;
             this.btnDefaultProgress.ImageOptions.SvgImage = ((DevExpress.Utils.Svg.SvgImage)(resources.GetObject("btnDefaultProgress.ImageOptions.SvgImage")));
             this.btnDefaultProgress.ImageOptions.SvgImageSize = new System.Drawing.Size(32, 32);
-            this.btnDefaultProgress.Location = new System.Drawing.Point(504, 192);
+            this.btnDefaultProgress.Location = new System.Drawing.Point(504, 156);
             this.btnDefaultProgress.Name = "btnDefaultProgress";
             this.btnDefaultProgress.Size = new System.Drawing.Size(136, 36);
             this.btnDefaultProgress.StyleController = this.layoutControl1;
@@ -140,7 +135,7 @@
             // 
             // ckSignOrPaper
             // 
-            this.ckSignOrPaper.Location = new System.Drawing.Point(12, 192);
+            this.ckSignOrPaper.Location = new System.Drawing.Point(12, 156);
             this.ckSignOrPaper.MenuManager = this.barManagerTP;
             this.ckSignOrPaper.Name = "ckSignOrPaper";
             this.ckSignOrPaper.Properties.Appearance.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(244)))), ((int)(((byte)(244)))), ((int)(((byte)(244)))));
@@ -243,7 +238,7 @@
             // 
             this.barDockControlBottom.CausesValidation = false;
             this.barDockControlBottom.Dock = System.Windows.Forms.DockStyle.Bottom;
-            this.barDockControlBottom.Location = new System.Drawing.Point(0, 462);
+            this.barDockControlBottom.Location = new System.Drawing.Point(0, 426);
             this.barDockControlBottom.Manager = this.barManagerTP;
             this.barDockControlBottom.Size = new System.Drawing.Size(652, 0);
             // 
@@ -253,7 +248,7 @@
             this.barDockControlLeft.Dock = System.Windows.Forms.DockStyle.Left;
             this.barDockControlLeft.Location = new System.Drawing.Point(0, 49);
             this.barDockControlLeft.Manager = this.barManagerTP;
-            this.barDockControlLeft.Size = new System.Drawing.Size(0, 413);
+            this.barDockControlLeft.Size = new System.Drawing.Size(0, 377);
             // 
             // barDockControlRight
             // 
@@ -261,11 +256,11 @@
             this.barDockControlRight.Dock = System.Windows.Forms.DockStyle.Right;
             this.barDockControlRight.Location = new System.Drawing.Point(652, 49);
             this.barDockControlRight.Manager = this.barManagerTP;
-            this.barDockControlRight.Size = new System.Drawing.Size(0, 413);
+            this.barDockControlRight.Size = new System.Drawing.Size(0, 377);
             // 
             // gcProgress
             // 
-            this.gcProgress.Location = new System.Drawing.Point(12, 232);
+            this.gcProgress.Location = new System.Drawing.Point(12, 196);
             this.gcProgress.MainView = this.gvProgress;
             this.gcProgress.MenuManager = this.barManagerTP;
             this.gcProgress.Name = "gcProgress";
@@ -444,7 +439,7 @@
             // 
             // txbAtt
             // 
-            this.txbAtt.Location = new System.Drawing.Point(100, 156);
+            this.txbAtt.Location = new System.Drawing.Point(100, 120);
             this.txbAtt.Name = "txbAtt";
             this.txbAtt.Properties.Appearance.Font = new System.Drawing.Font("Microsoft JhengHei UI", 14.25F);
             this.txbAtt.Properties.Appearance.ForeColor = System.Drawing.Color.Black;
@@ -472,27 +467,6 @@
             this.txbDisplayNameVN.Size = new System.Drawing.Size(540, 32);
             this.txbDisplayNameVN.StyleController = this.layoutControl1;
             this.txbDisplayNameVN.TabIndex = 11;
-            //
-            // dateSuggestedUpdateDate
-            //
-            this.dateSuggestedUpdateDate.Location = new System.Drawing.Point(100, 120);
-            this.dateSuggestedUpdateDate.Name = "dateSuggestedUpdateDate";
-            this.dateSuggestedUpdateDate.EditValue = null;
-            this.dateSuggestedUpdateDate.MenuManager = this.barManagerTP;
-            this.dateSuggestedUpdateDate.Properties.Buttons.Add(new DevExpress.XtraEditors.Controls.EditorButton(DevExpress.XtraEditors.Controls.ButtonPredefines.Combo));
-            this.dateSuggestedUpdateDate.Properties.CalendarTimeProperties.Buttons.Add(new DevExpress.XtraEditors.Controls.EditorButton(DevExpress.XtraEditors.Controls.ButtonPredefines.Combo));
-            this.dateSuggestedUpdateDate.Properties.DisplayFormat.FormatType = DevExpress.Utils.FormatType.DateTime;
-            this.dateSuggestedUpdateDate.Properties.DisplayFormat.FormatString = "yyyy/MM/dd";
-            this.dateSuggestedUpdateDate.Properties.EditFormat.FormatType = DevExpress.Utils.FormatType.DateTime;
-            this.dateSuggestedUpdateDate.Properties.EditFormat.FormatString = "yyyy/MM/dd";
-            this.dateSuggestedUpdateDate.Properties.MaskSettings.Set("mask", "yyyy/MM/dd");
-            this.dateSuggestedUpdateDate.Properties.Appearance.Font = new System.Drawing.Font("Microsoft JhengHei UI", 14.25F);
-            this.dateSuggestedUpdateDate.Properties.Appearance.ForeColor = System.Drawing.Color.Black;
-            this.dateSuggestedUpdateDate.Properties.Appearance.Options.UseFont = true;
-            this.dateSuggestedUpdateDate.Properties.Appearance.Options.UseForeColor = true;
-            this.dateSuggestedUpdateDate.Size = new System.Drawing.Size(540, 32);
-            this.dateSuggestedUpdateDate.StyleController = this.layoutControl1;
-            this.dateSuggestedUpdateDate.TabIndex = 11;
             // 
             // Root
             // 
@@ -505,10 +479,9 @@
             this.lcProgress,
             this.lcDisplayNameVN,
             this.lcSignOrPaper,
-            this.lcDefaultProgress,
-            this.lcSuggestedUpdateDate});
+            this.lcDefaultProgress});
             this.Root.Name = "Root";
-            this.Root.Size = new System.Drawing.Size(652, 413);
+            this.Root.Size = new System.Drawing.Size(652, 377);
             this.Root.TextVisible = false;
             // 
             // lcDocCode
@@ -554,7 +527,7 @@
             this.lcAtt.Control = this.txbAtt;
             this.lcAtt.ControlAlignment = System.Drawing.ContentAlignment.TopLeft;
             this.lcAtt.CustomizationFormText = "條文";
-            this.lcAtt.Location = new System.Drawing.Point(0, 144);
+            this.lcAtt.Location = new System.Drawing.Point(0, 108);
             this.lcAtt.Name = "lcAtt";
             this.lcAtt.Size = new System.Drawing.Size(632, 36);
             this.lcAtt.Text = "檔案";
@@ -563,7 +536,7 @@
             // lcProgress
             // 
             this.lcProgress.Control = this.gcProgress;
-            this.lcProgress.Location = new System.Drawing.Point(0, 220);
+            this.lcProgress.Location = new System.Drawing.Point(0, 184);
             this.lcProgress.Name = "lcProgress";
             this.lcProgress.Size = new System.Drawing.Size(632, 173);
             this.lcProgress.TextSize = new System.Drawing.Size(0, 0);
@@ -591,7 +564,7 @@
             this.lcSignOrPaper.AppearanceItemCaption.Font = new System.Drawing.Font("Microsoft JhengHei UI", 14.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.lcSignOrPaper.AppearanceItemCaption.Options.UseFont = true;
             this.lcSignOrPaper.Control = this.ckSignOrPaper;
-            this.lcSignOrPaper.Location = new System.Drawing.Point(0, 180);
+            this.lcSignOrPaper.Location = new System.Drawing.Point(0, 144);
             this.lcSignOrPaper.Name = "lcSignOrPaper";
             this.lcSignOrPaper.Size = new System.Drawing.Size(492, 40);
             this.lcSignOrPaper.TextSize = new System.Drawing.Size(0, 0);
@@ -600,7 +573,7 @@
             // lcDefaultProgress
             // 
             this.lcDefaultProgress.Control = this.btnDefaultProgress;
-            this.lcDefaultProgress.Location = new System.Drawing.Point(492, 180);
+            this.lcDefaultProgress.Location = new System.Drawing.Point(492, 144);
             this.lcDefaultProgress.MaxSize = new System.Drawing.Size(140, 40);
             this.lcDefaultProgress.MinSize = new System.Drawing.Size(140, 40);
             this.lcDefaultProgress.Name = "lcDefaultProgress";
@@ -608,24 +581,6 @@
             this.lcDefaultProgress.SizeConstraintsType = DevExpress.XtraLayout.SizeConstraintsType.Custom;
             this.lcDefaultProgress.TextSize = new System.Drawing.Size(0, 0);
             this.lcDefaultProgress.TextVisible = false;
-            //
-            // lcSuggestedUpdateDate
-            //
-            this.lcSuggestedUpdateDate.AppearanceItemCaption.Font = new System.Drawing.Font("Microsoft JhengHei UI", 14.25F);
-            this.lcSuggestedUpdateDate.AppearanceItemCaption.ForeColor = System.Drawing.Color.Black;
-            this.lcSuggestedUpdateDate.AppearanceItemCaption.Options.UseFont = true;
-            this.lcSuggestedUpdateDate.AppearanceItemCaption.Options.UseForeColor = true;
-            this.lcSuggestedUpdateDate.AppearanceItemCaptionDisabled.ForeColor = System.Drawing.Color.Black;
-            this.lcSuggestedUpdateDate.AppearanceItemCaptionDisabled.Options.UseForeColor = true;
-            this.lcSuggestedUpdateDate.Control = this.dateSuggestedUpdateDate;
-            this.lcSuggestedUpdateDate.ControlAlignment = System.Drawing.ContentAlignment.TopLeft;
-            this.lcSuggestedUpdateDate.CustomizationFormText = "中文名稱";
-            this.lcSuggestedUpdateDate.Location = new System.Drawing.Point(0, 108);
-            this.lcSuggestedUpdateDate.Name = "lcSuggestedUpdateDate";
-            this.lcSuggestedUpdateDate.Size = new System.Drawing.Size(632, 36);
-            this.lcSuggestedUpdateDate.Text = "建議下次更新日期<color=red>*</color>";
-            this.lcSuggestedUpdateDate.AllowHtmlStringInCaption = true;
-            this.lcSuggestedUpdateDate.TextSize = new System.Drawing.Size(76, 24);
             // 
             // f209_AddAttachment
             // 
@@ -633,7 +588,7 @@
             this.Appearance.Options.UseBackColor = true;
             this.AutoScaleDimensions = new System.Drawing.SizeF(7F, 14F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
-            this.ClientSize = new System.Drawing.Size(652, 462);
+            this.ClientSize = new System.Drawing.Size(652, 426);
             this.Controls.Add(this.layoutControl1);
             this.Controls.Add(this.barDockControlLeft);
             this.Controls.Add(this.barDockControlRight);
@@ -659,7 +614,6 @@
             ((System.ComponentModel.ISupportInitialize)(this.txbDocCode.Properties)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.txbAtt.Properties)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.txbDisplayNameVN.Properties)).EndInit();
-            ((System.ComponentModel.ISupportInitialize)(this.dateSuggestedUpdateDate.Properties)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.Root)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.lcDocCode)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.lcDisplayName)).EndInit();
@@ -668,7 +622,6 @@
             ((System.ComponentModel.ISupportInitialize)(this.lcDisplayNameVN)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.lcSignOrPaper)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.lcDefaultProgress)).EndInit();
-            ((System.ComponentModel.ISupportInitialize)(this.lcSuggestedUpdateDate)).EndInit();
             this.ResumeLayout(false);
             this.PerformLayout();
 
@@ -711,7 +664,5 @@
         private DevExpress.XtraLayout.LayoutControlItem lcDefaultProgress;
         private DevExpress.XtraGrid.Columns.GridColumn gridColumn5;
         private DevExpress.XtraEditors.Repository.RepositoryItemButtonEdit btnDelProgress;
-        private DevExpress.XtraEditors.DateEdit dateSuggestedUpdateDate;
-        private DevExpress.XtraLayout.LayoutControlItem lcSuggestedUpdateDate;
     }
 }

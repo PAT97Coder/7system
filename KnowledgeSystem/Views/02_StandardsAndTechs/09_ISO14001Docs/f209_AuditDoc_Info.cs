@@ -123,14 +123,15 @@ namespace KnowledgeSystem.Views._02_StandardsAndTechs._09_ISO14001Docs
         private void LoadData()
         {
             baseData = dt209_BaseBUS.Instance.GetItemById(idBase);
-            var parentData = dt209_BaseBUS.Instance.GetParentById(idBase);
+            parentData = dt209_BaseBUS.Instance.GetParentById(idBase);
             IsDisable = parentData?.IsDisable == true;
             if (IsDisable) btnAdd.Visibility = DevExpress.XtraBars.BarItemVisibility.Never;
 
             var displayDatas = (from data in dt209_FormsBUS.Instance.GetListByBaseId(idBase)
                                 join usr in dm_UserBUS.Instance.GetList() on data.UploadUser equals usr.Id
                                 let UsrUploadName = $"{usr.Id.Substring(5)} {usr.DisplayName}"
-                                select new { data, usr, UsrUploadName }).ToList();
+                                let SuggestedUpdateDate = dt209_FormsBUS.CalculateSuggestedUpdateDate(data.UploadTime, parentData?.NotifyCycle)
+                                select new { data, usr, UsrUploadName, SuggestedUpdateDate }).ToList();
 
             gcData.DataSource = displayDatas;
             gvData.BestFitColumns();

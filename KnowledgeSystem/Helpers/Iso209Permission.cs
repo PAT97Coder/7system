@@ -24,7 +24,7 @@ namespace KnowledgeSystem.Helpers
         public static bool EnsureCanCreateRootCurrentUser()
         {
             if (CanCreateRootCurrentUser()) return true;
-            MsgTP.MsgError("僅部門代碼為「7」的「ISO14001組」成員可新增第一級文件！");
+            MsgTP.MsgError("僅責任單位為「7」的「ISO14001組」成員可新增第一級文件！");
             return false;
         }
 

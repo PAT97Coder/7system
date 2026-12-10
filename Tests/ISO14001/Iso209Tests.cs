@@ -82,6 +82,7 @@ internal static class Iso209Tests
             parent.Articles = "6.1.2、8.1 自訂條文";
             parent.DocumentCategory = "環保";
             parent.DocType = "四階";
+            parent.NotifyCycle = 6;
             int parentId = dt209_BaseBUS.Instance.Add(parent);
             Check(parentId > 0, "EF6 creates independent document tree");
             var saved = dt209_BaseBUS.Instance.GetItemById(parentId);
@@ -93,19 +94,29 @@ internal static class Iso209Tests
             Check(dt209_BaseBUS.Instance.AddOrUpdate(parent), "EF6 updates parent document");
             Check(dt209_BaseBUS.Instance.GetItemById(childId).DocCode == "ENV-REVISED", "copied trigger propagates document code to final node");
 
-            var form = new dt209_Forms { IdBase = childId, DisplayName = "環境管理附件", Code = "ENV-REVISED", UploadUser = UserId, UploadTime = DateTime.Now, IsProcessing = true, IsDel = false, NextStepProg = UserId };
+            var form = new dt209_Forms { IdBase = childId, DisplayName = "環境管理附件", Code = "ENV-REVISED", UploadUser = UserId, UploadTime = new DateTime(2026, 8, 31, 9, 30, 0), IsProcessing = true, IsDel = false, NextStepProg = UserId };
             int formId = dt209_FormsBUS.Instance.Add(form);
             Check(formId > 0 && dt209_FormsBUS.Instance.GetListProcessing().Any(f => f.Id == formId), "EF6 attachment and pending workflow queries");
             Check(!dt209_FormsBUS.Instance.GetItemById(formId).SuggestedUpdateDate.HasValue, "legacy documents retain an empty suggested date");
-            Check(dt209_FormsBUS.Instance.SaveDocument(form, UserId) == -1, "document editing requires a suggested date in Business");
-            form.SuggestedUpdateDate = new DateTime(2027, 12, 1);
             form.Descript = "退回說明歷史";
-            Check(dt209_FormsBUS.Instance.SaveDocument(form, UserId) == formId, "authorized document date update through EF6");
+            Check(dt209_FormsBUS.Instance.SaveDocument(form, UserId) == formId, "authorized document edit accepts an empty suggested date");
             var dated = dt209_FormsBUS.Instance.GetItemById(formId);
-            Check(dated.SuggestedUpdateDate == new DateTime(2027, 12, 1) && dated.Descript == "退回說明歷史", "date stored independently without overwriting return history");
-            dated.SuggestedUpdateDate = null;
-            Check(dt209_FormsBUS.Instance.SaveDocument(dated, UserId) == -1
-                && dt209_FormsBUS.Instance.GetItemById(formId).SuggestedUpdateDate.HasValue, "cannot clear a required date through document editing");
+            Check(dated.SuggestedUpdateDate == new DateTime(2027, 2, 28) && dated.Descript == "退回說明歷史", "business computes the date from the upload time and parent cycle while preserving return history");
+            parent.NotifyCycle = 3;
+            Check(dt209_BaseBUS.Instance.AddOrUpdate(parent), "parent notification cycle can change");
+            using (var dialog = new f209_AuditDoc_Info { currentData = child })
+            {
+                InvokeLoad(dialog, "f209_AuditDoc_Info_Load");
+                var grid = (DevExpress.XtraGrid.GridControl)GetField(dialog, "gcData");
+                grid.ForceInitialize();
+                var view = (DevExpress.XtraGrid.Views.Grid.GridView)GetField(dialog, "gvData");
+                Check(Equals(view.GetRowCellValue(0, "SuggestedUpdateDate"), new DateTime(2026, 11, 30)), "document list uses the current parent cycle");
+            }
+            parent.NotifyCycle = 0;
+            Check(dt209_BaseBUS.Instance.AddOrUpdate(parent) && dt209_FormsBUS.Instance.SaveDocument(dated, UserId) == formId
+                && !dt209_FormsBUS.Instance.GetItemById(formId).SuggestedUpdateDate.HasValue, "documents save with no suggested date when the parent cycle is disabled");
+            parent.NotifyCycle = 6;
+            Check(dt209_BaseBUS.Instance.AddOrUpdate(parent), "parent notification cycle restored for remaining checks");
             Check(dt209_FormsBUS.Instance.SaveDocument(form, "VNW9999999") == -1, "Business rejects an unauthorized date update");
             Check(dt209_ProgressBUS.Instance.Add(new dt209_Progress { IdForm = formId, IdRole = 1, IdUsr = UserId }) > 0, "EF6 stores independent signing step");
             Check(dt209_ProgInfoBUS.Instance.Add(new dt209_ProgInfo { IdForm = formId, IdUsr = UserId, Desc = "測試核簽", RespTime = DateTime.Now }) > 0, "EF6 stores signing history");
@@ -154,7 +165,16 @@ internal static class Iso209Tests
             using (var dialog = new f209_AddRangeAtts())
             {
                 Capture(dialog, "209-AddRangeAtts.png");
+                typeof(f209_AddRangeAtts).GetMethod("AddFiles", BindingFlags.Instance | BindingFlags.NonPublic)
+                    .Invoke(dialog, new object[] { new[] { "first.pdf", "second.pdf" } });
+                var files = ((IEnumerable<dt209_Forms>)GetField(dialog, "forms")).ToList();
+                Check(files.Count == 2 && files.All(file => !file.SuggestedUpdateDate.HasValue),
+                    "batch upload stages files without a manually specified date");
             }
+            Check(dt209_FormsBUS.CalculateSuggestedUpdateDate(new DateTime(2027, 1, 31), 1) == new DateTime(2027, 2, 28)
+                && dt209_FormsBUS.CalculateSuggestedUpdateDate(DateTime.Today, 0) == null
+                && dt209_FormsBUS.CalculateSuggestedUpdateDate(DateTime.Today, null) == null,
+                "suggested date handles month-end and missing notification cycles");
 
             bool removed = dt209_FormsBUS.Instance.Remove(formId);
             var deleted = dt209_FormsBUS.Instance.GetItemById(formId);
@@ -305,18 +325,13 @@ internal static class Iso209Tests
                 }
                 if (type == typeof(f209_AddAttachment))
                 {
-                    var date = GetField(control, "dateSuggestedUpdateDate") as DevExpress.XtraEditors.DateEdit;
-                    var item = GetField(control, "lcSuggestedUpdateDate") as DevExpress.XtraLayout.LayoutControlItem;
-                    Check(date != null && date.EditValue == null && item.AllowHtmlStringInCaption
-                        && item.Text.Contains("建議下次更新日期<color=red>*</color>"), "document dialog has an empty, required suggested date selector");
+                    Check(control.Controls.Find("dateSuggestedUpdateDate", true).Length == 0, "attachment dialog omits the suggested date selector");
                     continue;
                 }
                 if (type == typeof(f209_AddRangeAtts))
                 {
-                    var column = GetField(control, "colSuggestedUpdateDate") as DevExpress.XtraGrid.Columns.GridColumn;
-                    Check(column != null && column.FieldName == "SuggestedUpdateDate"
-                        && column.ColumnEdit is DevExpress.XtraEditors.Repository.RepositoryItemDateEdit,
-                        "batch upload has a separate date selector for each file");
+                    var view = (DevExpress.XtraGrid.Views.Grid.GridView)GetField(control, "gvInfo");
+                    Check(view.Columns.ColumnByFieldName("SuggestedUpdateDate") == null, "batch upload omits the suggested date editor column");
                     continue;
                 }
                 if (type == typeof(uc209_AuditISOMain))

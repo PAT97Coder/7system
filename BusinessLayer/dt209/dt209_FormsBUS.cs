@@ -24,9 +24,11 @@ namespace BusinessLayer
 
         private dt209_FormsBUS() { logger = new TPLogger(MethodBase.GetCurrentMethod().DeclaringType.FullName); }
 
-        public static void ValidateSuggestedUpdateDate(DateTime? date)
+        public static DateTime? CalculateSuggestedUpdateDate(DateTime startDate, int? notifyCycle)
         {
-            if (!date.HasValue) throw new ArgumentException("請填寫建議下次更新日期。");
+            int months = notifyCycle.GetValueOrDefault();
+            int remainingMonths = (DateTime.MaxValue.Year - startDate.Year) * 12 + DateTime.MaxValue.Month - startDate.Month;
+            return months > 0 && months <= remainingMonths ? startDate.Date.AddMonths(months) : (DateTime?)null;
         }
 
         // Dùng cho luồng thêm/sửa nội dung; luồng ký/trả hồ sơ vẫn giữ nguyên ngày của bản ghi cũ.
@@ -34,7 +36,6 @@ namespace BusinessLayer
         {
             try
             {
-                ValidateSuggestedUpdateDate(item?.SuggestedUpdateDate);
                 userId = (userId ?? "").Trim().ToUpperInvariant();
                 using (var context = new DBDocumentManagementSystemEntities())
                 {
@@ -45,7 +46,11 @@ namespace BusinessLayer
                             && (groupInfo.DisplayName == "ISO14001文件【編輯及刪除】" || groupInfo.DisplayName == "ISO14001文件【僅編輯】")
                         select member.Id).Any();
                     if (!allowed) throw new UnauthorizedAccessException("無權新增或修改文件。");
-                    item.SuggestedUpdateDate = item.SuggestedUpdateDate.Value.Date;
+                    var notifyCycle = (from year in context.dt209_Base
+                                       join document in context.dt209_Base on year.IdParent equals document.Id
+                                       where year.Id == item.IdBase
+                                       select document.NotifyCycle).SingleOrDefault();
+                    item.SuggestedUpdateDate = CalculateSuggestedUpdateDate(item.UploadTime, notifyCycle);
                     if (item.Id == 0) context.dt209_Forms.Add(item);
                     else
                     {

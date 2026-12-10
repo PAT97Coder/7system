@@ -146,22 +146,7 @@ namespace KnowledgeSystem.Views._02_StandardsAndTechs._09_ISO14001Docs
                     }
                 }
 
-                foreach (var item in pdfFiles)
-                {
-                    var data = new FormDetail()
-                    {
-                        Code = "",
-                        DisplayName = "",
-                        DisplayNameVN = "",
-                        FileName = Path.GetFileName(item),
-                        FilePath = item,
-                        FileNameEncypt = EncryptionHelper.EncryptionFileName(item)
-                    };
-
-                    forms.Add(data);
-                }
-
-                gvInfo.RefreshData();
+                AddFiles(pdfFiles);
             }
             else
             {
@@ -171,22 +156,27 @@ namespace KnowledgeSystem.Views._02_StandardsAndTechs._09_ISO14001Docs
 
         private void btnAddMultiFile_Click(object sender, EventArgs e)
         {
-            OpenFileDialog openFileDialog = new OpenFileDialog { Filter = "Files|*.pdf" };
+            OpenFileDialog openFileDialog = new OpenFileDialog { Filter = "PDF 檔案|*.pdf" };
             openFileDialog.Multiselect = true;
 
             if (openFileDialog.ShowDialog() != DialogResult.OK)
                 return;
 
-            foreach (var item in openFileDialog.FileNames)
+            AddFiles(openFileDialog.FileNames);
+        }
+
+        private void AddFiles(IEnumerable<string> filePaths)
+        {
+            foreach (var filePath in filePaths)
             {
                 var data = new FormDetail()
                 {
                     Code = "",
                     DisplayName = "",
                     DisplayNameVN = "",
-                    FileName = Path.GetFileName(item),
-                    FilePath = item,
-                    FileNameEncypt = EncryptionHelper.EncryptionFileName(item)
+                    FileName = Path.GetFileName(filePath),
+                    FilePath = filePath,
+                    FileNameEncypt = EncryptionHelper.EncryptionFileName(filePath)
                 };
 
                 forms.Add(data);
@@ -343,11 +333,6 @@ namespace KnowledgeSystem.Views._02_StandardsAndTechs._09_ISO14001Docs
 
             gvInfo.CloseEditor();
             gvInfo.UpdateCurrentRow();
-            if (forms.Any(r => !r.SuggestedUpdateDate.HasValue))
-            {
-                XtraMessageBox.Show("請填寫每個文件的建議下次更新日期。", TPConfigs.SoftNameTW, MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                return;
-            }
 
             // Kiểm tra thông tin hợp lệ
             if (forms.Count() <= 0)
@@ -395,7 +380,7 @@ namespace KnowledgeSystem.Views._02_StandardsAndTechs._09_ISO14001Docs
 
             var resultDateUpload = XtraInputBox.Show(new XtraInputBoxArgs
             {
-                Caption = "TPConfigs.SoftNameTW",
+                Caption = TPConfigs.SoftNameTW,
                 AllowHtmlText = DevExpress.Utils.DefaultBoolean.True,
                 Prompt = "<font='Microsoft JhengHei UI' size=14>輸入核准時間</font>",
                 Editor = editor,
@@ -437,7 +422,6 @@ namespace KnowledgeSystem.Views._02_StandardsAndTechs._09_ISO14001Docs
                     baseForm.DisplayNameVN = item.DisplayNameVN;
                     baseForm.UploadUser = TPConfigs.LoginUser.Id;
                     baseForm.UploadTime = uploadTime;
-                    baseForm.SuggestedUpdateDate = item.SuggestedUpdateDate.Value.Date;
                     baseForm.IdBase = idBase;
                     baseForm.IsProcessing = true;
                     baseForm.DigitalSign = true;

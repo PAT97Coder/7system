@@ -30,10 +30,11 @@ namespace KnowledgeSystem.Helpers
                 var line = lines[index];
                 if (string.IsNullOrWhiteSpace(line.WorkCode) || line.Quantity <= 0)
                     throw new InvalidOperationException("第 " + line.ExcelRow + " 列：工作代號不可空白，工作量必須大於零。");
-                // STT → Tab → mã (tự chuyển ô) → số lượng → mũi tên xuống về STT dòng sau.
+                string workCode = line.WorkCode.Trim();
+                // ERP tự chuyển sang ô số lượng khi mã đủ 10 ký tự.
                 rows.Add((index + 1).ToString(CultureInfo.InvariantCulture) + "{TAB}"
-                    + Literal(line.WorkCode.Trim())
-                    + line.Quantity.ToString("0.############################", CultureInfo.InvariantCulture) + "{DOWN}");
+                    + Literal(workCode) + (workCode.Length < 10 ? "{TAB}" : string.Empty)
+                    + line.Quantity.ToString("0.####", CultureInfo.InvariantCulture) + "{DOWN}");
             }
             return new List<ErpAction> { new ErpAction
             {
