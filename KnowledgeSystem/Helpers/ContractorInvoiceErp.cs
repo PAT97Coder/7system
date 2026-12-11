@@ -77,14 +77,20 @@ namespace KnowledgeSystem.Helpers
         }
 
         public static List<ErpAction> BuildReimbursementInput(IList<dt311_Invoice> invoices, string userId,
-            string relatedNumber, string description, string costDepartment,
-            string summaryCode = "WW", string environmentCode = "E136", string voucherCode = "E")
+            string relatedNumber, string description, string costDepartment, string contractorPaySummaryNumber,
+            string summaryCode = "WW", string environmentCode = "E136", string voucherCode = "E",
+            string accountingSubjectCode = null)
         {
             if (string.IsNullOrWhiteSpace(relatedNumber) || string.IsNullOrWhiteSpace(description))
                 throw new InvalidOperationException("請填寫相關編號及說明。");
+            if (string.IsNullOrWhiteSpace(contractorPaySummaryNumber))
+                throw new InvalidOperationException("請填寫外包酬金彙總表號。");
             ValidateInvoices(invoices, userId);
             if (new[] { costDepartment, summaryCode, environmentCode, voucherCode }.Any(string.IsNullOrWhiteSpace))
                 throw new InvalidOperationException("請填寫成本部門、摘要代碼、環境代碼及憑證。");
+            costDepartment = costDepartment.Trim();
+            if (!IsCostDepartmentCode(costDepartment))
+                throw new InvalidOperationException("請選擇四位數的成本部門。");
             var contractNumber = ExtractContractNumber(relatedNumber);
             if (invoices.Select(i => new { i.SellerTax, i.BuyerTax }).Distinct().Count() != 1)
                 throw new InvalidOperationException("請選取相同買賣方的發票。");
@@ -92,12 +98,13 @@ namespace KnowledgeSystem.Helpers
             var first = invoices[0];
             var header = string.Join(tab, new[]
             {
-                "", "LG", "", Literal(costDepartment.Trim()), "", "2", "W",
+                Literal(contractorPaySummaryNumber.Trim()), "LG", "", costDepartment, "", "2",
+                "W" + Literal(accountingSubjectCode?.Trim() ?? ""),
                 "", "", "", "", "", "", Literal(first.SellerTax), Literal(first.BuyerTax), "VND", "1", ""
             });
             var rows = invoices.Select(i => string.Join(tab, new[]
             {
-                Literal(costDepartment.Trim()), Literal(relatedNumber.Trim()), Literal(summaryCode.Trim()),
+                costDepartment, Literal(relatedNumber.Trim()), Literal(summaryCode.Trim()),
                 Literal(environmentCode.Trim()), Literal(voucherCode.Trim()), Literal(i.InvoiceCode),
                 Literal(i.InvoiceNumber), Literal(i.SellerTax),
                 i.TotalBeforeVAT.Value.ToString("0", CultureInfo.InvariantCulture),
@@ -110,6 +117,11 @@ namespace KnowledgeSystem.Helpers
                 new ErpAction { Text = Literal(description.Trim()) + "{ENTER}" },
                 new ErpAction { Text = string.Concat(rows) }
             };
+        }
+
+        internal static bool IsCostDepartmentCode(string code)
+        {
+            return Regex.IsMatch(code ?? "", @"\A[0-9]{4}\z");
         }
 
         private static string Literal(string value)

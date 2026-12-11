@@ -1107,12 +1107,15 @@ namespace KnowledgeSystem.Views._03_DepartmentManage._11_ExpenseReimbursement
                 {
                     if (invoices.Count == 0)
                         throw new InvalidOperationException("請選取要輸入的發票。");
-                    using (var info = new uc311_ContractorReimbursementInfo())
+                    using (var info = new uc311_ContractorReimbursementInfo(
+                        dt311_AccountingSubjectBUS.Instance.GetList(),
+                        dm_DeptBUS.Instance.GetActiveList(),
+                        TPConfigs.LoginUser?.IdDepartment?.Trim()))
                     {
-                        if (XtraDialog.Show(info, "外包費用報銷資料", MessageBoxButtons.OKCancel) != DialogResult.OK) return;
+                        if (info.ShowInput(this) != DialogResult.OK) return;
                         actions = ContractorInvoiceErp.BuildReimbursementInput(invoices, TPConfigs.LoginUser?.Id,
-                            info.RelatedNumber, info.Description, info.CostDepartment,
-                            info.SummaryCode, info.EnvironmentCode, info.VoucherCode);
+                            info.RelatedNumber, info.Description, info.CostDepartment, info.ContractorPaySummaryNumber,
+                            info.SummaryCode, info.EnvironmentCode, info.VoucherCode, info.AccountingSubjectCode);
                     }
                 }
                 else
@@ -1141,6 +1144,10 @@ namespace KnowledgeSystem.Views._03_DepartmentManage._11_ExpenseReimbursement
                 lastErpTestSequence = string.Concat(actions.Select(action => action.Text));
                 MsgBoxAlert();
                 using (var autoErp = new f311_AutoERP(actions)) autoErp.ShowDialog();
+            }
+            catch (System.Data.Entity.Core.EntityException)
+            {
+                XtraMessageBox.Show("無法載入會計科目及成本部門。", "提示", MessageBoxButtons.OK, MessageBoxIcon.Warning);
             }
             catch (InvalidOperationException ex)
             {
