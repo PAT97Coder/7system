@@ -86,13 +86,25 @@ namespace BusinessLayer
             {
                 using (var _context = new DBDocumentManagementSystemEntities())
                 {
-                    return _context.dt209_ProgInfo.Where(r => string.IsNullOrEmpty(r.SendNoteTime.ToString())).ToList();
+                    return _context.dt209_ProgInfo.Where(r => r.SendNoteTime == null).ToList();
                 }
             }
             catch (Exception ex)
             {
                 logger.Error(MethodBase.GetCurrentMethod().ReflectedType.Name, ex.ToString());
                 throw;
+            }
+        }
+
+        public void MarkNotesHandled(int formId, int throughProgressId, DateTime handledAt)
+        {
+            using (var context = new DBDocumentManagementSystemEntities())
+            {
+                var pending = context.dt209_ProgInfo.Where(r => r.IdForm == formId &&
+                    r.Id <= throughProgressId && r.SendNoteTime == null).ToList();
+                foreach (var item in pending)
+                    item.SendNoteTime = handledAt;
+                context.SaveChanges();
             }
         }
 
