@@ -10,7 +10,6 @@ using System.Text.RegularExpressions;
 
 namespace KnowledgeSystem.Helpers
 {
-    // Mẫu R1: nhận diện nhãn và cấu trúc, không phụ thuộc màu chữ hoặc tên sheet.
     public static class ContractorAcceptanceWorkbook
     {
         public static List<ContractorAcceptance> Read(string path)
@@ -19,60 +18,92 @@ namespace KnowledgeSystem.Helpers
                 throw new InvalidDataException("僅支援 .xlsx 檔案。");
             if (!File.Exists(path)) throw new FileNotFoundException("找不到來源檔案：" + Path.GetFileName(path));
             var result = new List<ContractorAcceptance>();
-            if (new FileInfo(path).Length > ContractorAcceptanceService.MaximumFileBytes)
-                throw new InvalidDataException("來源檔案不可超過 10 MB。");
-            var bytes = File.ReadAllBytes(path);
-            if (bytes.Length == 0 || bytes.Length > ContractorAcceptanceService.MaximumFileBytes)
-                throw new InvalidDataException("來源檔案無效或超過 10 MB。");
+            byte[] bytes;
+            using (var file = File.Open(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite))
+            using (var reader = new BinaryReader(file))
+            {
+                long length = file.Length;
+                if (length == 0 || length > ContractorAcceptanceService.MaximumFileBytes)
+                    throw new InvalidDataException("來源檔案無效或超過 10 MB。");
+                bytes = reader.ReadBytes((int)length);
+                if (bytes.Length != length || file.Length != length)
+                    throw new InvalidDataException("讀取時來源檔案已變更，請重新匯入。");
+            }
             using (var stream = new MemoryStream(bytes))
             using (var package = new ExcelPackage(stream))
             {
                 foreach (var sheet in package.Workbook.Worksheets)
                 {
-                    if (!Text(sheet, 5, 1).Contains("外包工作驗收") || !Text(sheet, 6, 3).Contains("本單編號")) continue;
-                    var acceptance = ReadSheet(sheet, Path.GetFullPath(path));
+                    bool isR1 = Text(sheet, 5, 1).Contains("外包工作驗收") && Text(sheet, 6, 3).Contains("本單編號");
+                    bool isAttachment3 = Text(sheet, 2, 1).Contains("外包工作驗收") && Text(sheet, 4, 10).Contains("本單編號")
+                        && Text(sheet, 6, 1).Contains("工作項目");
+                    if (!isR1 && !isAttachment3) continue;
+                    var acceptance = ReadSheet(sheet, Path.GetFullPath(path), isAttachment3);
                     acceptance.SourceContent = bytes;
                     result.Add(acceptance);
                 }
             }
-            if (result.Count == 0) throw new InvalidDataException("找不到外包工作驗收單 R1，請確認檔案格式。");
+            if (result.Count == 0) throw new InvalidDataException("找不到外包工作驗收單 R1 或附件 3，請確認檔案格式。");
             return result;
         }
 
-        private static ContractorAcceptance ReadSheet(ExcelWorksheet sheet, string path)
+        private static ContractorAcceptance ReadSheet(ExcelWorksheet sheet, string path, bool isAttachment3)
         {
             var errors = new List<string>();
-            var period = Regex.Match(Text(sheet, 5, 1), @"(?<year>\d{4})年\s*(?<month>\d{1,2})月");
+            var period = Regex.Match(Text(sheet, isAttachment3 ? 2 : 5, 1), @"(?<year>\d{4})年\s*(?<month>\d{1,2})月");
+            int year;
             int month;
-            if (!period.Success || !int.TryParse(period.Groups["month"].Value, out month) || month < 1 || month > 12)
+            if (!period.Success || !int.TryParse(period.Groups["year"].Value, out year) || year == 0
+                || !int.TryParse(period.Groups["month"].Value, out month) || month < 1 || month > 12)
                 throw new InvalidDataException(sheet.Name + "：驗收年月格式錯誤。");
+            int headerRow = isAttachment3 ? 5 : 7;
+            var documentNumber = ContractorAcceptanceService.NormalizeNumber(Text(sheet, headerRow, isAttachment3 ? 10 : 3));
+            string costCenter;
+            DateTime reportDate;
+            if (isAttachment3)
+            {
+                var department = Regex.Match(documentNumber, @"\A[0-9]{4}");
+                if (!department.Success)
+                    throw new InvalidDataException(sheet.Name + "!J5：本單編號的前四碼須為數字，以取得成本單位。");
+                costCenter = "LG" + department.Value;
+                reportDate = new DateTime(year, month, DateTime.DaysInMonth(year, month));
+            }
+            else
+            {
+                costCenter = Text(sheet, headerRow, 4);
+                reportDate = Date(sheet.Cells[headerRow, 1].Value, sheet.Name + "!A7");
+            }
             var data = new ContractorAcceptance
             {
                 SourcePath = path, SourceFileName = Path.GetFileName(path), SheetName = sheet.Name,
-                Period = period.Groups["year"].Value + "-" + month.ToString("00"),
-                ReportDate = Date(sheet.Cells[7, 1].Value, sheet.Name + "!A7"),
-                DocumentNumber = ContractorAcceptanceService.NormalizeNumber(Text(sheet, 7, 3)), CostCenter = Text(sheet, 7, 4),
-                ContractNumber = Text(sheet, 7, 5), Contractor = Text(sheet, 7, 6)
+                Period = period.Groups["year"].Value + "-" + month.ToString("00", CultureInfo.InvariantCulture),
+                ReportDate = reportDate, DocumentNumber = documentNumber, CostCenter = costCenter,
+                ContractNumber = Text(sheet, headerRow, isAttachment3 ? 2 : 5),
+                Contractor = Text(sheet, headerRow, isAttachment3 ? 3 : 6)
             };
             if (string.IsNullOrWhiteSpace(data.DocumentNumber) || string.IsNullOrWhiteSpace(data.CostCenter)
                 || string.IsNullOrWhiteSpace(data.ContractNumber) || string.IsNullOrWhiteSpace(data.Contractor))
                 errors.Add("本單編號、成本單位、合約編號及外包商名稱不可空白");
+            int firstWorkRow = isAttachment3 ? 7 : 9;
+            int descriptionColumn = isAttachment3 ? 1 : 2;
+            int amountColumn = descriptionColumn + 7;
             int adjustmentRow = 0;
-            for (int row = 9; row <= Math.Min(sheet.Dimension.End.Row, 10000); row++)
+            for (int row = firstWorkRow; row <= Math.Min(sheet.Dimension.End.Row, 10000); row++)
             {
                 if (Text(sheet, row, 1).Contains("調整金額")) { adjustmentRow = row; break; }
                 // 忽略只有序號、金額公式和預設幣別的空白列。
-                if (Enumerable.Range(2, 7).All(column => string.IsNullOrWhiteSpace(Text(sheet, row, column)))) continue;
+                if (Enumerable.Range(descriptionColumn, 7).All(column => string.IsNullOrWhiteSpace(Text(sheet, row, column)))) continue;
                 var line = new ContractorAcceptanceLine
                 {
-                    ExcelRow = row, Description = Text(sheet, row, 2), WorkCode = Text(sheet, row, 3),
-                    Location = Text(sheet, row, 4), WorkPeriod = Text(sheet, row, 5), Unit = Text(sheet, row, 6),
-                    Quantity = Number(sheet, row, 7), UnitPrice = Number(sheet, row, 8), Currency = Text(sheet, row, 10)
+                    ExcelRow = row, Description = Text(sheet, row, descriptionColumn), WorkCode = Text(sheet, row, descriptionColumn + 1),
+                    Location = MergedText(sheet, row, descriptionColumn + 2), WorkPeriod = MergedText(sheet, row, descriptionColumn + 3),
+                    Unit = Text(sheet, row, descriptionColumn + 4), Quantity = Number(sheet, row, descriptionColumn + 5),
+                    UnitPrice = Number(sheet, row, descriptionColumn + 6), Currency = Text(sheet, row, amountColumn + 1)
                 };
                 if (string.IsNullOrWhiteSpace(line.Description) || string.IsNullOrWhiteSpace(line.Unit)
                     || string.IsNullOrWhiteSpace(line.Currency) || line.Quantity <= 0 || line.UnitPrice < 0)
                     errors.Add("第 " + row + " 列：請檢查工作項目、單位、幣別、數量及單價");
-                CheckLiteral(sheet, row, 9, line.Amount, errors);
+                CheckLiteral(sheet, row, amountColumn, line.Amount, errors);
                 data.Lines.Add(line);
             }
             if (adjustmentRow == 0 || !Text(sheet, adjustmentRow + 1, 1).Contains("不含稅額")
@@ -81,24 +112,26 @@ namespace KnowledgeSystem.Helpers
             if (data.Lines.Count == 0) errors.Add("沒有工作明細");
             if (data.Lines.Select(line => line.Currency).Distinct(StringComparer.OrdinalIgnoreCase).Count() > 1)
                 errors.Add("同一張驗收單不可混用幣別");
-            data.Adjustment = Number(sheet, adjustmentRow, 9);
+            data.Adjustment = Number(sheet, adjustmentRow, amountColumn);
             data.BeforeTax = data.Lines.Sum(line => line.Amount) - data.Adjustment;
-            // Chỉ hỗ trợ công thức thuế theo mẫu: I<row>*<rate>%.
-            var taxCell = sheet.Cells[adjustmentRow + 2, 9];
+            var taxCell = sheet.Cells[adjustmentRow + 2, amountColumn];
             if (!string.IsNullOrWhiteSpace(taxCell.Formula))
             {
-                string pattern = @"^\s*\$?I\$?" + (adjustmentRow + 1) + @"\s*\*\s*(?<rate>\d+(?:\.\d+)?)\s*%\s*$";
+                const string pattern = @"^\s*(?<amount>\$?[A-Z]{1,3}\$?\d+)\s*\*\s*(?<rate>\d+(?:\.\d+)?)\s*(?<percent>%)?\s*$";
                 var taxFormula = Regex.Match(taxCell.Formula, pattern, RegexOptions.IgnoreCase);
-                if (!taxFormula.Success) throw new InvalidDataException(sheet.Name + "：不支援的稅額公式。");
+                if (!taxFormula.Success || !string.Equals(taxFormula.Groups["amount"].Value.Replace("$", ""),
+                    sheet.Cells[adjustmentRow + 1, amountColumn].Address, StringComparison.OrdinalIgnoreCase))
+                    throw new InvalidDataException(sheet.Name + "：不支援的稅額公式。");
                 decimal rate = decimal.Parse(taxFormula.Groups["rate"].Value, CultureInfo.InvariantCulture);
-                if (rate > 100) throw new InvalidDataException(sheet.Name + "：稅率超出範圍。");
-                data.Tax = data.BeforeTax * rate / 100m;
+                if (taxFormula.Groups["percent"].Success) rate /= 100m;
+                if (rate > 1) throw new InvalidDataException(sheet.Name + "：稅率超出範圍。");
+                data.Tax = data.BeforeTax * rate;
             }
-            else data.Tax = Number(sheet, adjustmentRow + 2, 9);
+            else data.Tax = Number(sheet, adjustmentRow + 2, amountColumn);
             data.Total = data.BeforeTax + data.Tax;
             if (data.BeforeTax < 0 || data.Tax < 0) errors.Add("未稅金額或稅額不可為負數");
-            CheckLiteral(sheet, adjustmentRow + 1, 9, data.BeforeTax, errors);
-            CheckLiteral(sheet, adjustmentRow + 3, 9, data.Total, errors);
+            CheckLiteral(sheet, adjustmentRow + 1, amountColumn, data.BeforeTax, errors);
+            CheckLiteral(sheet, adjustmentRow + 3, amountColumn, data.Total, errors);
             data.Validation = errors.Count == 0 ? "檢查通過" : string.Join("；", errors);
             return data;
         }
@@ -106,6 +139,14 @@ namespace KnowledgeSystem.Helpers
         private static string Text(ExcelWorksheet sheet, int row, int column)
         {
             return Convert.ToString(sheet.Cells[row, column].Value, CultureInfo.InvariantCulture).Trim();
+        }
+
+        private static string MergedText(ExcelWorksheet sheet, int row, int column)
+        {
+            string address = sheet.MergedCells[row, column];
+            if (string.IsNullOrEmpty(address)) return Text(sheet, row, column);
+            var anchor = sheet.Cells[address].Start;
+            return Text(sheet, anchor.Row, anchor.Column);
         }
 
         private static DateTime Date(object value, string address)

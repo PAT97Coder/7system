@@ -36,10 +36,16 @@ internal static class ContractorAcceptanceTests
 
     private static void Edit(string template, string target, Action<ExcelWorksheet> change)
     {
-        using (var package = new ExcelPackage(new FileInfo(template)))
+        using (var source = File.Open(template, FileMode.Open, FileAccess.Read, FileShare.ReadWrite))
+        using (var workbook = new MemoryStream())
         {
-            change(package.Workbook.Worksheets.First());
-            package.SaveAs(new FileInfo(target));
+            source.CopyTo(workbook);
+            workbook.Position = 0;
+            using (var package = new ExcelPackage(workbook))
+            {
+                change(package.Workbook.Worksheets.First());
+                package.SaveAs(new FileInfo(target));
+            }
         }
     }
 
@@ -92,7 +98,49 @@ internal static class ContractorAcceptanceTests
             Check(header.Dimension.End.Row == 3 && header.Cells["J3"].GetValue<decimal>() == 16610m &&
                 details.Dimension.End.Row == 4 && details.Cells["J4"].GetValue<decimal>() == 200m, "Exported Excel retains both reports and numeric details");
         }
-        CheckScreen(template, second, wrong, work, args.Length > 2 ? args[2] : null, args.Length > 3 ? args[3] : null);
+        int userArgument = 2;
+        if (args.Length >= 4 && args[2] == "--attachment3")
+        {
+            CheckAttachment3(args[3], work);
+            userArgument = 4;
+        }
+        CheckScreen(template, second, wrong, work, args.Length > userArgument ? args[userArgument] : null,
+            args.Length > userArgument + 1 ? args[userArgument + 1] : null);
+    }
+
+    private static void CheckAttachment3(string template, string work)
+    {
+        var sample = ContractorAcceptanceWorkbook.Read(template).Single();
+        Check(sample.Period == "2026-10" && sample.DocumentNumber == "7700-202610"
+            && sample.ContractNumber == "1002430" && sample.Contractor.Contains("河静疫病控制中心")
+            && sample.ReportDate == new DateTime(2026, 10, 31) && sample.CostCenter == "LG7700",
+            "Attachment 3 reads the period and header from the worksheet and skips unrelated worksheets");
+        var first = sample.Lines.First();
+        Check(sample.Lines.Count == 12 && first.ExcelRow == 7 && first.WorkCode == "FPAD009"
+            && first.Quantity == 4m && first.UnitPrice == 15000m && first.Currency == "VND"
+            && first.Location.Contains("冶金技術部原料化學分析處") && first.WorkPeriod == "2026/10/01-2026/10/31"
+            && sample.Lines.All(line => line.Location == first.Location && line.WorkPeriod == first.WorkPeriod),
+            "Attachment 3 loads the shifted detail columns and shared location and period from merged cells");
+        Check(sample.Adjustment == 0m && sample.BeforeTax == 1170000m && sample.Tax == 0m
+            && sample.Total == 1170000m && sample.Validation == "檢查通過",
+            "Attachment 3 reads the totals in column H and handles the zero-multiplier tax formula");
+        var erpInput = ContractorAcceptanceErp.Build(sample).Single().Text;
+        Check(erpInput.StartsWith("20261001LG7700100243020261001", StringComparison.Ordinal)
+            && erpInput.EndsWith("12{TAB}FPAD013{TAB}4{DOWN}", StringComparison.Ordinal),
+            "Attachment 3 can generate ERP input for the derived cost centre and all work rows");
+        var taxable = Path.Combine(work, "attachment3-tax.xlsx");
+        Edit(template, taxable, sheet => sheet.Cells["H21"].Formula = "$H$20*0.08");
+        var withTax = ContractorAcceptanceWorkbook.Read(taxable).Single();
+        Check(withTax.Tax == 93600m && withTax.Total == 1263600m, "Attachment 3 supports decimal tax multipliers");
+        var invalidNumber = Path.Combine(work, "attachment3-invalid-number.xlsx");
+        Edit(template, invalidNumber, sheet => sheet.Cells["J5"].Value = "LG77-202610");
+        Reject<InvalidDataException>(() => ContractorAcceptanceWorkbook.Read(invalidNumber),
+            "Attachment 3 requires four leading digits to derive the cost centre");
+        var openWorkbook = Path.Combine(work, "attachment3-open.xlsx");
+        File.WriteAllBytes(openWorkbook, sample.SourceContent);
+        using (var editor = File.Open(openWorkbook, FileMode.Open, FileAccess.ReadWrite, FileShare.Read))
+            Check(ContractorAcceptanceWorkbook.Read(openWorkbook).Single().SourceContent.SequenceEqual(sample.SourceContent),
+                "An open Excel workbook can be read without changing its saved source bytes");
     }
 
     private static void CheckScreen(string template, string second, string wrong, string work, string userId, string otherUserId)

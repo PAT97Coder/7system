@@ -1,4 +1,4 @@
-param([Parameter(Mandatory = $true)][string]$TemplatePath, [string]$TestUserId, [string]$OtherDepartmentTestUserId)
+param([Parameter(Mandatory = $true)][string]$TemplatePath, [string]$TestUserId, [string]$OtherDepartmentTestUserId, [string]$Attachment3Path)
 $ErrorActionPreference = 'Stop'
 $repo = (Resolve-Path (Join-Path $PSScriptRoot '../..')).Path
 $template = (Resolve-Path -LiteralPath $TemplatePath).Path
@@ -17,6 +17,11 @@ if ($LASTEXITCODE -ne 0) { throw 'Test compilation failed' }
 Copy-Item -LiteralPath (Join-Path $bin 'KnowledgeSystem.exe.config') -Destination "$exe.config"
 $work = Join-Path $env:TEMP ('7system-ContractorAcceptance-' + [Guid]::NewGuid().ToString('N'))
 New-Item -ItemType Directory -Path $work | Out-Null
-& $exe $template $work $TestUserId $OtherDepartmentTestUserId
+$testArgs = @($template, $work)
+if ($Attachment3Path) {
+    $testArgs += @('--attachment3', (Resolve-Path -LiteralPath $Attachment3Path).Path)
+}
+$testArgs += @($TestUserId, $OtherDepartmentTestUserId)
+& $exe @testArgs
 if ($LASTEXITCODE -ne 0) { throw 'Contractor acceptance tests failed' }
 Write-Output "Test artifacts: $work"

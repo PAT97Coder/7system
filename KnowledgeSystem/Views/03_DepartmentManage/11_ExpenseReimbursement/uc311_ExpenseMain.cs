@@ -886,7 +886,7 @@ namespace KnowledgeSystem.Views._03_DepartmentManage._11_ExpenseReimbursement
             List<ErpAction> erpDataPayload = new List<ErpAction>();
             erpDataPayload.Add(new ErpAction() { Text = prefixKey });
 
-            var subBitmap = ImageScanOpenCV.GetImage(Path.Combine(TPConfigs.Folder311_Template, "tempSubmitBtn.png"));
+            var subBitmap = ImageScanOpenCV.GetImage(Path.Combine(TPConfigs.Folder311_Template, DescriptionConfirmationTemplateFile));
             erpDataPayload.Add(new ErpAction() { IsClick = true, TempImage = subBitmap });
             erpDataPayload.Add(new ErpAction() { Text = invoiceDataCombined });
             erpDataPayload.Add(new ErpAction() { Step = 2, Text = "%a" });
@@ -1063,7 +1063,7 @@ namespace KnowledgeSystem.Views._03_DepartmentManage._11_ExpenseReimbursement
                 var input = XtraInputBox.Show(new XtraInputBoxArgs
                 {
                     Caption = "ERP 按鍵字串測試",
-                    Prompt = "輸入按鍵字串，例如 A{TAB}B{TAB}VNW0014732{TAB}。\n換行僅供排版；按 Enter 請使用 {ENTER}。",
+                    Prompt = "輸入按鍵字串。{TAB 3} 按三次 Tab，{WAIT 1000} 等一秒，{WAIT 5000} 等五秒，{CONFIRM} 點選摘要說明的確定按鈕。\n換行僅供排版。",
                     Editor = editor,
                     DefaultResponse = lastErpTestSequence,
                     DefaultButtonIndex = 0
@@ -1107,12 +1107,15 @@ namespace KnowledgeSystem.Views._03_DepartmentManage._11_ExpenseReimbursement
                 {
                     if (invoices.Count == 0)
                         throw new InvalidOperationException("請選取要輸入的發票。");
-                    using (var info = new uc311_ContractorReimbursementInfo())
+                    using (var info = new uc311_ContractorReimbursementInfo(
+                        dt311_AccountingSubjectBUS.Instance.GetList(),
+                        dm_DeptBUS.Instance.GetActiveList(),
+                        TPConfigs.LoginUser?.IdDepartment?.Trim()))
                     {
-                        if (XtraDialog.Show(info, "外包費用報銷資料", MessageBoxButtons.OKCancel) != DialogResult.OK) return;
+                        if (info.ShowInput(this) != DialogResult.OK) return;
                         actions = ContractorInvoiceErp.BuildReimbursementInput(invoices, TPConfigs.LoginUser?.Id,
-                            info.RelatedNumber, info.Description, info.CostDepartment,
-                            info.SummaryCode, info.EnvironmentCode, info.VoucherCode);
+                            info.RelatedNumber, info.Description, info.CostDepartment, info.ContractorPaySummaryNumber,
+                            info.SummaryCode, info.EnvironmentCode, info.VoucherCode, info.AccountingSubjectCode);
                     }
                 }
                 else
@@ -1138,9 +1141,13 @@ namespace KnowledgeSystem.Views._03_DepartmentManage._11_ExpenseReimbursement
                     }
                 }
 
-                lastErpTestSequence = string.Concat(actions.Select(action => action.Text));
+                lastErpTestSequence = ContractorInvoiceErp.FormatTestInput(actions);
                 MsgBoxAlert();
                 using (var autoErp = new f311_AutoERP(actions)) autoErp.ShowDialog();
+            }
+            catch (System.Data.Entity.Core.EntityException)
+            {
+                XtraMessageBox.Show("無法載入會計科目及成本部門。", "提示", MessageBoxButtons.OK, MessageBoxIcon.Warning);
             }
             catch (InvalidOperationException ex)
             {
