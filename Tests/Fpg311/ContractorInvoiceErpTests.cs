@@ -72,37 +72,52 @@ internal static class ContractorInvoiceErpTests
             "existing reimbursement invoice sequence is unchanged");
         const string paySummary = "215427";
         var fifth = ContractorInvoiceErp.BuildReimbursementInput(invoices, "VNW0014732", "1002594-202610", "說明", "7730", paySummary);
-        Check(fifth.Count == 4 && fifth[0].Text == "1002594{Tab}"
-            && fifth[1].Text.StartsWith("215427{Tab}LG{Tab}", StringComparison.Ordinal)
-            && fifth[1].Text.Contains("LG{Tab}{Tab}7730{Tab}")
-            && fifth[2].Text == "說明{ENTER}"
-            && fifth[3].Text == "7730{Tab}1002594-202610{Tab}WW{Tab}E136{Tab}E{Tab}C25THP{Tab}179{Tab}3001761757{Tab}850000{Tab}68000{Tab}{Tab}{Tab}{Tab}",
-            "fifth fills contract header, confirms description with Enter, then sends the outsourced detail columns");
-        Check(fifth.All(a => a.Step == 1 && !a.IsClick), "both new entries use the existing one-step auto input window");
+        Check(fifth.Count == 5 && fifth[0].Text == "1002594{Tab}215427{Tab}" && fifth[0].DelayAfterMilliseconds == 5000
+            && fifth[1].Text == "{Tab 3}2{Tab}W{Tab 4}3001761757{Tab 2}3000437821{Tab 2}",
+            "ERP05 pauses at the voucher number and uses the requested Tab counts for the two tax IDs");
+        Check(fifth[2].Text == "說明" && fifth[3].IsClick && fifth[3].ConfirmDescription
+            && fifth[4].Text == "7730{Tab}1002594-202610{Tab}WW{Tab}E136{Tab}E{Tab}C25THP{Tab}179{Tab 2}",
+            "ERP05 clicks the description confirmation before sending details through the invoice number followed by two Tabs");
+        Check(fifth.All(a => a.Step == 1), "ERP05 runs from the existing one-step auto input window");
+        var editableSequence = ContractorInvoiceErp.FormatTestInput(fifth);
+        var replay = ContractorInvoiceErp.BuildTestInput(editableSequence);
+        Check(replay.Select(a => new { a.Text, a.IsClick, a.ConfirmDescription, a.DelayAfterMilliseconds })
+            .SequenceEqual(fifth.Select(a => new { a.Text, a.IsClick, a.ConfirmDescription, a.DelayAfterMilliseconds })),
+            "ERP test round-trips the key batches, five-second wait, and description confirmation click");
         Check(ContractorInvoiceErp.BuildReimbursementInput(invoices, "VNW0014732", "1002594-202610", "X%{Y}", "7730", paySummary)[2].Text
-            == "X{%}{{}Y{}}{ENTER}", "typed values escape SendKeys special characters");
+            == "X{%}{{}Y{}}", "typed values escape SendKeys special characters");
         var customized = ContractorInvoiceErp.BuildReimbursementInput(invoices, "VNW0014732", "1002594-202610", "說明",
             "7820", paySummary, "XX", "E999", "F");
-        Check(customized[3].Text.StartsWith("7820{Tab}1002594-202610{Tab}XX{Tab}E999{Tab}F{Tab}"),
+        Check(customized[4].Text.StartsWith("7820{Tab}1002594-202610{Tab}XX{Tab}E999{Tab}F{Tab}"),
             "department and three detail codes can be changed without rebuilding");
         var withSubject = ContractorInvoiceErp.BuildReimbursementInput(invoices, "VNW0014732", "1002594-202610",
             "說明", "7820", paySummary, "XX", "E999", "F", "5201");
-        Check(withSubject[1].Text.Contains("{Tab}2{Tab}W5201{Tab}") && withSubject[3].Text == customized[3].Text,
+        Check(withSubject[1].Text == "{Tab 3}2{Tab}W5201{Tab 4}3001761757{Tab 2}3000437821{Tab 2}"
+            && withSubject[4].Text == customized[4].Text,
             "the accounting subject uses the existing W-prefixed header field");
         Reject(() => ContractorInvoiceErp.BuildReimbursementInput(invoices, "VNW0014732",
             "1002594-202610", "說明", "78A0", paySummary), "cost department must contain four digits");
         var multiple = ContractorInvoiceErp.BuildReimbursementInput(new List<dt311_Invoice> { invoice, invoice },
             "VNW0014732", "1002594-202610", "說明", "7730", paySummary);
-        Check(multiple[3].Text == fifth[3].Text + fifth[3].Text,
-            "multiple invoice rows traverse all thirteen detail fields without extra row separators");
+        Check(multiple[4].Text == fifth[4].Text + fifth[4].Text,
+            "multiple detail rows use exactly two Tabs after each invoice number");
         Reject(() => ContractorInvoiceErp.BuildReimbursementInput(invoices, "VNW0014732", "", "說明", "7730", paySummary), "missing related number rejected");
         Reject(() => ContractorInvoiceErp.BuildReimbursementInput(invoices, "VNW0014732", "1002594-202610", "", "7730", paySummary), "missing description rejected");
+        Reject(() => ContractorInvoiceErp.BuildReimbursementInput(invoices, "VNW0014732", "1002594-202610", new string('A', 61), "7730", paySummary),
+            "a description over the ERP dialog's 60-character limit is rejected");
         Reject(() => ContractorInvoiceErp.BuildReimbursementInput(invoices, "VNW0014732", "1002594-202610", "說明", "7730", " "),
             "missing contractor pay summary number rejected");
         Reject(() => ContractorInvoiceErp.BuildReimbursementInput(invoices, "VNW0014732", "1002594-202610", "X\nY", "7730", paySummary), "control characters rejected");
         Reject(() => ContractorInvoiceErp.BuildInvoiceInput(new List<dt311_Invoice>(), "VNW0014732"), "empty selection rejected");
         invoice.IssueDate = null;
         Reject(() => ContractorInvoiceErp.BuildInvoiceInput(invoices, "VNW0014732"), "incomplete invoice rejected");
+        invoice.TotalBeforeVAT = null;
+        invoice.VATAmount = null;
+        Check(ContractorInvoiceErp.BuildReimbursementInput(invoices, "VNW0014732", "1002594-202610", "說明", "7730", paySummary)[4].Text
+            == fifth[4].Text, "ERP05 does not require the date and amounts that it skips");
+        invoice.BuyerTax = null;
+        Reject(() => ContractorInvoiceErp.BuildReimbursementInput(invoices, "VNW0014732", "1002594-202610", "說明", "7730", paySummary),
+            "ERP05 requires the buyer tax ID from the invoice");
         using (var screen = new uc311_ExpenseMain())
         {
             var menu4 = (DXMenuItem)Field(screen, "itemERP04");

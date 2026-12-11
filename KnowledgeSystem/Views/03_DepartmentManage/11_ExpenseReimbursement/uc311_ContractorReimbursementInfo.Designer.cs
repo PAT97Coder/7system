@@ -110,7 +110,7 @@ namespace KnowledgeSystem.Views._03_DepartmentManage._11_ExpenseReimbursement
             this.txbDescription.Name = "txbDescription";
             this.txbDescription.StyleController = this.layoutControl;
             this.txbDescription.TabIndex = 4;
-            this.txbDescription.Properties.MaxLength = 255;
+            this.txbDescription.Properties.MaxLength = 60;
             this.lcRelatedNumber.Name = "lcRelatedNumber";
             this.lcRelatedNumber.Control = this.txbRelatedNumber;
             this.lcRelatedNumber.Text = "相關編號<color=red>*</color>";
