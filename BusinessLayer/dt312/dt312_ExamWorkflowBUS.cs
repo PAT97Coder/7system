@@ -3,11 +3,12 @@ using System;
 using System.Collections.Generic;
 using System.Data;
 using System.Data.Entity;
+using System.Data.SqlClient;
 using System.Linq;
 
 namespace BusinessLayer
 {
-    // Service-only workflow. SQL DTOs deliberately do not change the shared EDMX.
+    // Workflow snapshot exposed to existing service consumers.
     public class dt312_ExamWorkflow
     {
         public int ExamId { get; set; }
@@ -29,14 +30,19 @@ namespace BusinessLayer
             // Fail closed for corrupt JSON and incomplete scores; never interpret null as failure.
             foreach (var attempt in attempts)
             {
-                if (string.IsNullOrWhiteSpace(attempt.ExamData)) throw new InvalidOperationException("Submitted paper has no snapshot: " + attempt.Id);
+                if (string.IsNullOrWhiteSpace(attempt.ExamData))
+                {
+                    if (attempt.Score.HasValue && attempt.IsPass.HasValue) continue;
+                    throw new InvalidOperationException("試卷缺少作答資料，試卷編號：" + attempt.Id);
+                }
                 var rows = Newtonsoft.Json.Linq.JArray.Parse(attempt.ExamData);
                 if (rows.Count == 0 || rows.Any(r => !(r["Questions"] is Newtonsoft.Json.Linq.JObject)))
-                    throw new InvalidOperationException("Submitted paper has an invalid snapshot: " + attempt.Id);
+                    throw new InvalidOperationException("試卷作答資料格式有誤，試卷編號：" + attempt.Id);
             }
-            if (attempts.Any(a => !dt312_ExamScoring.IsGradingComplete(a.ExamData))) return Exam312Stage.WaitingGrading;
+            if (attempts.Any(a => !string.IsNullOrWhiteSpace(a.ExamData)
+                && !dt312_ExamScoring.IsGradingComplete(a.ExamData))) return Exam312Stage.WaitingGrading;
             if (attempts.Any(a => !a.Score.HasValue || !a.IsPass.HasValue))
-                throw new InvalidOperationException("Graded paper is missing its final score or result.");
+                throw new InvalidOperationException("已評分試卷缺少總分或及格結果。");
             return Exam312Stage.Complete;
         }
 
@@ -69,7 +75,21 @@ EXEC @r = sys.sp_getapplock @Resource=N'dt312_ServiceWorkflow', @LockMode='Exclu
         public static List<dt312_ExamWorkflow> GetWorkflows()
         {
             using (var db = new DBDocumentManagementSystemEntities())
-                return db.Database.SqlQuery<dt312_ExamWorkflow>("SELECT * FROM dbo.dt312_ExamWorkflow").ToList();
+                return GetWorkflows(db);
+        }
+
+        internal static List<dt312_ExamWorkflow> GetWorkflows(DBDocumentManagementSystemEntities db)
+        {
+            return db.Exam312Workflow.Select(workflow => new dt312_ExamWorkflow
+            {
+                ExamId = workflow.ExamId,
+                RootExamId = workflow.RootExamId,
+                ParentExamId = workflow.ParentExamId,
+                RetakeNumber = workflow.RetakeNumber,
+                CreatedNotifyDate = workflow.CreatedNotifyDate,
+                GradingNotifyDate = workflow.GradingNotifyDate,
+                CompletedAt = workflow.CompletedAt
+            }).ToList();
         }
 
         public static List<dt312_ExamUser> GetAttempts(int examId)
@@ -86,7 +106,7 @@ EXEC @r = sys.sp_getapplock @Resource=N'dt312_ServiceWorkflow', @LockMode='Exclu
                 var setting = db.dt312_Setting.Single(s => s.id == 1);
                 int cycle = (int)(setting.CycleCreate * 30);
                 if (cycle <= 0 || setting.CountEmp <= 0) throw new InvalidOperationException("Invalid module 312 schedule.");
-                var retakeIds = db.Database.SqlQuery<int>("SELECT ExamId FROM dbo.dt312_ExamWorkflow WHERE ParentExamId IS NOT NULL").ToList();
+                var retakeIds = db.Exam312Workflow.Where(w => w.ParentExamId.HasValue).Select(w => w.ExamId);
                 var mainExams = db.dt312_ExamMgmt.Where(e => !retakeIds.Contains(e.Id)).ToList();
                 var last = mainExams.OrderByDescending(e => e.Id).FirstOrDefault();
                 if (last != null && now.Date < last.CreateAt.AddDays(cycle).Date) return null;
@@ -104,39 +124,91 @@ EXEC @r = sys.sp_getapplock @Resource=N'dt312_ServiceWorkflow', @LockMode='Exclu
                 var exam = new dt312_ExamMgmt { DisplayName = now.ToString("yyyy/MM/dd") + " 線棒人員評鑑測驗", CreateAt = now, RoundNumber = round };
                 db.dt312_ExamMgmt.Add(exam); db.SaveChanges();
                 AddAttempts(db, exam.Id, chosen);
-                db.Database.ExecuteSqlCommand("INSERT dbo.dt312_ExamWorkflow(ExamId,RootExamId,RetakeNumber) VALUES(@p0,@p0,0)", exam.Id);
+                db.Exam312Workflow.Add(new Exam312Workflow { ExamId = exam.Id, RootExamId = exam.Id });
+                db.SaveChanges();
                 tx.Commit(); return exam.Id;
             }
         }
 
         public static dt312_ExamMgmt EnsureRetake(int examId, DateTime now)
         {
-            using (var db = new DBDocumentManagementSystemEntities())
-            using (var tx = db.Database.BeginTransaction(IsolationLevel.Serializable))
+            return RunSerializable(db => EnsureRetake(db, examId, now));
+        }
+
+        internal static dt312_ExamMgmt EnsureRetake(DBDocumentManagementSystemEntities db, int examId, DateTime now)
+        {
+            var workflow = db.Exam312Workflow.SingleOrDefault(w => w.ExamId == examId);
+            if (workflow?.ParentExamId != null) return null;
+
+            var existing = db.Exam312Workflow.SingleOrDefault(w => w.ParentExamId == examId);
+            if (existing != null)
+                return db.dt312_ExamMgmt.Single(e => e.Id == existing.ExamId);
+            if (workflow?.CompletedAt != null) return null;
+
+            var attempts = db.dt312_ExamUser.Where(a => a.ExamId == examId).ToList();
+            if (GetStage(attempts) != Exam312Stage.Complete) return null;
+            var failed = attempts.Where(a => a.IsPass == false).Select(a => a.UserId).Distinct().ToList();
+            if (failed.Count == 0) return null;
+
+            var root = db.dt312_ExamMgmt.Single(e => e.Id == examId);
+            const string suffix = "（補考）";
+            string name = root.DisplayName.Substring(0, Math.Min(root.DisplayName.Length, 256 - suffix.Length));
+            var exam = new dt312_ExamMgmt
             {
-                var workflow = db.Database.SqlQuery<dt312_ExamWorkflow>(
-                    "SELECT * FROM dbo.dt312_ExamWorkflow WITH(UPDLOCK,HOLDLOCK) WHERE ExamId=@p0", examId).Single();
-                var existing = db.Database.SqlQuery<int>("SELECT ExamId FROM dbo.dt312_ExamWorkflow WHERE ParentExamId=@p0", examId).ToList();
-                if (existing.Count > 0)
+                DisplayName = name + suffix,
+                CreateAt = now,
+                RoundNumber = root.RoundNumber
+            };
+            db.dt312_ExamMgmt.Add(exam);
+            db.SaveChanges();
+            AddAttempts(db, exam.Id, failed);
+            if (workflow == null)
+            {
+                db.Exam312Workflow.Add(new Exam312Workflow
                 {
-                    int existingId = existing[0];
-                    return db.dt312_ExamMgmt.Single(e => e.Id == existingId);
-                }
-                if (workflow.CompletedAt.HasValue) return null;
-                var attempts = db.dt312_ExamUser.Where(a => a.ExamId == examId).ToList();
-                if (GetStage(attempts) != Exam312Stage.Complete) return null;
-                var failed = attempts.Where(a => a.IsPass == false).Select(a => a.UserId).Distinct().ToList();
-                if (failed.Count == 0) return null;
-                var root = db.dt312_ExamMgmt.Single(e => e.Id == workflow.RootExamId);
-                int number = checked(workflow.RetakeNumber + 1);
-                var exam = new dt312_ExamMgmt { DisplayName = root.DisplayName + "_R" + number,
-                    CreateAt = now, RoundNumber = root.RoundNumber };
-                db.dt312_ExamMgmt.Add(exam); db.SaveChanges();
-                AddAttempts(db, exam.Id, failed);
-                db.Database.ExecuteSqlCommand(@"INSERT dbo.dt312_ExamWorkflow(ExamId,RootExamId,ParentExamId,RetakeNumber)
-VALUES(@p0,@p1,@p2,@p3)", exam.Id, root.Id, examId, number);
-                tx.Commit(); return exam;
+                    ExamId = root.Id,
+                    RootExamId = root.Id,
+                    CreatedNotifyDate = root.CreateAt,
+                    CompletedAt = root.FinishNotifyDate
+                });
             }
+            db.Exam312Workflow.Add(new Exam312Workflow
+            {
+                ExamId = exam.Id,
+                RootExamId = root.Id,
+                ParentExamId = root.Id,
+                RetakeNumber = 1
+            });
+            db.SaveChanges();
+            return exam;
+        }
+
+        internal static T RunSerializable<T>(Func<DBDocumentManagementSystemEntities, T> action)
+        {
+            for (int retry = 0; ; retry++)
+            {
+                try
+                {
+                    using (var db = new DBDocumentManagementSystemEntities())
+                    using (var transaction = db.Database.BeginTransaction(IsolationLevel.Serializable))
+                    {
+                        var result = action(db);
+                        transaction.Commit();
+                        return result;
+                    }
+                }
+                catch (Exception ex) when (retry < 2 && IsDeadlock(ex))
+                {
+                    // SQL Server rolled back the transaction. Retry from a fresh context.
+                }
+            }
+        }
+
+        private static bool IsDeadlock(Exception exception)
+        {
+            for (var cause = exception; cause != null; cause = cause.InnerException)
+                if (cause is SqlException sql && sql.Number == 1205) return true;
+            return false;
         }
 
         private static void AddAttempts(DBDocumentManagementSystemEntities db, int examId, IEnumerable<string> users)

@@ -1269,6 +1269,18 @@
           <Property Name="RoundNumber" Type="int" Nullable="false" />
           <Property Name="FinishNotifyDate" Type="date" />
         </EntityType>
+        <EntityType Name="dt312_ExamWorkflow">
+          <Key>
+            <PropertyRef Name="ExamId" />
+          </Key>
+          <Property Name="ExamId" Type="int" Nullable="false" />
+          <Property Name="RootExamId" Type="int" Nullable="false" />
+          <Property Name="ParentExamId" Type="int" />
+          <Property Name="RetakeNumber" Type="int" Nullable="false" />
+          <Property Name="CreatedNotifyDate" Type="datetime" />
+          <Property Name="GradingNotifyDate" Type="datetime" />
+          <Property Name="CompletedAt" Type="datetime" />
+        </EntityType>
         <EntityType Name="dt312_ExamUser">
           <Key>
             <PropertyRef Name="Id" />
@@ -2086,6 +2098,7 @@ warning 6002: The table/view 'DBDocumentManagementSystem.dbo.vw310_EquipmentInfo
           <EntitySet Name="dt311_VehicleManagement" EntityType="Self.dt311_VehicleManagement" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="dt312_Answers" EntityType="Self.dt312_Answers" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="dt312_ExamMgmt" EntityType="Self.dt312_ExamMgmt" Schema="dbo" store:Type="Tables" />
+          <EntitySet Name="dt312_ExamWorkflow" EntityType="Self.dt312_ExamWorkflow" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="dt312_ExamUser" EntityType="Self.dt312_ExamUser" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="dt312_ExternalParticipant" EntityType="Self.dt312_ExternalParticipant" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="dt312_Groups" EntityType="Self.dt312_Groups" Schema="dbo" store:Type="Tables" />
@@ -2295,6 +2308,7 @@ warning 6002: The table/view 'DBDocumentManagementSystem.dbo.vw310_EquipmentInfo
           <EntitySet Name="dt312_Groups" EntityType="DBDocumentManagementSystemModel.dt312_Groups" />
           <EntitySet Name="dt312_Questions" EntityType="DBDocumentManagementSystemModel.dt312_Questions" />
           <EntitySet Name="dt312_ExamMgmt" EntityType="DBDocumentManagementSystemModel.dt312_ExamMgmt" />
+          <EntitySet Name="Exam312Workflow" EntityType="DBDocumentManagementSystemModel.Exam312Workflow" />
           <EntitySet Name="dt403_05_Standard" EntityType="DBDocumentManagementSystemModel.dt403_05_Standard" />
           <EntitySet Name="dt403_05_StandardAtt" EntityType="DBDocumentManagementSystemModel.dt403_05_StandardAtt" />
           <EntitySet Name="dt310_UpdateLeaveUser_detail" EntityType="DBDocumentManagementSystemModel.dt310_UpdateLeaveUser_detail" />
@@ -3577,6 +3591,18 @@ warning 6002: The table/view 'DBDocumentManagementSystem.dbo.vw310_EquipmentInfo
           <Property Name="CreateAt" Type="DateTime" Nullable="false" Precision="0" />
           <Property Name="RoundNumber" Type="Int32" Nullable="false" />
           <Property Name="FinishNotifyDate" Type="DateTime" Precision="0" />
+        </EntityType>
+        <EntityType Name="Exam312Workflow">
+          <Key>
+            <PropertyRef Name="ExamId" />
+          </Key>
+          <Property Name="ExamId" Type="Int32" Nullable="false" />
+          <Property Name="RootExamId" Type="Int32" Nullable="false" />
+          <Property Name="ParentExamId" Type="Int32" />
+          <Property Name="RetakeNumber" Type="Int32" Nullable="false" />
+          <Property Name="CreatedNotifyDate" Type="DateTime" />
+          <Property Name="GradingNotifyDate" Type="DateTime" />
+          <Property Name="CompletedAt" Type="DateTime" />
         </EntityType>
         <EntityType Name="dt403_05_Standard">
           <Key>
@@ -5676,6 +5702,19 @@ warning 6002: The table/view 'DBDocumentManagementSystem.dbo.vw310_EquipmentInfo
                 <ScalarProperty Name="CreateAt" ColumnName="CreateAt" />
                 <ScalarProperty Name="DisplayName" ColumnName="DisplayName" />
                 <ScalarProperty Name="Id" ColumnName="Id" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="Exam312Workflow">
+            <EntityTypeMapping TypeName="DBDocumentManagementSystemModel.Exam312Workflow">
+              <MappingFragment StoreEntitySet="dt312_ExamWorkflow">
+                <ScalarProperty Name="ExamId" ColumnName="ExamId" />
+                <ScalarProperty Name="RootExamId" ColumnName="RootExamId" />
+                <ScalarProperty Name="ParentExamId" ColumnName="ParentExamId" />
+                <ScalarProperty Name="RetakeNumber" ColumnName="RetakeNumber" />
+                <ScalarProperty Name="CreatedNotifyDate" ColumnName="CreatedNotifyDate" />
+                <ScalarProperty Name="GradingNotifyDate" ColumnName="GradingNotifyDate" />
+                <ScalarProperty Name="CompletedAt" ColumnName="CompletedAt" />
               </MappingFragment>
             </EntityTypeMapping>
           </EntitySetMapping>

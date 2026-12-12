@@ -39,6 +39,9 @@ class ResultExportTests
         Check(data.Retakes[1].Score is string && data.Retakes[1].Score.ToString().Contains("尚未提交"),"not submitted text");
         Check(data.Main[1].UserName=="B" && data.Main[0].UserName.Contains("Tên Việt"),"missing user fallback and bilingual name");
         attempts[4]=Attempt(5,4,"B",90,true,true);
+        attempts[3].IsPass=true;
+        attempts[3].Score=90;
+        attempts[3].ExamData="[{\"Questions\":{\"IsEssay\":false},\"IsCorrect\":true,\"MaxScore\":55,\"SnapshotPassingScore\":85},{\"Questions\":{\"IsEssay\":true},\"EssayScore\":35,\"MaxScore\":45}]";
         data=dt312_ResultExportBUS.Build(root.CreateAt,later.CreateAt,new[]{root,later},exams,attempts,flows,users);
         Check(data.Retakes[1].Score.ToString().Contains("待評分"),"legacy provisional score hidden for pending essay");
         var historical=Attempt(99,1,"HISTORY",90); historical.ExamData=null; historical.IsPass=true;
@@ -54,19 +57,42 @@ class ResultExportTests
         Exam312ResultExcel.Export(template,synthetic,data);
         ExcelPackage.LicenseContext=LicenseContext.NonCommercial;
         using(var book=new ExcelPackage(new FileInfo(synthetic))) {
-            var main=book.Workbook.Worksheets[0];var retry=book.Workbook.Worksheets[1];
-            Check(book.Workbook.Worksheets.Count==2 && main.Drawings.Count==1 && retry.Drawings.Count==1,"two sheets preserve both logos");
-            Check(main.Cells["D6:E6"].Merge && main.Cells["D6"].Text=="Kỳ gốc","merged exam column");
-            Check(retry.Cells["D6"].GetValue<int>()==58 && retry.Cells["F7"].Text.Contains("待評分"),"retake cells numeric scores and pending text");
-            Check(main.Cells["A4"].Text.Contains("01/2026") && main.PrinterSettings.RepeatRows!=null,"scope and repeat print header");
+            var sheet=book.Workbook.Worksheets["工作表1"];
+            Check(book.Workbook.Worksheets.Count==1 && sheet.Drawings.Count==1
+                && sheet.Cells["A3"].Text=="線棒品管人員考試成績明細表","original sheet name, logo and heading retained");
+            Check(sheet.Cells["A7:A8"].Merge && sheet.Cells["A7"].Text=="Kỳ gốc" && sheet.Cells["A9"].Text=="Kỳ sau","merged exam groups");
+            Check(sheet.Cells["D8"].GetValue<int>()==58 && sheet.Cells["F8"].GetValue<int>()==58
+                && sheet.Cells["G8"].GetValue<decimal>()==55 && sheet.Cells["H8"].GetValue<decimal>()==35
+                && sheet.Cells["I8"].GetValue<int>()==90 && sheet.Cells["J8"].GetValue<int>()==80 && sheet.Cells["K8"].Text=="P",
+                "first retake components, recognized 80 for pass and P/F on initial exam row");
+            Check(sheet.Cells["I7"].Value==null && sheet.Cells["A4"].Text.Contains("2026/01/01")
+                && sheet.PrinterSettings.RepeatRows.End.Row==6,"unassigned retake blank, date range and repeated headers");
+        }
+        data.Retakes[0].Score=75;
+        data.Retakes[0].IsPass=false;
+        var failedRetakePath=Path.Combine(args[1],"312_Failed_Retake.xlsx");
+        Exam312ResultExcel.Export(template,failedRetakePath,data);
+        using(var book=new ExcelPackage(new FileInfo(failedRetakePath))) {
+            var sheet=book.Workbook.Worksheets["工作表1"];
+            Check(sheet.Cells["I8"].GetValue<int>()==75 && sheet.Cells["J8"].GetValue<int>()==75 && sheet.Cells["K8"].Text=="F",
+                "failed retake keeps actual score in both total and recognized columns");
         }
         var extra=Enumerable.Range(1,45).Select(i=>new Exam312ExportRow { UserId="NV"+i,UserName="測試",RootName="Test",ExamName="Test_R1",Score=70,FirstScore=50 }).ToList();
         var large=new Exam312ExportData {FromMonth=root.CreateAt,ToMonth=later.CreateAt,ExportedAt=DateTime.Today,Main=extra,Retakes=extra};
         var path=Path.Combine(args[1],"312_Test_45Rows.xlsx");Exam312ResultExcel.Export(template,path,large);
-        using(var book=new ExcelPackage(new FileInfo(path))) Check(book.Workbook.Worksheets[0].Cells["D50:E50"].Merge
-            && book.Workbook.Worksheets[1].Cells["F50"].GetValue<int>()==70 && book.Workbook.Worksheets[1].PrinterSettings.PrintArea.End.Row==50,"45 rows extend merges borders and print area");
-        Exam312ResultExcel.Export(template,Path.Combine(args[1],"312_Test_Empty.xlsx"),new Exam312ExportData {FromMonth=root.CreateAt,ToMonth=later.CreateAt});
+        using(var book=new ExcelPackage(new FileInfo(path))) {
+            var sheet=book.Workbook.Worksheets[0];
+            Check(sheet.Cells["A7:A51"].Merge && sheet.Cells["F51"].GetValue<int>()==70 && sheet.Cells["A52:L52"].Merge
+                && sheet.Cells["A52"].Text.Contains("Chú thích/注意:") && sheet.Cells["C54"].Text.Contains("二級主管")
+                && sheet.PrinterSettings.PrintArea.End.Row==54,"45 rows extend data region and shift footer and print area");
+        }
+        var emptyPath=Path.Combine(args[1],"312_Test_Empty.xlsx");
+        Exam312ResultExcel.Export(template,emptyPath,new Exam312ExportData {FromMonth=root.CreateAt,ToMonth=later.CreateAt});
+        using(var book=new ExcelPackage(new FileInfo(emptyPath)))
+            Check(!book.Workbook.Worksheets[0].Cells["A7:L14"].Any(cell=>cell.Value!=null || !string.IsNullOrEmpty(cell.Formula)),
+                "empty workbook contains no example data or formulas");
         Check(original.SequenceEqual(File.ReadAllBytes(template)),"template unchanged");
+        if (args.Contains("--offline")) return;
         var entity=new EntityConnectionStringBuilder(SingleConnection.ConString);
         var sql=new SqlConnectionStringBuilder(entity.ProviderConnectionString);sql.DataSource="10.198.138.153";sql.InitialCatalog="DBDocumentManagementSystem";
         entity.ProviderConnectionString=sql.ConnectionString;

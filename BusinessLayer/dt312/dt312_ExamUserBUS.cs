@@ -40,8 +40,7 @@ namespace BusinessLayer
         public void FinishGrading(string userId, int attemptId, string originalData, IDictionary<int, decimal> essayMarks)
         {
             if (!CanGrade(userId)) throw new UnauthorizedAccessException("您沒有評分權限。");
-            using (var db = new DBDocumentManagementSystemEntities())
-            using (var transaction = db.Database.BeginTransaction(System.Data.IsolationLevel.Serializable))
+            dt312_ExamWorkflowBUS.RunSerializable(db =>
             {
                 var attempt = db.dt312_ExamUser.SingleOrDefault(a => a.Id == attemptId);
                 if (attempt == null || !attempt.SubmitAt.HasValue || string.IsNullOrEmpty(attempt.ExamData))
@@ -81,8 +80,31 @@ namespace BusinessLayer
                 attempt.Score = weighted ? dt312_ExamScoring.WeightedScore(marks) : dt312_ExamScoring.CombinedScore(marks);
                 attempt.IsPass = attempt.Score.Value >= ((int?)rows.First["SnapshotPassingScore"] ?? setting.PassingScore);
                 attempt.ExamData = rows.ToString(Newtonsoft.Json.Formatting.None);
-                db.SaveChanges(); transaction.Commit();
-            }
+                db.SaveChanges();
+                dt312_ExamWorkflowBUS.EnsureRetake(db, attempt.ExamId, DateTime.Now);
+                return attempt.Id;
+            });
+        }
+
+        public void SubmitExam(int attemptId, string userId, string examData, int? score, int passingScore)
+        {
+            userId = (userId ?? "").Trim().ToUpperInvariant();
+            dt312_ExamWorkflowBUS.RunSerializable(db =>
+            {
+                var attempt = db.dt312_ExamUser.SingleOrDefault(a => a.Id == attemptId && a.UserId == userId);
+                if (attempt == null || attempt.SubmitAt.HasValue)
+                    throw new InvalidOperationException("考試不存在、已提交或不屬於目前使用者。");
+
+                var submittedAt = DateTime.Now;
+                attempt.Score = score;
+                attempt.IsPass = score.HasValue ? (bool?)(score.Value >= passingScore) : null;
+                attempt.SubmitAt = submittedAt;
+                attempt.ExamData = examData;
+                db.SaveChanges();
+                if (score.HasValue)
+                    dt312_ExamWorkflowBUS.EnsureRetake(db, attempt.ExamId, submittedAt);
+                return attempt.Id;
+            });
         }
 
         public List<dt312_ExamUser> GetList()

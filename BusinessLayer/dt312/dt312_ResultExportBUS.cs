@@ -1,4 +1,5 @@
 using DataAccessLayer;
+using Newtonsoft.Json.Linq;
 using System;
 using System.Collections.Generic;
 using System.Data.Entity;
@@ -18,6 +19,9 @@ namespace BusinessLayer
         public string ExamName { get; set; }
         public object FirstScore { get; set; }
         public object Score { get; set; }
+        public decimal? ChoiceScore { get; set; }
+        public decimal? EssayScore { get; set; }
+        public bool? IsPass { get; set; }
     }
     public sealed class Exam312ExportData
     {
@@ -45,7 +49,7 @@ namespace BusinessLayer
                 // Consistent snapshot across the two sheets. No write or change to grading data.
                 using (var tx = db.Database.BeginTransaction(System.Data.IsolationLevel.RepeatableRead))
                 {
-                    var flows = db.Database.SqlQuery<dt312_ExamWorkflow>("SELECT * FROM dbo.dt312_ExamWorkflow").ToList();
+                    var flows = dt312_ExamWorkflowBUS.GetWorkflows(db);
                     var retakeIds = flows.Where(w => w.ParentExamId.HasValue).Select(w => w.ExamId).ToList();
                     DateTime end = to.AddMonths(1);
                     var roots = db.dt312_ExamMgmt.AsNoTracking().Where(e => e.CreateAt >= from && e.CreateAt < end && !retakeIds.Contains(e.Id)).ToList();
@@ -79,6 +83,7 @@ namespace BusinessLayer
                             RootName = root.DisplayName, UserId = a.UserId,
                             UserName = string.Join(" ", new[] { user?.DisplayName, user?.DisplayNameVN }.Where(s => !string.IsNullOrWhiteSpace(s))),
                             RetakeNumber = number, ExamName = exam.DisplayName, FirstScore = DisplayScore(initial), Score = DisplayScore(a) };
+                        SetScoreDetails(row, a);
                         if (string.IsNullOrWhiteSpace(row.UserName)) row.UserName = a.UserId;
                         (number == 0 ? data.Main : data.Retakes).Add(row);
                     }
@@ -88,17 +93,45 @@ namespace BusinessLayer
                 .ThenBy(r => r.UserId).ThenBy(r => r.RetakeNumber).ThenBy(r => r.AttemptId).ToList();
             data.Main = sort(data.Main); data.Retakes = sort(data.Retakes); return data;
         }
+
+        private static void SetScoreDetails(Exam312ExportRow row, dt312_ExamUser attempt)
+        {
+            if (!(row.Score is int)) return;
+            row.IsPass = attempt.IsPass;
+            if (string.IsNullOrWhiteSpace(attempt.ExamData)) return;
+
+            var answers = JArray.Parse(attempt.ExamData);
+            var essays = answers.Where(answer => (bool?)answer["Questions"]["IsEssay"] == true).ToList();
+            if (essays.Count == 0)
+            {
+                row.ChoiceScore = (int)row.Score;
+                return;
+            }
+
+            var choices = answers.Except(essays).ToList();
+            if (choices.Any(answer => (bool?)answer["IsCorrect"] == null && answer["CorrectAnswer"] == null)) return;
+
+            bool weighted = answers.All(answer => (decimal?)answer["MaxScore"] != null);
+            decimal choiceScore = choices.Where(answer => (bool?)answer["IsCorrect"]
+                ?? dt312_ExamScoring.IsCorrect((string)answer["CorrectAnswer"], (string)answer["UserAnswer"]))
+                .Sum(answer => weighted ? (decimal)answer["MaxScore"] : 100m);
+            decimal essayScore = essays.Sum(answer => (decimal)answer["EssayScore"]);
+            int divisor = weighted ? 1 : answers.Count;
+            row.ChoiceScore = Math.Round(choiceScore / divisor, 2, MidpointRounding.AwayFromZero);
+            row.EssayScore = Math.Round(essayScore / divisor, 2, MidpointRounding.AwayFromZero);
+        }
+
         private static object DisplayScore(dt312_ExamUser attempt)
         {
-            if (!attempt.SubmitAt.HasValue) return "Chưa nộp / 尚未提交";
+            if (!attempt.SubmitAt.HasValue) return "尚未提交";
             // Historical MC results may predate persisted answer snapshots. A completed
             // stored result is sufficient for this score report; do not require review JSON.
             if (string.IsNullOrWhiteSpace(attempt.ExamData))
             {
                 if (attempt.Score.HasValue && attempt.IsPass.HasValue) return attempt.Score.Value;
-                throw new InvalidOperationException("Bài đã nộp thiếu dữ liệu kết quả / 試卷缺少成績資料，Id: " + attempt.Id);
+                throw new InvalidOperationException("試卷缺少成績資料，試卷編號：" + attempt.Id);
             }
-            if (!dt312_ExamScoring.IsGradingComplete(attempt.ExamData) || !attempt.Score.HasValue) return "Chờ chấm / 待評分";
+            if (!dt312_ExamScoring.IsGradingComplete(attempt.ExamData) || !attempt.Score.HasValue) return "待評分";
             return attempt.Score.Value;
         }
     }

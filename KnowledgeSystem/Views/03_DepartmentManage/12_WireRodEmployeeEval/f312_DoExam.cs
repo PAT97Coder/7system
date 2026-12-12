@@ -235,13 +235,8 @@ namespace KnowledgeSystem.Views._03_DepartmentManage._12_WireRodEmployeeEval
             {
                 if (!IsPractice)
                 {
-                    var result = dt312_ExamUserBUS.Instance.GetItemById(idExamUser);
-                    if (result == null || result.UserId != TPConfigs.LoginUser.Id || result.SubmitAt.HasValue)
-                        throw new InvalidOperationException("考試不存在、已提交或不屬於目前使用者。");
-                    result.IsPass = score.HasValue ? (bool?)(score.Value >= passingScore) : null;
-                    result.Score = score; result.SubmitAt = DateTime.Now;
-                    result.ExamData = JsonConvert.SerializeObject(examResults);
-                    if (!dt312_ExamUserBUS.Instance.AddOrUpdate(result)) throw new InvalidOperationException("無法儲存考試結果，請重新提交。");
+                    dt312_ExamUserBUS.Instance.SubmitExam(idExamUser, TPConfigs.LoginUser.Id,
+                        JsonConvert.SerializeObject(examResults), score, passingScore);
                 }
                 if (IsPractice)
                 {

@@ -628,10 +628,56 @@ internal static class Exam312DbTests
         { var saved=db.dt312_ExamUser.Find(id); H.Check(saved.SubmitAt.HasValue&&!saved.Score.HasValue&&!saved.IsPass.HasValue,"All-essay official exam incorrectly graded/passed"); }
         Pass("All-essay practice and official submit: no numeric grade/pass, text persists");
     }
+    private static void OneAutomaticRetake()
+    {
+        var bus = dt312_ExamUserBUS.Instance;
+        const string choice = "[{\"Questions\":{\"IsEssay\":false}}]";
+        const string essay = "[{\"Questions\":{\"IsEssay\":true},\"QuestionIndex\":1,\"MaxScore\":100,\"SnapshotPassingScore\":80}]";
+        int examId, firstId, secondId;
+        using (var db = new DBDocumentManagementSystemEntities())
+        {
+            var exam = new dt312_ExamMgmt { DisplayName = "ABC", CreateAt = DateTime.Today, RoundNumber = 1 };
+            db.dt312_ExamMgmt.Add(exam);
+            db.SaveChanges();
+            var first = new dt312_ExamUser { ExamId = exam.Id, UserId = Learner };
+            var second = new dt312_ExamUser { ExamId = exam.Id, UserId = Outsider };
+            db.dt312_ExamUser.AddRange(new[] { first, second });
+            db.SaveChanges();
+            examId = exam.Id;
+            firstId = first.Id;
+            secondId = second.Id;
+        }
+
+        bus.SubmitExam(firstId, Learner, choice, 91, 80);
+        bus.SubmitExam(secondId, Outsider, essay, null, 80);
+        H.Check(dt312_ExamWorkflowBUS.EnsureRetake(examId, DateTime.Now) == null, "Created retake before essay grading");
+        bus.FinishGrading(Manager, secondId, essay, new Dictionary<int, decimal> { { 1, 7 } });
+
+        int retakeId, retakeAttemptId;
+        using (var db = new DBDocumentManagementSystemEntities())
+        {
+            var workflow = db.Exam312Workflow.Single(w => w.ParentExamId == examId);
+            retakeId = workflow.ExamId;
+            H.Check(workflow.RootExamId == examId && workflow.RetakeNumber == 1
+                && db.dt312_ExamMgmt.Find(retakeId).DisplayName == "ABC（補考）", "First retake workflow or title is wrong");
+            var assigned = db.dt312_ExamUser.Single(a => a.ExamId == retakeId);
+            H.Check(assigned.UserId == Outsider, "Assigned retake to wrong employee");
+            retakeAttemptId = assigned.Id;
+        }
+
+        H.Check(dt312_ExamWorkflowBUS.EnsureRetake(examId, DateTime.Now)?.Id == retakeId, "Rerun duplicated the first retake");
+        bus.SubmitExam(retakeAttemptId, Outsider, choice, 74, 80);
+        var saved = bus.GetItemById(retakeAttemptId);
+        H.Check(saved.Score == 74 && saved.IsPass == false
+            && dt312_ExamWorkflowBUS.EnsureRetake(retakeId, DateTime.Now) == null, "Retake failure changed score or created a second retake");
+        Pass("Automatically creates one Chinese-named retake after final grading and keeps the retake score");
+    }
+
     internal static void Run()
     {
         ConnectToDisposableDatabase(); Seed(); PermissionsAndValidation(); EssayRoundTrip(); QuestionRatios();
         EntryPointsAndNavigation(); PracticeAndTimeout(); Official(); Grading(); DecimalWeightedGrading(); LegacyPendingGrading(); SubmissionFailureAndLongClock(); ConfigurationEdges(); AllEssay();
+        OneAutomaticRetake();
         As(Manager);
         Directory.CreateDirectory(H.OutputDir);
         File.WriteAllLines(Path.Combine(H.OutputDir,"integration-results.txt"),Passed.Select(p=>"PASS: "+p));

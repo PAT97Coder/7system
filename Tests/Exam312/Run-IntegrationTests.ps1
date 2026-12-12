@@ -36,6 +36,8 @@ try {
     $command.CommandText = [IO.File]::ReadAllText((Join-Path $workspacePath 'Database/Tests/312_seed_after_migration.sql'))
     [void]$command.ExecuteNonQuery()
     $command.CommandText = $migration; [void]$command.ExecuteNonQuery()
+    $command.CommandText = [IO.File]::ReadAllText((Join-Path $workspacePath 'Database/20261201_add_312_exam_workflow.sql'))
+    [void]$command.ExecuteNonQuery()
     $testConnection = [System.Data.SqlClient.SqlConnectionStringBuilder]::new($serverConnection.ConnectionString)
     $testConnection['Initial Catalog'] = $testDatabase
     $entity['provider connection string'] = $testConnection.ConnectionString
