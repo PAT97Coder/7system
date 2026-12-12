@@ -148,8 +148,8 @@
             this.ckSignOrPaper.Properties.GlyphAlignment = DevExpress.Utils.HorzAlignment.Default;
             this.ckSignOrPaper.Properties.ItemHorzAlignment = DevExpress.XtraEditors.RadioItemHorzAlignment.Near;
             this.ckSignOrPaper.Properties.Items.AddRange(new DevExpress.XtraEditors.Controls.RadioGroupItem[] {
-            new DevExpress.XtraEditors.Controls.RadioGroupItem(null, "紙本"),
-            new DevExpress.XtraEditors.Controls.RadioGroupItem(null, "電子核簽")});
+            new DevExpress.XtraEditors.Controls.RadioGroupItem(false, "紙本"),
+            new DevExpress.XtraEditors.Controls.RadioGroupItem(true, "電子核簽")});
             this.ckSignOrPaper.Properties.ItemsLayout = DevExpress.XtraEditors.RadioGroupItemsLayout.Flow;
             this.ckSignOrPaper.Size = new System.Drawing.Size(488, 36);
             this.ckSignOrPaper.StyleController = this.layoutControl1;

@@ -35,6 +35,9 @@ namespace KnowledgeSystem.Views._02_StandardsAndTechs._09_ISO14001Docs
 {
     public partial class f209_AddAttachment : DevExpress.XtraEditors.XtraForm
     {
+        private const int PaperModeIndex = 0;
+        private const int DigitalSignModeIndex = 1;
+
         public f209_AddAttachment()
         {
             InitializeComponent();
@@ -52,6 +55,7 @@ namespace KnowledgeSystem.Views._02_StandardsAndTechs._09_ISO14001Docs
         string idDept2word = TPConfigs.LoginUser.IdDepartment.Substring(0, 2);
         string filterAtt = TPConfigs.FilterFile;
         bool? IsPaper = false;
+        private bool IsDigitalSignSelected => ckSignOrPaper.SelectedIndex == DigitalSignModeIndex;
 
         List<LayoutControlItem> lcControls;
         List<LayoutControlItem> lcImpControls;
@@ -245,13 +249,12 @@ namespace KnowledgeSystem.Views._02_StandardsAndTechs._09_ISO14001Docs
             {
                 case EventFormInfo.Create:
                     baseForm = new dt209_Forms();
-
-                    ckSignOrPaper.SelectedIndex = 1;
-
+                    ckSignOrPaper.SelectedIndex = PaperModeIndex;
                     break;
                 case EventFormInfo.View:
                     break;
                 case EventFormInfo.Update:
+                    ckSignOrPaper.SelectedIndex = baseForm.DigitalSign == true ? DigitalSignModeIndex : PaperModeIndex;
                     txbDocCode.EditValue = baseForm.Code;
                     txbDisplayName.EditValue = baseForm.DisplayName;
                     txbDisplayNameVN.EditValue = baseForm.DisplayNameVN;
@@ -303,7 +306,7 @@ namespace KnowledgeSystem.Views._02_StandardsAndTechs._09_ISO14001Docs
             string code = txbDocCode.Text.Trim();
             string displayName = txbDisplayName.Text.Trim();
             string displayNameVN = txbDisplayNameVN.Text.Trim();
-            bool isDigitalSign = ckSignOrPaper.SelectedIndex == 1;
+            bool isDigitalSign = IsDigitalSignSelected;
 
             if (StringHelper.CheckUpcase(displayNameVN, 33) && displayNameVN.Length > 20)
             {
@@ -446,7 +449,7 @@ namespace KnowledgeSystem.Views._02_StandardsAndTechs._09_ISO14001Docs
             }
             else
             {
-                bool isDigitalSign = ckSignOrPaper.SelectedIndex == 1;
+                bool isDigitalSign = IsDigitalSignSelected;
                 baseForm.IsProcessing = isDigitalSign;
                 baseForm.DigitalSign = isDigitalSign;
                 baseForm.IsCancel = false;
@@ -591,12 +594,16 @@ namespace KnowledgeSystem.Views._02_StandardsAndTechs._09_ISO14001Docs
 
         private void ckSignOrPaper_SelectedIndexChanged(object sender, EventArgs e)
         {
-            bool isSignSelected = ckSignOrPaper.SelectedIndex == 0;
-            lcProgress.Visibility = isSignSelected ? DevExpress.XtraLayout.Utils.LayoutVisibility.Never : DevExpress.XtraLayout.Utils.LayoutVisibility.Always;
-            lcDefaultProgress.Visibility = isSignSelected ? DevExpress.XtraLayout.Utils.LayoutVisibility.Never : DevExpress.XtraLayout.Utils.LayoutVisibility.Always;
-            Size = new Size(Size.Width, Size.Height + (isSignSelected ? -171 : 171));
+            bool isDigitalSign = IsDigitalSignSelected;
+            var visibility = isDigitalSign ? DevExpress.XtraLayout.Utils.LayoutVisibility.Always : DevExpress.XtraLayout.Utils.LayoutVisibility.Never;
+            if (lcProgress.Visibility != visibility)
+            {
+                lcProgress.Visibility = visibility;
+                lcDefaultProgress.Visibility = visibility;
+                Size = new Size(Size.Width, Size.Height + (isDigitalSign ? 171 : -171));
+            }
 
-            filterAtt = ckSignOrPaper.SelectedIndex == 0 ? TPConfigs.FilterFile : "PDF | *.pdf";
+            filterAtt = isDigitalSign ? "PDF | *.pdf" : TPConfigs.FilterFile;
             attachment = null;
             txbAtt.EditValue = "";
         }
