@@ -16,8 +16,10 @@ BEGIN
     );
     CREATE UNIQUE INDEX UX_dt312_ExamWorkflow_Parent ON dbo.dt312_ExamWorkflow(ParentExamId) WHERE ParentExamId IS NOT NULL;
     CREATE UNIQUE INDEX UX_dt312_ExamWorkflow_Round ON dbo.dt312_ExamWorkflow(RootExamId, RetakeNumber);
-    -- Existing sessions must not resend creation notices or reopen finished results.
-    INSERT dbo.dt312_ExamWorkflow(ExamId, RootExamId, RetakeNumber, CreatedNotifyDate, CompletedAt)
-    SELECT Id, Id, 0, CreateAt, FinishNotifyDate FROM dbo.dt312_ExamMgmt;
 END;
+-- Backfill sessions created by older service builds, including after the table was first installed.
+INSERT dbo.dt312_ExamWorkflow(ExamId, RootExamId, RetakeNumber, CreatedNotifyDate, CompletedAt)
+SELECT e.Id, e.Id, 0, e.CreateAt, e.FinishNotifyDate
+FROM dbo.dt312_ExamMgmt AS e
+WHERE NOT EXISTS (SELECT 1 FROM dbo.dt312_ExamWorkflow AS w WHERE w.ExamId = e.Id);
 COMMIT;

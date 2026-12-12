@@ -46,32 +46,6 @@ namespace BusinessLayer
             return Exam312Stage.Complete;
         }
 
-        public static IDisposable AcquireServiceLock()
-        {
-            var db = new DBDocumentManagementSystemEntities();
-            try
-            {
-                db.Database.Connection.Open();
-                int result = db.Database.SqlQuery<int>(@"DECLARE @r int;
-EXEC @r = sys.sp_getapplock @Resource=N'dt312_ServiceWorkflow', @LockMode='Exclusive',
-@LockOwner='Session', @LockTimeout=0; SELECT @r;").Single();
-                if (result < 0) throw new InvalidOperationException("Another module 312 workflow is running.");
-                return new ServiceLock(db);
-            }
-            catch { db.Dispose(); throw; }
-        }
-
-        private sealed class ServiceLock : IDisposable
-        {
-            private readonly DBDocumentManagementSystemEntities db;
-            public ServiceLock(DBDocumentManagementSystemEntities db) { this.db = db; }
-            public void Dispose()
-            {
-                try { db.Database.ExecuteSqlCommand("EXEC sys.sp_releaseapplock @Resource=N'dt312_ServiceWorkflow', @LockOwner='Session'"); }
-                finally { db.Dispose(); }
-            }
-        }
-
         public static List<dt312_ExamWorkflow> GetWorkflows()
         {
             using (var db = new DBDocumentManagementSystemEntities())
@@ -219,20 +193,32 @@ EXEC @r = sys.sp_getapplock @Resource=N'dt312_ServiceWorkflow', @LockMode='Exclu
 
         public static void MarkNotified(int examId, string kind, DateTime now)
         {
-            // Column names are selected from this fixed allowlist, never from caller input.
-            string column = kind == "created" ? "CreatedNotifyDate" : kind == "grading" ? "GradingNotifyDate"
-                : kind == "result" ? "CompletedAt" : throw new ArgumentException("Unknown notification kind.");
-            using (var db = new DBDocumentManagementSystemEntities())
-            using (var tx = db.Database.BeginTransaction())
+            RunSerializable(db =>
             {
-                if (kind == "result")
+                var workflow = db.Exam312Workflow.Single(w => w.ExamId == examId);
+                switch (kind)
                 {
-                    var exam = db.dt312_ExamMgmt.Single(e => e.Id == examId);
-                    exam.FinishNotifyDate = now; db.SaveChanges();
+                    case "created":
+                        if (workflow.CreatedNotifyDate == null) workflow.CreatedNotifyDate = now;
+                        break;
+                    case "grading":
+                        if (workflow.GradingNotifyDate == null) workflow.GradingNotifyDate = now;
+                        break;
+                    case "result":
+                        if (workflow.ParentExamId.HasValue)
+                            throw new InvalidOperationException("考試結果須以初試為單位通知。");
+                        var completed = db.Exam312Workflow.Where(w => w.RootExamId == examId).ToList();
+                        var completedIds = completed.Select(w => w.ExamId).ToList();
+                        foreach (var item in completed)
+                            if (item.CompletedAt == null) item.CompletedAt = now;
+                        foreach (var exam in db.dt312_ExamMgmt.Where(e => completedIds.Contains(e.Id)))
+                            if (exam.FinishNotifyDate == null) exam.FinishNotifyDate = now;
+                        break;
+                    default:
+                        throw new ArgumentException("Unknown notification kind.", nameof(kind));
                 }
-                db.Database.ExecuteSqlCommand("UPDATE dbo.dt312_ExamWorkflow SET " + column + "=@p0 WHERE ExamId=@p1 AND " + column + " IS NULL", now, examId);
-                tx.Commit();
-            }
+                return db.SaveChanges();
+            });
         }
     }
 }

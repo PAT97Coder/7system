@@ -29,12 +29,23 @@ namespace BusinessLayer
             userId = (userId ?? "").Trim().ToUpperInvariant();
             if (userId.Length == 0) return false;
             using (var db = new DBDocumentManagementSystemEntities())
-                return (from role in db.dm_UserRole
-                        join grant in db.dm_FunctionRole on role.IdRole equals grant.IdRole
-                        join function in db.dm_Function on grant.IdFunction equals function.Id
-                        where role.IdUser == userId && (function.ControlName == "f312_ExamReview_Grading"
-                            || function.ControlName.EndsWith(".f312_ExamReview_Grading"))
-                        select function.Id).Any();
+                return GraderIds(db).Any(id => id == userId);
+        }
+
+        public List<string> GetGraderIds()
+        {
+            using (var db = new DBDocumentManagementSystemEntities())
+                return GraderIds(db).Distinct().ToList();
+        }
+
+        private static IQueryable<string> GraderIds(DBDocumentManagementSystemEntities db)
+        {
+            return from role in db.dm_UserRole
+                   join grant in db.dm_FunctionRole on role.IdRole equals grant.IdRole
+                   join function in db.dm_Function on grant.IdFunction equals function.Id
+                   where function.ControlName == "f312_ExamReview_Grading"
+                       || function.ControlName.EndsWith(".f312_ExamReview_Grading")
+                   select role.IdUser;
         }
 
         public void FinishGrading(string userId, int attemptId, string originalData, IDictionary<int, decimal> essayMarks)
