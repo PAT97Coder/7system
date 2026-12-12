@@ -414,6 +414,9 @@
     <Compile Include="dt312_Answers.cs">
       <DependentUpon>ModelDocManager.tt</DependentUpon>
     </Compile>
+    <Compile Include="Exam312Workflow.cs">
+      <DependentUpon>ModelDocManager.tt</DependentUpon>
+    </Compile>
     <Compile Include="dt312_ExamMgmt.cs">
       <DependentUpon>ModelDocManager.tt</DependentUpon>
     </Compile>
