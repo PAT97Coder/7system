@@ -70,15 +70,18 @@ namespace KnowledgeSystem.Views._03_DepartmentManage._12_WireRodEmployeeEval
                     sheet.Cells[rowNumber, 4].Value = initial.ChoiceScore;
                     sheet.Cells[rowNumber, 5].Value = initial.EssayScore;
                     sheet.Cells[rowNumber, 6].Value = initial.Score;
-                    bool? passed = initial.IsPass;
+                    bool? passed = initial.Score is int && initial.IsPass == true ? (bool?)true : null;
                     if (retake != null)
                     {
                         sheet.Cells[rowNumber, 7].Value = retake.ChoiceScore;
                         sheet.Cells[rowNumber, 8].Value = retake.EssayScore;
                         sheet.Cells[rowNumber, 9].Value = retake.Score;
+                        passed = null;
                         if (retake.Score is int score && retake.IsPass.HasValue)
-                            sheet.Cells[rowNumber, 10].Value = retake.IsPass.Value ? RecognizedPassingRetakeScore : score;
-                        passed = retake.IsPass;
+                        {
+                            passed = retake.IsPass;
+                            sheet.Cells[rowNumber, 10].Value = passed.Value ? RecognizedPassingRetakeScore : score;
+                        }
                     }
                     sheet.Cells[rowNumber, 11].Value = passed.HasValue ? (passed.Value ? "P" : "F") : null;
                     rowNumber++;

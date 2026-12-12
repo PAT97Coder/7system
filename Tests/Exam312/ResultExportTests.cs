@@ -29,6 +29,9 @@ class ResultExportTests
         var exams=new[]{later,r2,root,r1};
         var attempts=new List<dt312_ExamUser> { Attempt(1,1,"B",58),Attempt(2,1,"A",100),Attempt(3,2,"A",80),
             Attempt(4,3,"B",60),Attempt(5,4,"B",null,false) };
+        attempts[0].IsPass=false;
+        attempts[1].IsPass=true;
+        attempts[2].IsPass=false;
         var flows=new[]{new dt312_ExamWorkflow { ExamId=3,RootExamId=1,ParentExamId=1,RetakeNumber=1 },
             new dt312_ExamWorkflow { ExamId=4,RootExamId=1,ParentExamId=3,RetakeNumber=2 }};
         var users=new[]{new dm_User { Id="A",DisplayName="甲",DisplayNameVN="Tên Việt" }};
@@ -69,6 +72,8 @@ class ResultExportTests
                 "first retake components, recognized 80 for pass and P/F on initial exam row");
             Check(sheet.Cells["I7"].Value==null && sheet.Cells["A4"].Text.Contains("2026/01/01")
                 && sheet.PrinterSettings.RepeatRows.End.Row==6,"unassigned retake blank, date range and repeated headers");
+            Check(sheet.Cells["K7"].Text=="P" && sheet.Cells["F9"].GetValue<int>()==80 && sheet.Cells["K9"].Value==null,
+                "initial pass receives P and initial failure awaiting retake assignment leaves P/F blank");
         }
         data.Retakes[0].Score=75;
         data.Retakes[0].IsPass=false;
@@ -78,6 +83,17 @@ class ResultExportTests
             var sheet=book.Workbook.Worksheets["工作表1"];
             Check(sheet.Cells["I8"].GetValue<int>()==75 && sheet.Cells["J8"].GetValue<int>()==75 && sheet.Cells["K8"].Text=="F",
                 "failed retake keeps actual score in both total and recognized columns");
+        }
+        var pendingRetakePath=Path.Combine(args[1],"312_Pending_Retake.xlsx");
+        foreach (var status in new[] { "尚未提交", "待評分" })
+        {
+            data.Retakes[0].Score=status;
+            Exam312ResultExcel.Export(template,pendingRetakePath,data);
+            using(var book=new ExcelPackage(new FileInfo(pendingRetakePath))) {
+                var sheet=book.Workbook.Worksheets["工作表1"];
+                Check(sheet.Cells["I8"].Text==status && sheet.Cells["J8"].Value==null && sheet.Cells["K8"].Value==null,
+                    "unfinished retake with a stored false flag has no recognized or final result");
+            }
         }
         var extra=Enumerable.Range(1,45).Select(i=>new Exam312ExportRow { UserId="NV"+i,UserName="測試",RootName="Test",ExamName="Test_R1",Score=70,FirstScore=50 }).ToList();
         var large=new Exam312ExportData {FromMonth=root.CreateAt,ToMonth=later.CreateAt,ExportedAt=DateTime.Today,Main=extra,Retakes=extra};
