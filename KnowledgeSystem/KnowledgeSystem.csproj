@@ -2604,6 +2604,9 @@
     <Compile Include="Views\03_DepartmentManage\12_WireRodEmployeeEval\f312_ExportPeriod.cs">
       <SubType>Form</SubType>
     </Compile>
+    <Compile Include="Views\03_DepartmentManage\12_WireRodEmployeeEval\f312_ExportPeriod.Designer.cs">
+      <DependentUpon>f312_ExportPeriod.cs</DependentUpon>
+    </Compile>
     <Content Include="AppResources\312\312_Diem_ThiLai.xlsx">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
