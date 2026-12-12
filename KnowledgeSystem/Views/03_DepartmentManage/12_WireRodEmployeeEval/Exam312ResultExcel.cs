@@ -39,16 +39,15 @@ namespace KnowledgeSystem.Views._03_DepartmentManage._12_WireRodEmployeeEval
         private static void WriteSummary(ExcelWorksheet sheet, Exam312ExportData data)
         {
             const int firstRow = 7;
-            const int footerRow = 15;
+            const int footerRow = firstRow + 1;
             const int columns = 12;
-            sheet.Cells["A7:A9"].Merge = false;
-            var sampleRows = sheet.Cells[firstRow, 1, footerRow - 1, columns];
-            sampleRows.Formula = null;
-            sampleRows.Value = null;
-
-            int extraRows = Math.Max(0, data.Main.Count - (footerRow - firstRow));
+            int extraRows = Math.Max(0, data.Main.Count - 1);
             if (extraRows > 0)
-                sheet.InsertRow(footerRow, extraRows, footerRow - 1);
+            {
+                sheet.InsertRow(footerRow, extraRows, firstRow);
+                for (int row = footerRow; row < footerRow + extraRows; row++)
+                    sheet.Row(row).Height = sheet.Row(firstRow).Height;
+            }
 
             const string dateFormat = "yyyy/MM/dd";
             var endDate = new DateTime(data.ToMonth.Year, data.ToMonth.Month,
@@ -89,9 +88,7 @@ namespace KnowledgeSystem.Views._03_DepartmentManage._12_WireRodEmployeeEval
                 sheet.Cells[groupStart, 1].Value = exam.First().RootName;
             }
 
-            for (int row = footerRow; row < footerRow + extraRows; row++)
-                sheet.Row(row).Height = sheet.Row(footerRow - 1).Height;
-            sheet.PrinterSettings.PrintArea = sheet.Cells[1, 1, 17 + extraRows, columns];
+            sheet.PrinterSettings.PrintArea = sheet.Cells[1, 1, footerRow + 2 + extraRows, columns];
             sheet.PrinterSettings.RepeatRows = sheet.Cells["5:6"];
         }
     }

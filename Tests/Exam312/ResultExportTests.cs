@@ -61,6 +61,8 @@ class ResultExportTests
             Check(book.Workbook.Worksheets.Count==1 && sheet.Drawings.Count==1
                 && sheet.Cells["A3"].Text=="線棒品管人員考試成績明細表","original sheet name, logo and heading retained");
             Check(sheet.Cells["A7:A8"].Merge && sheet.Cells["A7"].Text=="Kỳ gốc" && sheet.Cells["A9"].Text=="Kỳ sau","merged exam groups");
+            Check(sheet.Cells["A10:L10"].Merge && sheet.Cells["A10"].Text.Contains("Chú thích/注意:")
+                && sheet.Cells["C12"].Text.Contains("二級主管"),"three results use exactly three rows before the footer");
             Check(sheet.Cells["D8"].GetValue<int>()==58 && sheet.Cells["F8"].GetValue<int>()==58
                 && sheet.Cells["G8"].GetValue<decimal>()==55 && sheet.Cells["H8"].GetValue<decimal>()==35
                 && sheet.Cells["I8"].GetValue<int>()==90 && sheet.Cells["J8"].GetValue<int>()==80 && sheet.Cells["K8"].Text=="P",
@@ -84,13 +86,17 @@ class ResultExportTests
             var sheet=book.Workbook.Worksheets[0];
             Check(sheet.Cells["A7:A51"].Merge && sheet.Cells["F51"].GetValue<int>()==70 && sheet.Cells["A52:L52"].Merge
                 && sheet.Cells["A52"].Text.Contains("Chú thích/注意:") && sheet.Cells["C54"].Text.Contains("二級主管")
+                && sheet.Cells["B51"].StyleID==sheet.Cells["B7"].StyleID && sheet.Row(51).Height==sheet.Row(7).Height
                 && sheet.PrinterSettings.PrintArea.End.Row==54,"45 rows extend data region and shift footer and print area");
         }
         var emptyPath=Path.Combine(args[1],"312_Test_Empty.xlsx");
         Exam312ResultExcel.Export(template,emptyPath,new Exam312ExportData {FromMonth=root.CreateAt,ToMonth=later.CreateAt});
-        using(var book=new ExcelPackage(new FileInfo(emptyPath)))
-            Check(!book.Workbook.Worksheets[0].Cells["A7:L14"].Any(cell=>cell.Value!=null || !string.IsNullOrEmpty(cell.Formula)),
-                "empty workbook contains no example data or formulas");
+        using(var book=new ExcelPackage(new FileInfo(emptyPath))) {
+            var sheet=book.Workbook.Worksheets[0];
+            Check(!sheet.Cells["A7:L7"].Any(cell=>cell.Value!=null || !string.IsNullOrEmpty(cell.Formula))
+                && sheet.Cells["A8"].Text.Contains("Chú thích/注意:") && sheet.PrinterSettings.PrintArea.End.Row==10,
+                "empty workbook retains one blank row before the footer");
+        }
         Check(original.SequenceEqual(File.ReadAllBytes(template)),"template unchanged");
         if (args.Contains("--offline")) return;
         var entity=new EntityConnectionStringBuilder(SingleConnection.ConString);
