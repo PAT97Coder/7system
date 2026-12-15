@@ -354,7 +354,7 @@ namespace KnowledgeSystem.Views._04_SystemAdministrator._03_Extension._05_CalipS
             GridHitInfo hitInfo = view.CalcHitInfo(pt);
             if (!hitInfo.InRowCell) return;
 
-            int idAtt = Convert.ToInt16(view.GetRowCellValue(view.FocusedRowHandle, gColIdAttForm));
+            int idAtt = Convert.ToInt32(view.GetRowCellValue(view.FocusedRowHandle, gColIdAttForm));
             var att = dm_AttachmentBUS.Instance.GetItemById(idAtt);
 
             string filePath = att.EncryptionName;

@@ -124,7 +124,7 @@ namespace KnowledgeSystem.Views._02_StandardsAndTechs._04_InternalDocMgmt
                     case "gvForm":
 
                         GridView view = gvData.GetDetailView(gvData.FocusedRowHandle, 0) as GridView;
-                        idAttGet = Convert.ToInt16(view.GetRowCellValue(view.FocusedRowHandle, gColIdAttForm));
+                        idAttGet = Convert.ToInt32(view.GetRowCellValue(view.FocusedRowHandle, gColIdAttForm));
 
                         break;
                 }
@@ -381,7 +381,7 @@ namespace KnowledgeSystem.Views._02_StandardsAndTechs._04_InternalDocMgmt
             GridHitInfo hitInfo = view.CalcHitInfo(pt);
             if (!hitInfo.InRowCell) return;
 
-            int idAtt = Convert.ToInt16(view.GetRowCellValue(view.FocusedRowHandle, gColIdAtt));
+            int idAtt = Convert.ToInt32(view.GetRowCellValue(view.FocusedRowHandle, gColIdAtt));
             var att = dm_AttachmentBUS.Instance.GetItemById(idAtt);
 
             string filePath = att.EncryptionName;
@@ -413,7 +413,7 @@ namespace KnowledgeSystem.Views._02_StandardsAndTechs._04_InternalDocMgmt
             GridHitInfo hitInfo = view.CalcHitInfo(pt);
             if (!hitInfo.InRowCell) return;
 
-            int idAtt = Convert.ToInt16(view.GetRowCellValue(view.FocusedRowHandle, gColIdAttForm));
+            int idAtt = Convert.ToInt32(view.GetRowCellValue(view.FocusedRowHandle, gColIdAttForm));
             var att = dm_AttachmentBUS.Instance.GetItemById(idAtt);
 
             string filePath = att.EncryptionName;

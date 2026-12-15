@@ -84,7 +84,7 @@ namespace KnowledgeSystem.Views._02_StandardsAndTechs._04_InternalDocMgmt
             GridHitInfo hitInfo = view.CalcHitInfo(pt);
             if (!hitInfo.InRowCell) return;
 
-            int idAtt = Convert.ToInt16(view.GetRowCellValue(view.FocusedRowHandle, gColIdAtt));
+            int idAtt = Convert.ToInt32(view.GetRowCellValue(view.FocusedRowHandle, gColIdAtt));
             var att = dm_AttachmentBUS.Instance.GetItemById(idAtt);
 
             string filePath = att.EncryptionName;
