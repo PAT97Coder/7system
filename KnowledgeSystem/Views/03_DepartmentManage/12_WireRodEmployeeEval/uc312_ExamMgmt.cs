@@ -51,7 +51,7 @@ namespace KnowledgeSystem.Views._03_DepartmentManage._12_WireRodEmployeeEval
                         using (SplashScreenManager.ShowOverlayForm(gcData))
                         {
                             var data = dt312_ResultExportBUS.GetData(TPConfigs.LoginUser.Id, period.FromMonth, period.ToMonth);
-                            Exam312ResultExcel.Export(Path.Combine(TPConfigs.ResourcesPath, "312", "312_Diem_ThiLai.xlsx"), save.FileName, data);
+                            Exam312ResultExcel.Export(save.FileName, data);
                         }
                         System.Diagnostics.Process.Start(save.FileName);
                     }

@@ -1,29 +1,41 @@
 using BusinessLayer;
+using KnowledgeSystem.Helpers;
 using OfficeOpenXml;
 using System;
 using System.Globalization;
 using System.IO;
 using System.Linq;
+using System.Xml;
 
 namespace KnowledgeSystem.Views._03_DepartmentManage._12_WireRodEmployeeEval
 {
     public static class Exam312ResultExcel
     {
         private const int RecognizedPassingRetakeScore = 80;
+        private const string SummarySheetName = "工作表1";
+
+        public static void Export(string destination, Exam312ExportData data)
+        {
+            Export(Path.Combine(TPConfigs.ResourcesPath, "312", "312_Diem_ThiLai.xlsx"), destination, data);
+        }
 
         public static void Export(string template, string destination, Exam312ExportData data)
         {
-            if (Path.GetFullPath(template).Equals(Path.GetFullPath(destination), StringComparison.OrdinalIgnoreCase))
+            string templatePath = Path.GetFullPath(template);
+            if (templatePath.Equals(Path.GetFullPath(destination), StringComparison.OrdinalIgnoreCase))
                 throw new ArgumentException("不可覆寫原始範本。");
+            if (!File.Exists(templatePath))
+                throw new InvalidOperationException($"找不到成績匯總範本。\n檔案：{templatePath}\n必要工作表：{SummarySheetName}");
 
             ExcelPackage.LicenseContext = LicenseContext.NonCommercial;
             string temp = Path.Combine(Path.GetDirectoryName(Path.GetFullPath(destination)), Guid.NewGuid().ToString("N") + ".xlsx");
             try
             {
-                using (var book = new ExcelPackage(new FileInfo(template)))
+                using (var book = OpenTemplate(templatePath))
                 {
-                    var sheet = book.Workbook.Worksheets["工作表1"];
-                    if (sheet == null) throw new InvalidOperationException("範本缺少成績匯總表。");
+                    var sheet = book.Workbook.Worksheets[SummarySheetName];
+                    if (sheet == null)
+                        throw new InvalidOperationException($"成績匯總範本缺少必要工作表。\n檔案：{templatePath}\n必要工作表：{SummarySheetName}");
                     WriteSummary(sheet, data);
                     book.SaveAs(new FileInfo(temp));
                 }
@@ -33,6 +45,20 @@ namespace KnowledgeSystem.Views._03_DepartmentManage._12_WireRodEmployeeEval
             finally
             {
                 if (File.Exists(temp)) File.Delete(temp);
+            }
+        }
+
+        private static ExcelPackage OpenTemplate(string templatePath)
+        {
+            try
+            {
+                using (var input = File.OpenRead(templatePath))
+                    return new ExcelPackage(input);
+            }
+            catch (Exception ex) when (ex is IOException || ex is InvalidDataException || ex is InvalidOperationException
+                || ex is UnauthorizedAccessException || ex is XmlException || ex is ArgumentException)
+            {
+                throw new InvalidOperationException($"無法讀取成績匯總範本。\n檔案：{templatePath}\n必要工作表：{SummarySheetName}", ex);
             }
         }
 
