@@ -16,11 +16,13 @@ namespace KnowledgeSystem.Views._03_DepartmentManage._11_ExpenseReimbursement
         private DevExpress.XtraEditors.TextEdit txbSummaryCode;
         private DevExpress.XtraEditors.TextEdit txbEnvironmentCode;
         private DevExpress.XtraEditors.TextEdit txbVoucherCode;
+        private DevExpress.XtraEditors.SpinEdit spinWaitSeconds;
         private DevExpress.XtraLayout.LayoutControlItem lcAccountingSubject;
         private DevExpress.XtraLayout.LayoutControlItem lcCostDepartment;
         private DevExpress.XtraLayout.LayoutControlItem lcSummaryCode;
         private DevExpress.XtraLayout.LayoutControlItem lcEnvironmentCode;
         private DevExpress.XtraLayout.LayoutControlItem lcVoucherCode;
+        private DevExpress.XtraLayout.LayoutControlItem lcWaitSeconds;
 
         protected override void Dispose(bool disposing)
         {
@@ -43,11 +45,13 @@ namespace KnowledgeSystem.Views._03_DepartmentManage._11_ExpenseReimbursement
             this.txbSummaryCode = new DevExpress.XtraEditors.TextEdit();
             this.txbEnvironmentCode = new DevExpress.XtraEditors.TextEdit();
             this.txbVoucherCode = new DevExpress.XtraEditors.TextEdit();
+            this.spinWaitSeconds = new DevExpress.XtraEditors.SpinEdit();
             this.lcAccountingSubject = new DevExpress.XtraLayout.LayoutControlItem();
             this.lcCostDepartment = new DevExpress.XtraLayout.LayoutControlItem();
             this.lcSummaryCode = new DevExpress.XtraLayout.LayoutControlItem();
             this.lcEnvironmentCode = new DevExpress.XtraLayout.LayoutControlItem();
             this.lcVoucherCode = new DevExpress.XtraLayout.LayoutControlItem();
+            this.lcWaitSeconds = new DevExpress.XtraLayout.LayoutControlItem();
             ((System.ComponentModel.ISupportInitialize)(this.layoutControl)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.root)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.txbRelatedNumber.Properties)).BeginInit();
@@ -58,6 +62,7 @@ namespace KnowledgeSystem.Views._03_DepartmentManage._11_ExpenseReimbursement
             ((System.ComponentModel.ISupportInitialize)(this.txbSummaryCode.Properties)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.txbEnvironmentCode.Properties)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.txbVoucherCode.Properties)).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)(this.spinWaitSeconds.Properties)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.lcRelatedNumber)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.lcContractorPaySummaryNumber)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.lcDescription)).BeginInit();
@@ -66,6 +71,7 @@ namespace KnowledgeSystem.Views._03_DepartmentManage._11_ExpenseReimbursement
             ((System.ComponentModel.ISupportInitialize)(this.lcSummaryCode)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.lcEnvironmentCode)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.lcVoucherCode)).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)(this.lcWaitSeconds)).BeginInit();
             this.layoutControl.SuspendLayout();
             this.SuspendLayout();
             this.layoutControl.Controls.Add(this.txbRelatedNumber);
@@ -76,6 +82,7 @@ namespace KnowledgeSystem.Views._03_DepartmentManage._11_ExpenseReimbursement
             this.layoutControl.Controls.Add(this.txbSummaryCode);
             this.layoutControl.Controls.Add(this.txbEnvironmentCode);
             this.layoutControl.Controls.Add(this.txbVoucherCode);
+            this.layoutControl.Controls.Add(this.spinWaitSeconds);
             this.layoutControl.Dock = System.Windows.Forms.DockStyle.Fill;
             this.layoutControl.Name = "layoutControl";
             this.layoutControl.Root = this.root;
@@ -92,7 +99,7 @@ namespace KnowledgeSystem.Views._03_DepartmentManage._11_ExpenseReimbursement
             this.root.Items.AddRange(new DevExpress.XtraLayout.BaseLayoutItem[] {
                 this.lcCostDepartment, this.lcRelatedNumber, this.lcContractorPaySummaryNumber, this.lcAccountingSubject,
                 this.lcDescription, this.lcSummaryCode,
-                this.lcEnvironmentCode, this.lcVoucherCode });
+                this.lcEnvironmentCode, this.lcVoucherCode, this.lcWaitSeconds });
             this.root.AppearanceItemCaption.Font = new System.Drawing.Font("Microsoft JhengHei UI", 14.25F);
             this.root.AppearanceItemCaption.ForeColor = System.Drawing.Color.Black;
             this.root.AppearanceItemCaption.Options.UseFont = true;
@@ -106,10 +113,10 @@ namespace KnowledgeSystem.Views._03_DepartmentManage._11_ExpenseReimbursement
             this.txbRelatedNumber.Properties.MaxLength = 100;
             this.txbContractorPaySummaryNumber.Name = "txbContractorPaySummaryNumber";
             this.txbContractorPaySummaryNumber.StyleController = this.layoutControl;
-            this.txbContractorPaySummaryNumber.TabIndex = 2;
+            this.txbContractorPaySummaryNumber.TabIndex = 3;
             this.txbDescription.Name = "txbDescription";
             this.txbDescription.StyleController = this.layoutControl;
-            this.txbDescription.TabIndex = 4;
+            this.txbDescription.TabIndex = 5;
             this.txbDescription.Properties.MaxLength = 60;
             this.lcRelatedNumber.Name = "lcRelatedNumber";
             this.lcRelatedNumber.Control = this.txbRelatedNumber;
@@ -121,8 +128,8 @@ namespace KnowledgeSystem.Views._03_DepartmentManage._11_ExpenseReimbursement
             this.lcRelatedNumber.AppearanceItemCaption.Options.UseForeColor = true;
             this.lcRelatedNumber.Padding = new DevExpress.XtraLayout.Utils.Padding(2, 2, 2, 2);
             this.lcRelatedNumber.TextToControlDistance = 4;
-            this.lcRelatedNumber.Location = new System.Drawing.Point(310, 0);
-            this.lcRelatedNumber.Size = new System.Drawing.Size(310, 38);
+            this.lcRelatedNumber.Location = new System.Drawing.Point(185, 0);
+            this.lcRelatedNumber.Size = new System.Drawing.Size(270, 38);
             this.lcContractorPaySummaryNumber.Name = "lcContractorPaySummaryNumber";
             this.lcContractorPaySummaryNumber.Control = this.txbContractorPaySummaryNumber;
             this.lcContractorPaySummaryNumber.Text = "外包酬金彙總表號<color=red>*</color>";
@@ -146,7 +153,7 @@ namespace KnowledgeSystem.Views._03_DepartmentManage._11_ExpenseReimbursement
             this.lcDescription.Size = new System.Drawing.Size(620, 38);
             this.cbbAccountingSubject.Name = "cbbAccountingSubject";
             this.cbbAccountingSubject.StyleController = this.layoutControl;
-            this.cbbAccountingSubject.TabIndex = 3;
+            this.cbbAccountingSubject.TabIndex = 4;
             this.cbbAccountingSubject.Properties.AllowNullInput = DevExpress.Utils.DefaultBoolean.True;
             this.cbbAccountingSubject.Properties.AppearanceDropDown.Font = new System.Drawing.Font("Microsoft JhengHei UI", 14.25F);
             this.cbbAccountingSubject.Properties.AppearanceDropDown.Options.UseFont = true;
@@ -185,16 +192,25 @@ namespace KnowledgeSystem.Views._03_DepartmentManage._11_ExpenseReimbursement
             this.cbbCostDepartment.Properties.TextEditStyle = DevExpress.XtraEditors.Controls.TextEditStyles.Standard;
             this.txbSummaryCode.Name = "txbSummaryCode";
             this.txbSummaryCode.StyleController = this.layoutControl;
-            this.txbSummaryCode.TabIndex = 5;
+            this.txbSummaryCode.TabIndex = 6;
             this.txbSummaryCode.Properties.MaxLength = 20;
             this.txbEnvironmentCode.Name = "txbEnvironmentCode";
             this.txbEnvironmentCode.StyleController = this.layoutControl;
-            this.txbEnvironmentCode.TabIndex = 6;
+            this.txbEnvironmentCode.TabIndex = 7;
             this.txbEnvironmentCode.Properties.MaxLength = 20;
             this.txbVoucherCode.Name = "txbVoucherCode";
             this.txbVoucherCode.StyleController = this.layoutControl;
-            this.txbVoucherCode.TabIndex = 7;
+            this.txbVoucherCode.TabIndex = 8;
             this.txbVoucherCode.Properties.MaxLength = 20;
+            this.spinWaitSeconds.EditValue = (decimal)KnowledgeSystem.Helpers.ContractorInvoiceErp.DefaultReimbursementWaitSeconds;
+            this.spinWaitSeconds.Name = "spinWaitSeconds";
+            this.spinWaitSeconds.StyleController = this.layoutControl;
+            this.spinWaitSeconds.TabIndex = 2;
+            this.spinWaitSeconds.Properties.Buttons.Add(new DevExpress.XtraEditors.Controls.EditorButton(DevExpress.XtraEditors.Controls.ButtonPredefines.Combo));
+            this.spinWaitSeconds.Properties.IsFloatValue = false;
+            this.spinWaitSeconds.Properties.Mask.EditMask = "d";
+            this.spinWaitSeconds.Properties.MinValue = KnowledgeSystem.Helpers.ContractorInvoiceErp.MinReimbursementWaitSeconds;
+            this.spinWaitSeconds.Properties.MaxValue = KnowledgeSystem.Helpers.ContractorInvoiceErp.MaxReimbursementWaitSeconds;
             this.lcAccountingSubject.Name = "lcAccountingSubject";
             this.lcAccountingSubject.Control = this.cbbAccountingSubject;
             this.lcAccountingSubject.Text = "會計科目";
@@ -209,7 +225,7 @@ namespace KnowledgeSystem.Views._03_DepartmentManage._11_ExpenseReimbursement
             this.lcCostDepartment.Padding = new DevExpress.XtraLayout.Utils.Padding(2, 2, 2, 2);
             this.lcCostDepartment.TextToControlDistance = 4;
             this.lcCostDepartment.Location = new System.Drawing.Point(0, 0);
-            this.lcCostDepartment.Size = new System.Drawing.Size(310, 38);
+            this.lcCostDepartment.Size = new System.Drawing.Size(185, 38);
             this.lcSummaryCode.Name = "lcSummaryCode";
             this.lcSummaryCode.Control = this.txbSummaryCode;
             this.lcSummaryCode.Text = "摘要代碼<color=red>*</color>";
@@ -234,6 +250,14 @@ namespace KnowledgeSystem.Views._03_DepartmentManage._11_ExpenseReimbursement
             this.lcVoucherCode.TextToControlDistance = 4;
             this.lcVoucherCode.Location = new System.Drawing.Point(414, 114);
             this.lcVoucherCode.Size = new System.Drawing.Size(206, 38);
+            this.lcWaitSeconds.Name = "lcWaitSeconds";
+            this.lcWaitSeconds.Control = this.spinWaitSeconds;
+            this.lcWaitSeconds.Text = "等待（秒）";
+            this.lcWaitSeconds.Padding = new DevExpress.XtraLayout.Utils.Padding(2, 2, 2, 2);
+            this.lcWaitSeconds.TextAlignMode = DevExpress.XtraLayout.TextAlignModeItem.AutoSize;
+            this.lcWaitSeconds.TextToControlDistance = 4;
+            this.lcWaitSeconds.Location = new System.Drawing.Point(455, 0);
+            this.lcWaitSeconds.Size = new System.Drawing.Size(165, 38);
             this.AutoScaleDimensions = new System.Drawing.SizeF(7F, 17F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.BackColor = System.Drawing.Color.FromArgb(244, 244, 244);
@@ -241,6 +265,7 @@ namespace KnowledgeSystem.Views._03_DepartmentManage._11_ExpenseReimbursement
             this.Font = new System.Drawing.Font("Microsoft JhengHei UI", 9.75F);
             this.Name = "uc311_ContractorReimbursementInfo";
             this.Size = new System.Drawing.Size(640, 172);
+            ((System.ComponentModel.ISupportInitialize)(this.lcWaitSeconds)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.lcVoucherCode)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.lcEnvironmentCode)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.lcSummaryCode)).EndInit();
@@ -250,6 +275,7 @@ namespace KnowledgeSystem.Views._03_DepartmentManage._11_ExpenseReimbursement
             ((System.ComponentModel.ISupportInitialize)(this.lcContractorPaySummaryNumber)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.lcRelatedNumber)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.txbVoucherCode.Properties)).EndInit();
+            ((System.ComponentModel.ISupportInitialize)(this.spinWaitSeconds.Properties)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.txbEnvironmentCode.Properties)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.txbSummaryCode.Properties)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.cbbCostDepartment.Properties)).EndInit();

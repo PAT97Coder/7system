@@ -11,8 +11,9 @@ namespace KnowledgeSystem.Helpers
 {
     public static class ContractorInvoiceErp
     {
-        private const int ReimbursementWaitMilliseconds = 5000;
-        private const string WaitToken = "{WAIT 5000}";
+        internal const int DefaultReimbursementWaitSeconds = 10;
+        internal const int MinReimbursementWaitSeconds = 1;
+        internal const int MaxReimbursementWaitSeconds = 60;
         private const string StepWaitToken = "{WAIT 1000}";
         private const string ConfirmToken = "{CONFIRM}";
 
@@ -36,18 +37,21 @@ namespace KnowledgeSystem.Helpers
                 throw new InvalidOperationException("測試字串包含不支援的控制字元。");
             var actions = new List<ErpAction>();
             ErpAction actionWithoutWait = null;
-            foreach (var chunk in Regex.Split(sequence, @"(\{WAIT (?:1000|5000)\}|\{CONFIRM\})", RegexOptions.IgnoreCase))
+            foreach (var chunk in Regex.Split(sequence, @"(\{WAIT [0-9]+\}|\{CONFIRM\})", RegexOptions.IgnoreCase))
             {
                 if (chunk.Length == 0) continue;
-                bool longWait = chunk.Equals(WaitToken, StringComparison.OrdinalIgnoreCase);
-                if (longWait || chunk.Equals(StepWaitToken, StringComparison.OrdinalIgnoreCase))
+                if (chunk.StartsWith("{WAIT ", StringComparison.OrdinalIgnoreCase) && chunk.EndsWith("}", StringComparison.Ordinal))
                 {
+                    if (!int.TryParse(chunk.Substring(6, chunk.Length - 7), NumberStyles.None,
+                        CultureInfo.InvariantCulture, out int delayMilliseconds)
+                        || delayMilliseconds < 1 || delayMilliseconds > MaxReimbursementWaitSeconds * 1000)
+                        throw new InvalidOperationException("等待時間必須介於 1 至 60000 毫秒。");
                     if (actionWithoutWait == null)
                     {
                         actionWithoutWait = new ErpAction();
                         actions.Add(actionWithoutWait);
                     }
-                    actionWithoutWait.DelayAfterMilliseconds = longWait ? ReimbursementWaitMilliseconds : DefaultErpDelayMilliseconds;
+                    actionWithoutWait.DelayAfterMilliseconds = delayMilliseconds;
                     actionWithoutWait = null;
                     continue;
                 }
@@ -69,8 +73,8 @@ namespace KnowledgeSystem.Helpers
                     && previous.DelayAfterMilliseconds == DefaultErpDelayMilliseconds)
                     sequence.Append(StepWaitToken);
                 sequence.Append(action.ConfirmDescription ? ConfirmToken : action.Text);
-                if (action.DelayAfterMilliseconds == ReimbursementWaitMilliseconds)
-                    sequence.Append(WaitToken);
+                if (action.DelayAfterMilliseconds != DefaultErpDelayMilliseconds)
+                    sequence.Append("{WAIT ").Append(action.DelayAfterMilliseconds.ToString(CultureInfo.InvariantCulture)).Append('}');
                 previous = action;
             }
             return sequence.ToString();
@@ -125,8 +129,10 @@ namespace KnowledgeSystem.Helpers
         public static List<ErpAction> BuildReimbursementInput(IList<dt311_Invoice> invoices, string userId,
             string relatedNumber, string description, string costDepartment, string contractorPaySummaryNumber,
             string summaryCode = "WW", string environmentCode = "E136", string voucherCode = "E",
-            string accountingSubjectCode = null)
+            string accountingSubjectCode = null, int waitSeconds = DefaultReimbursementWaitSeconds)
         {
+            if (waitSeconds < MinReimbursementWaitSeconds || waitSeconds > MaxReimbursementWaitSeconds)
+                throw new InvalidOperationException("彙總表載入等待時間必須介於 1 至 60 秒。");
             if (string.IsNullOrWhiteSpace(relatedNumber) || string.IsNullOrWhiteSpace(description))
                 throw new InvalidOperationException("請填寫相關編號及說明。");
             description = description.Trim();
@@ -158,7 +164,7 @@ namespace KnowledgeSystem.Helpers
             }) + "{Tab 2}");
             return new List<ErpAction>
             {
-                new ErpAction { Text = start, DelayAfterMilliseconds = ReimbursementWaitMilliseconds },
+                new ErpAction { Text = start, DelayAfterMilliseconds = waitSeconds * 1000 },
                 new ErpAction { Text = header },
                 new ErpAction { Text = Literal(description) },
                 new ErpAction { IsClick = true, ConfirmDescription = true },
