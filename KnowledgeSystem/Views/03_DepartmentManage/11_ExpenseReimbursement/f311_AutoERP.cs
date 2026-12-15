@@ -8,7 +8,6 @@ using System.Collections.Generic;
 using System.ComponentModel;
 using System.Data;
 using System.Drawing;
-using System.IO;
 using System.Linq;
 using System.Reflection;
 using System.Runtime.InteropServices;
@@ -37,7 +36,6 @@ namespace KnowledgeSystem.Views._03_DepartmentManage._11_ExpenseReimbursement
         {
             public int Step { get; set; } = 1;       // ✅ mặc định Step = 1
             public bool IsClick { get; set; }        // true = click, false = send text
-            public bool ConfirmDescription { get; set; }
             public int DelayAfterMilliseconds { get; set; } = DefaultErpDelayMilliseconds;
             public string Text { get; set; }         // Dữ liệu để SendKeys
             public Bitmap TempImage { get; set; }
@@ -128,22 +126,6 @@ namespace KnowledgeSystem.Views._03_DepartmentManage._11_ExpenseReimbursement
             if (!KeyboardHelper.IsEnglishAndCapsOff())
                 return;
 
-            Bitmap confirmationTemplate = null;
-            if (erpActionsByStep.Any(action => action.ConfirmDescription))
-            {
-                try
-                {
-                    confirmationTemplate = new Bitmap(Path.Combine(TPConfigs.Folder311_Template, DescriptionConfirmationTemplateFile));
-                }
-                catch (Exception ex) when (ex is ArgumentException || ex is IOException || ex is UnauthorizedAccessException || ex is ExternalException)
-                {
-                    XtraMessageBox.Show("無法載入摘要說明的確定按鈕範本。", "輸入錯誤", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                    return;
-                }
-            }
-
-            bool confirmationMissing = false;
-            using (confirmationTemplate)
             using (var handle = SplashScreenManager.ShowOverlayForm(this))
             {
                 foreach (ErpAction action in erpActionsByStep)
@@ -151,19 +133,14 @@ namespace KnowledgeSystem.Views._03_DepartmentManage._11_ExpenseReimbursement
                     // 🖱️ Xử lý hành động click
                     if (action.IsClick)
                     {
-                        var template = action.ConfirmDescription ? confirmationTemplate : action.TempImage;
-                        if (template == null)
+                        if (action.TempImage == null)
                         {
                             // 👉 Click trực tiếp theo tọa độ
                             AutoControl.MouseClick(action.X, action.Y);
                         }
                         else
                         {
-                            if (!ClickImage(template) && action.ConfirmDescription)
-                            {
-                                confirmationMissing = true;
-                                break;
-                            }
+                            ClickImage(action.TempImage);
                         }
 
                         Thread.Sleep(1000);
@@ -188,14 +165,6 @@ namespace KnowledgeSystem.Views._03_DepartmentManage._11_ExpenseReimbursement
                 }
             }
 
-            if (confirmationMissing)
-            {
-                XtraMessageBox.Show("找不到摘要說明的確定按鈕，已停止輸入明細。", "輸入錯誤",
-                    MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                Close();
-                return;
-            }
-
             step++;
             erpActionsByStep = erpActions.Where(r => r.Step == step).ToList();
 
@@ -208,14 +177,13 @@ namespace KnowledgeSystem.Views._03_DepartmentManage._11_ExpenseReimbursement
             SetImageAndTextBtn();
         }
 
-        private static bool ClickImage(Bitmap template)
+        private static void ClickImage(Bitmap template)
         {
             using (var screen = (Bitmap)CaptureHelper.CaptureScreen())
             {
                 var match = ImageScanOpenCV.FindOutPoint(screen, template);
-                if (!match.HasValue) return false;
-                AutoControl.MouseClick(match.Value.X, match.Value.Y);
-                return true;
+                if (match.HasValue)
+                    AutoControl.MouseClick(match.Value.X, match.Value.Y);
             }
         }
     }

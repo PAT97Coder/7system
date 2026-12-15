@@ -1063,7 +1063,7 @@ namespace KnowledgeSystem.Views._03_DepartmentManage._11_ExpenseReimbursement
                 var input = XtraInputBox.Show(new XtraInputBoxArgs
                 {
                     Caption = "ERP 按鍵字串測試",
-                    Prompt = "輸入按鍵字串。{TAB 3} 按三次 Tab，{WAIT 10000} 等十秒，{CONFIRM} 點選摘要說明的確定按鈕。\n換行僅供排版。",
+                    Prompt = "輸入按鍵字串。{TAB 3} 按三次 Tab，{WAIT 10000} 等十秒，{TAB}{ENTER} 確認摘要說明。\n換行僅供排版。",
                     Editor = editor,
                     DefaultResponse = lastErpTestSequence,
                     DefaultButtonIndex = 0
