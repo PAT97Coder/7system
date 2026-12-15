@@ -49,5 +49,6 @@ namespace KnowledgeSystem.Views._03_DepartmentManage._11_ExpenseReimbursement
         public string SummaryCode => txbSummaryCode.Text.Trim();
         public string EnvironmentCode => txbEnvironmentCode.Text.Trim();
         public string VoucherCode => txbVoucherCode.Text.Trim();
+        public int WaitSeconds => (int)spinWaitSeconds.Value;
     }
 }

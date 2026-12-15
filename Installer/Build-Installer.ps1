@@ -127,6 +127,30 @@ try {
     [IO.File]::WriteAllText($temporaryProject, $aipContent, $utf8Bom)
     # Project cũ có cả Emgu x86; bản Release x64 chỉ sinh runtime x64.
     $aipDocument = [xml]$aipContent
+    # Project Advanced Installer nằm ngoài Git và snapshot ContentOutput có thể chưa có mẫu 312.
+    # Bổ sung đầy đủ file, thư mục đích và component vào project dùng để build.
+    if (-not $aipDocument.SelectSingleNode('//ROW[@File="Exam312_ResultTemplate.xlsx"]')) {
+        $templateRows = [ordered]@{
+            MsiPropsComponent = @'
+<ROW Property="AI_PROPPATH_DIR_PERBUILD_Exam312_ResultTemplate.xlsx" Value="..\Installer\Staging\AppResources\312"/>
+<ROW Property="AI_PROPPATH_FILENAME_PERBUILD_Exam312_ResultTemplate.xlsx" Value="312_Diem_ThiLai.xlsx"/>
+'@
+            MsiDirsComponent = '<ROW Directory="Exam312Resources_Dir" Directory_Parent="AppResources_Dir" DefaultDir="312"/>'
+            MsiCompsComponent = '<ROW Component="KnowledgeSystem_ContentOutput_AppResources_312" ComponentId="{6218C4D3-425B-4AD1-96C2-982064012B23}" Directory_="Exam312Resources_Dir" Attributes="0" KeyPath="Exam312_ResultTemplate.xlsx" Type="0"/>'
+            MsiFilesComponent = '<ROW File="Exam312_ResultTemplate.xlsx" Component_="KnowledgeSystem_ContentOutput_AppResources_312" FileName="312_DI~1.XLS|[|AI_PROPPATH_FILENAME_PERBUILD_Exam312_ResultTemplate.xlsx]" Attributes="0" SourcePath="&lt;AI_APPPATH_PERBUILD_Exam312_ResultTemplate.xlsx&gt;" SelfReg="false"/>'
+            AppPathsComponent = '<ROW Name="AI_APPPATH_PERBUILD_Exam312_ResultTemplate.xlsx" Path="[|AI_PROPPATH_DIR_PERBUILD_Exam312_ResultTemplate.xlsx]\[|AI_PROPPATH_FILENAME_PERBUILD_Exam312_ResultTemplate.xlsx]" Type="2" Content="0"/>'
+            MsiFeatCompsComponent = '<ROW Feature_="MainFeature" Component_="KnowledgeSystem_ContentOutput_AppResources_312"/>'
+            VsProjectComponent = '<ROW ProjectId="{a3b2ea5d-8312-4db7-bf78-326c76458305}" ProjectName="KnowledgeSystem" OutputGroup="ContentOutput" OutputFile="Exam312_ResultTemplate.xlsx"/>'
+        }
+        foreach ($entry in $templateRows.GetEnumerator()) {
+            $componentId = 'caphyon.advinst.msicomp.' + $entry.Key
+            $component = $aipDocument.SelectSingleNode("//COMPONENT[@cid='$componentId']")
+            if ($null -eq $component) { throw "Thiếu cấu hình đóng gói mẫu 312: $componentId" }
+            $fragment = $aipDocument.CreateDocumentFragment()
+            $fragment.InnerXml = $entry.Value
+            $component.AppendChild($fragment) | Out-Null
+        }
+    }
     # Các thư viện project có thể trỏ thẳng tới BusinessLayer/DataAccessLayer/bin/Debug.
     # OutDir đã gom toàn bộ output Release vào staging, nên chuyển cả các đường dẫn này.
     foreach ($row in $aipDocument.SelectNodes('//ROW[starts-with(@Property,"AI_PROPPATH_DIR_PERBUILD_")]')) {

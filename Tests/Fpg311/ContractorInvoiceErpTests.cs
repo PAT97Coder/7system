@@ -72,7 +72,7 @@ internal static class ContractorInvoiceErpTests
             "existing reimbursement invoice sequence is unchanged");
         const string paySummary = "215427";
         var fifth = ContractorInvoiceErp.BuildReimbursementInput(invoices, "VNW0014732", "1002594-202610", "說明", "7730", paySummary);
-        Check(fifth.Count == 5 && fifth[0].Text == "1002594{Tab}215427{Tab}" && fifth[0].DelayAfterMilliseconds == 5000
+        Check(fifth.Count == 5 && fifth[0].Text == "1002594{Tab}215427{Tab}" && fifth[0].DelayAfterMilliseconds == 10000
             && fifth[1].Text == "{Tab 3}2{Tab}W{Tab 4}3001761757{Tab 2}3000437821{Tab 2}",
             "ERP05 pauses at the voucher number and uses the requested Tab counts for the two tax IDs");
         Check(fifth[2].Text == "說明" && fifth[3].IsClick && fifth[3].ConfirmDescription
@@ -83,7 +83,14 @@ internal static class ContractorInvoiceErpTests
         var replay = ContractorInvoiceErp.BuildTestInput(editableSequence);
         Check(replay.Select(a => new { a.Text, a.IsClick, a.ConfirmDescription, a.DelayAfterMilliseconds })
             .SequenceEqual(fifth.Select(a => new { a.Text, a.IsClick, a.ConfirmDescription, a.DelayAfterMilliseconds })),
-            "ERP test round-trips the key batches, five-second wait, and description confirmation click");
+            "ERP test round-trips the key batches, ten-second wait, and description confirmation click");
+        var customWait = ContractorInvoiceErp.BuildReimbursementInput(invoices, "VNW0014732", "1002594-202610",
+            "說明", "7730", paySummary, waitSeconds: 15);
+        Check(customWait[0].DelayAfterMilliseconds == 15000
+            && ContractorInvoiceErp.BuildTestInput(ContractorInvoiceErp.FormatTestInput(customWait))[0].DelayAfterMilliseconds == 15000,
+            "ERP05 uses the entered wait and preserves it in the test sequence");
+        Check(ContractorInvoiceErp.BuildTestInput("A{WAIT 5000}B")[0].DelayAfterMilliseconds == 5000,
+            "existing five-second wait tokens still work");
         Check(ContractorInvoiceErp.BuildReimbursementInput(invoices, "VNW0014732", "1002594-202610", "X%{Y}", "7730", paySummary)[2].Text
             == "X{%}{{}Y{}}", "typed values escape SendKeys special characters");
         var customized = ContractorInvoiceErp.BuildReimbursementInput(invoices, "VNW0014732", "1002594-202610", "說明",
@@ -165,6 +172,11 @@ internal static class ContractorInvoiceErpTests
             var summary = (TextEdit)Field(info, "txbSummaryCode");
             var environment = (TextEdit)Field(info, "txbEnvironmentCode");
             var voucher = (TextEdit)Field(info, "txbVoucherCode");
+            var wait = (SpinEdit)Field(info, "spinWaitSeconds");
+            Check(info.WaitSeconds == 10, "ERP05 dialog defaults to ten seconds");
+            wait.Value = 15;
+            Check(info.WaitSeconds == 15, "ERP05 dialog exposes the edited wait");
+            wait.Value = 10;
             related.Text = "1002594-202610";
             Check(info.ContractorPaySummaryNumber == "", "the contractor pay summary number starts blank");
             paySummaryEditor.Text = " " + paySummary + " ";
@@ -186,7 +198,9 @@ internal static class ContractorInvoiceErpTests
                         && description.Visible && description.Top > paySummaryEditor.Bottom
                         && summary.Visible && environment.Visible && voucher.Visible && summary.Top > description.Bottom
                         && summary.Top == environment.Top && environment.Top == voucher.Top
-                        && summary.Right < environment.Left && environment.Right < voucher.Left;
+                        && summary.Right < environment.Left && environment.Right < voucher.Left
+                        && wait.Visible && wait.Top == related.Top && related.Right < wait.Left
+                        && department.Width < subject.Width;
                     using (var bitmap = new Bitmap(form.Width, form.Height))
                     {
                         form.DrawToBitmap(bitmap, new Rectangle(Point.Empty, bitmap.Size));
@@ -205,7 +219,7 @@ internal static class ContractorInvoiceErpTests
             timer.Start();
             info.ShowInput(null);
             if (captureError != null) throw captureError;
-            Check(laidOut, "the ERP05 dialog pairs the header fields and places the summary, environment and voucher codes on one row");
+            Check(laidOut, "the ERP05 dialog places the wait beside the related number and narrows the department field");
         }
         Console.WriteLine("Completed checks without sending input to ERP or writing business data.");
     }

@@ -128,7 +128,7 @@ namespace KnowledgeSystem.Views._03_DepartmentManage._06_Signature
         private void ItemDelInfo_Click(object sender, EventArgs e)
         {
             GridView view = gvData;
-            int idBase = Convert.ToInt16(view.GetRowCellValue(view.FocusedRowHandle, gColId));
+            int idBase = Convert.ToInt32(view.GetRowCellValue(view.FocusedRowHandle, gColId));
 
             dt306_BaseBUS.Instance.RemoveById(idBase);
             dt306_BaseAttsBUS.Instance.RemoveByIdBase(idBase);
@@ -147,7 +147,7 @@ namespace KnowledgeSystem.Views._03_DepartmentManage._06_Signature
         private void ItemEditInfo_Click(object sender, EventArgs e)
         {
             GridView view = gvData;
-            int idBase = Convert.ToInt16(view.GetRowCellValue(view.FocusedRowHandle, gColId));
+            int idBase = Convert.ToInt32(view.GetRowCellValue(view.FocusedRowHandle, gColId));
             var baseEdit = dt306_BaseBUS.Instance.GetItemById(idBase);
 
             uc306_EditSignDoc ucEdit = new uc306_EditSignDoc();
@@ -175,7 +175,7 @@ namespace KnowledgeSystem.Views._03_DepartmentManage._06_Signature
         private void ItemSaveAllFile_Click(object sender, EventArgs e)
         {
             GridView view = gvData;
-            int idBase = Convert.ToInt16(view.GetRowCellValue(view.FocusedRowHandle, gColId));
+            int idBase = Convert.ToInt32(view.GetRowCellValue(view.FocusedRowHandle, gColId));
             var allAtts = dt306_BaseAttsBUS.Instance.GetListByIdBase(idBase).Where(r => r.IsCancel == false).ToList();
 
             using (FolderBrowserDialog folderDialog = new FolderBrowserDialog())
@@ -211,7 +211,7 @@ namespace KnowledgeSystem.Views._03_DepartmentManage._06_Signature
         private void ItemSaveFile_Click(object sender, EventArgs e)
         {
             GridView view = gvData.GetDetailView(gvData.FocusedRowHandle, 0) as GridView;
-            int idAtt = Convert.ToInt16(view.GetRowCellValue(view.FocusedRowHandle, gColIdAtt));
+            int idAtt = Convert.ToInt32(view.GetRowCellValue(view.FocusedRowHandle, gColIdAtt));
 
             var att = dm_AttachmentBUS.Instance.GetItemById(idAtt);
             string filePath = att.EncryptionName;
@@ -237,7 +237,7 @@ namespace KnowledgeSystem.Views._03_DepartmentManage._06_Signature
             using (var handle = SplashScreenManager.ShowOverlayForm(this))
             {
                 GridView view = gvData.GetDetailView(gvData.FocusedRowHandle, 0) as GridView;
-                int idAtt = Convert.ToInt16(view.GetRowCellValue(view.FocusedRowHandle, gColIdAtt));
+                int idAtt = Convert.ToInt32(view.GetRowCellValue(view.FocusedRowHandle, gColIdAtt));
 
                 var att = dm_AttachmentBUS.Instance.GetItemById(idAtt);
                 string filePath = att.EncryptionName;
@@ -260,7 +260,7 @@ namespace KnowledgeSystem.Views._03_DepartmentManage._06_Signature
         {
             GridView view = gvData;
 
-            int idBase = Convert.ToInt16(view.GetRowCellValue(view.FocusedRowHandle, gColId));
+            int idBase = Convert.ToInt32(view.GetRowCellValue(view.FocusedRowHandle, gColId));
 
             f306_SignProgDetail fInfo = new f306_SignProgDetail();
             fInfo.idBase = idBase;

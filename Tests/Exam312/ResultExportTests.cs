@@ -17,11 +17,43 @@ class ResultExportTests
     static dt312_ExamUser Attempt(int id,int exam,string user,int? score,bool submitted=true,bool essay=false) =>
         new dt312_ExamUser { Id=id,ExamId=exam,UserId=user,Score=score,SubmitAt=submitted ? (DateTime?)new DateTime(2026,12,1) : null,
             ExamData=essay ? "[{\"Questions\":{\"IsEssay\":true}}]" : "[{\"Questions\":{\"IsEssay\":false}}]" };
+
+    static void ExpectTemplateError(string template, string destination, string message)
+    {
+        try
+        {
+            Exam312ResultExcel.Export(template, destination, new Exam312ExportData());
+        }
+        catch (InvalidOperationException ex)
+        {
+            Check(ex.Message.Contains(message) && ex.Message.Contains(Path.GetFullPath(template))
+                && ex.Message.Contains("工作表1") && !File.Exists(destination), message);
+            return;
+        }
+        throw new Exception(message);
+    }
+
     [STAThread]
     static void Main(string[] args)
     {
-        string template=Path.Combine(args[0],"KnowledgeSystem/AppResources/312/312_Diem_ThiLai.xlsx");
+        string template = Path.Combine(Path.GetDirectoryName(typeof(Exam312ResultExcel).Assembly.Location),
+            "AppResources", "312", "312_Diem_ThiLai.xlsx");
+        var sourceTemplate = Path.Combine(args[0], "KnowledgeSystem", "AppResources", "312", "312_Diem_ThiLai.xlsx");
         var original=File.ReadAllBytes(template);
+        Check(original.SequenceEqual(File.ReadAllBytes(sourceTemplate)), "deployed template matches the source workbook");
+        var errorOutput = Path.Combine(args[1], Guid.NewGuid().ToString("N") + ".xlsx");
+        ExpectTemplateError(Path.Combine(args[1], Guid.NewGuid().ToString("N") + ".xlsx"), errorOutput, "找不到");
+        var wrongSheetTemplate = Path.Combine(args[1], "312_Test_WrongSheet.xlsx");
+        ExcelPackage.LicenseContext = LicenseContext.NonCommercial;
+        using (var book = new ExcelPackage())
+        {
+            book.Workbook.Worksheets.Add("Other");
+            book.SaveAs(new FileInfo(wrongSheetTemplate));
+        }
+        ExpectTemplateError(wrongSheetTemplate, errorOutput, "缺少必要工作表");
+        var invalidTemplate = Path.Combine(args[1], "312_Test_InvalidTemplate.xlsx");
+        File.WriteAllText(invalidTemplate, "invalid workbook");
+        ExpectTemplateError(invalidTemplate, errorOutput, "無法讀取");
         var root=new dt312_ExamMgmt { Id=1,CreateAt=new DateTime(2026,1,1),DisplayName="Kỳ gốc" };
         var later=new dt312_ExamMgmt { Id=2,CreateAt=new DateTime(2026,2,1),DisplayName="Kỳ sau" };
         var r1=new dt312_ExamMgmt { Id=3,CreateAt=new DateTime(2027,5,1),DisplayName="Kỳ gốc_R1" };
@@ -57,7 +89,7 @@ class ResultExportTests
         Check(missing,"missing legacy final result reports attempt ID rather than inventing a score");
         Directory.CreateDirectory(args[1]);
         var synthetic=Path.Combine(args[1],"312_Synthetic_202601_202602.xlsx");
-        Exam312ResultExcel.Export(template,synthetic,data);
+        Exam312ResultExcel.Export(synthetic, data);
         ExcelPackage.LicenseContext=LicenseContext.NonCommercial;
         using(var book=new ExcelPackage(new FileInfo(synthetic))) {
             var sheet=book.Workbook.Worksheets["工作表1"];

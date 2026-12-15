@@ -148,7 +148,7 @@ namespace KnowledgeSystem.Views._03_DepartmentManage._06_Signature
             GridHitInfo hitInfo = view.CalcHitInfo(pt);
             if (!hitInfo.InRowCell) return;
 
-            int idAtt = Convert.ToInt16(view.GetRowCellValue(view.FocusedRowHandle, gColIdAtt));
+            int idAtt = Convert.ToInt32(view.GetRowCellValue(hitInfo.RowHandle, gColIdAtt));
             var attProgress = dm_AttachmentBUS.Instance.GetItemById(idAtt);
             string fileName = attProgress?.EncryptionName ?? "";
 

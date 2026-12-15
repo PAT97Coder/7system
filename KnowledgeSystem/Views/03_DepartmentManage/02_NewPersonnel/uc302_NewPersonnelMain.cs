@@ -162,7 +162,7 @@ namespace KnowledgeSystem.Views._03_DepartmentManage._02_NewPersonnel
                 int detailFocusedRowHandle = detailGridView.FocusedRowHandle;
                 if (detailFocusedRowHandle < 0) return;
 
-                var idAttach = Convert.ToInt16(detailGridView.GetRowCellValue(detailFocusedRowHandle, gColIdAttach));
+                var idAttach = Convert.ToInt32(detailGridView.GetRowCellValue(detailFocusedRowHandle, gColIdAttach));
                 var attachName = detailGridView.GetRowCellValue(detailFocusedRowHandle, gColActualName);
 
                 string msg = $"您確定要刪除附件：\r\n{attachName}";

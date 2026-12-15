@@ -65,7 +65,7 @@ namespace KnowledgeSystem.Views._03_DepartmentManage._06_Signature
         {
             GridView view = gvData;
 
-            int idBase = Convert.ToInt16(view.GetRowCellValue(view.FocusedRowHandle, gColId));
+            int idBase = Convert.ToInt32(view.GetRowCellValue(view.FocusedRowHandle, gColId));
 
             f306_SignDocInfo fInfo = new f306_SignDocInfo();
             fInfo.idBase = idBase;
@@ -143,7 +143,7 @@ namespace KnowledgeSystem.Views._03_DepartmentManage._06_Signature
         {
             GridView view = sender as GridView;
 
-            int idBase = Convert.ToInt16(view.GetRowCellValue(view.FocusedRowHandle, gColId));
+            int idBase = Convert.ToInt32(view.GetRowCellValue(view.FocusedRowHandle, gColId));
 
             f306_SignDocInfo fInfo = new f306_SignDocInfo();
             fInfo.idBase = idBase;
