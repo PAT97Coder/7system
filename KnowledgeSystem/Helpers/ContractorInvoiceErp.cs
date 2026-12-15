@@ -15,7 +15,7 @@ namespace KnowledgeSystem.Helpers
         internal const int MinReimbursementWaitSeconds = 1;
         internal const int MaxReimbursementWaitSeconds = 60;
         private const string StepWaitToken = "{WAIT 1000}";
-        private const string ConfirmToken = "{CONFIRM}";
+        private const string ConfirmDescriptionKeys = "{Tab}{Enter}";
 
         public static string ExtractContractNumber(string relatedNumber)
         {
@@ -35,9 +35,10 @@ namespace KnowledgeSystem.Helpers
                 throw new InvalidOperationException("請輸入測試按鍵字串。");
             if (sequence.Any(char.IsControl))
                 throw new InvalidOperationException("測試字串包含不支援的控制字元。");
+            sequence = Regex.Replace(sequence, @"\{CONFIRM\}", ConfirmDescriptionKeys, RegexOptions.IgnoreCase);
             var actions = new List<ErpAction>();
             ErpAction actionWithoutWait = null;
-            foreach (var chunk in Regex.Split(sequence, @"(\{WAIT [0-9]+\}|\{CONFIRM\})", RegexOptions.IgnoreCase))
+            foreach (var chunk in Regex.Split(sequence, @"(\{WAIT [0-9]+\})", RegexOptions.IgnoreCase))
             {
                 if (chunk.Length == 0) continue;
                 if (chunk.StartsWith("{WAIT ", StringComparison.OrdinalIgnoreCase) && chunk.EndsWith("}", StringComparison.Ordinal))
@@ -55,9 +56,7 @@ namespace KnowledgeSystem.Helpers
                     actionWithoutWait = null;
                     continue;
                 }
-                actionWithoutWait = chunk.Equals(ConfirmToken, StringComparison.OrdinalIgnoreCase)
-                    ? new ErpAction { IsClick = true, ConfirmDescription = true }
-                    : new ErpAction { Text = chunk };
+                actionWithoutWait = new ErpAction { Text = chunk };
                 actions.Add(actionWithoutWait);
             }
             return actions;
@@ -69,10 +68,9 @@ namespace KnowledgeSystem.Helpers
             ErpAction previous = null;
             foreach (var action in actions)
             {
-                if (previous != null && !previous.ConfirmDescription && !action.ConfirmDescription
-                    && previous.DelayAfterMilliseconds == DefaultErpDelayMilliseconds)
+                if (previous != null && previous.DelayAfterMilliseconds == DefaultErpDelayMilliseconds)
                     sequence.Append(StepWaitToken);
-                sequence.Append(action.ConfirmDescription ? ConfirmToken : action.Text);
+                sequence.Append(action.Text);
                 if (action.DelayAfterMilliseconds != DefaultErpDelayMilliseconds)
                     sequence.Append("{WAIT ").Append(action.DelayAfterMilliseconds.ToString(CultureInfo.InvariantCulture)).Append('}');
                 previous = action;
@@ -153,22 +151,18 @@ namespace KnowledgeSystem.Helpers
                 throw new InvalidOperationException("請選取相同買賣方的發票。");
             const string tab = "{Tab}";
             var first = invoices[0];
-            var start = contractNumber + tab + Literal(contractorPaySummaryNumber.Trim()) + tab;
-            var header = "{Tab 3}2{Tab}W" + Literal(accountingSubjectCode?.Trim() ?? "")
+            var start = contractNumber + tab + Literal(contractorPaySummaryNumber.Trim());
+            var header = "{Tab 3}2{Tab}" + Literal(accountingSubjectCode?.Trim() ?? "")
                 + "{Tab 4}" + Literal(first.SellerTax) + "{Tab 2}" + Literal(first.BuyerTax) + "{Tab 2}";
-            var rows = invoices.Select(i => string.Join(tab, new[]
-            {
-                costDepartment, Literal(relatedNumber.Trim()), Literal(summaryCode.Trim()),
-                Literal(environmentCode.Trim()), Literal(voucherCode.Trim()), Literal(i.InvoiceCode),
-                Literal(i.InvoiceNumber)
-            }) + "{Tab 2}");
+            // ERP tự chuyển ô khi các mã có độ dài cố định được nhập đủ.
+            var detailPrefix = costDepartment + Literal(relatedNumber.Trim()) + tab + Literal(summaryCode.Trim()) + tab
+                + Literal(environmentCode.Trim()) + Literal(voucherCode.Trim());
+            var rows = invoices.Select(i => detailPrefix + Literal(i.InvoiceCode) + tab + Literal(i.InvoiceNumber) + "{Tab 2}");
             return new List<ErpAction>
             {
                 new ErpAction { Text = start, DelayAfterMilliseconds = waitSeconds * 1000 },
                 new ErpAction { Text = header },
-                new ErpAction { Text = Literal(description) },
-                new ErpAction { IsClick = true, ConfirmDescription = true },
-                new ErpAction { Text = string.Concat(rows) }
+                new ErpAction { Text = Literal(description) + ConfirmDescriptionKeys + string.Concat(rows) }
             };
         }
 
