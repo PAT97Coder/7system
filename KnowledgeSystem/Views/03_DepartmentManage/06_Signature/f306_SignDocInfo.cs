@@ -34,7 +34,6 @@ namespace KnowledgeSystem.Views._03_DepartmentManage._06_Signature
         string idDept2word = TPConfigs.LoginUser.IdDepartment.Substring(0, 2);
 
         int idRoleConfirm = -1;
-        string nextStepProg = "";
 
         List<dm_JobTitle> jobTitles;
         List<dt306_SignRole> roleConfirms;
@@ -45,12 +44,11 @@ namespace KnowledgeSystem.Views._03_DepartmentManage._06_Signature
         BindingSource sourceAtts = new BindingSource();
         List<Attachment> baseAtts;
 
-        bool IsLastStep = false;
-
         private class Attachment : dt306_BaseAtts
         {
             public string EncryptName { get; set; }
             public dt306_BaseAtts BaseAtt { get; set; }
+            public bool IsProcessed { get; set; }
         }
 
         private void InitializeIcon()
@@ -63,6 +61,12 @@ namespace KnowledgeSystem.Views._03_DepartmentManage._06_Signature
         private void f306_SignDocInfo_Load(object sender, EventArgs e)
         {
             var baseData = dt306_BaseBUS.Instance.GetItemById(idBase);
+            if (baseData == null)
+            {
+                MsgTP.MsgShowInfomation("找不到核簽文件，請重新載入清單。");
+                Close();
+                return;
+            }
 
             Text = $"核簽文件 | {baseData.Code} | {baseData.DisplayName}";
             tabbedControlGroup1.SelectedTabPageIndex = 0;
@@ -89,15 +93,11 @@ namespace KnowledgeSystem.Views._03_DepartmentManage._06_Signature
             stepProgressDoc.ItemOptions.Indicator.Width = 40;
 
             progInfos = dt306_ProgInfoBUS.Instance.GetListByIdBase(idBase).Where(r => r.IdUsr != "VNW0000000").ToList();
-            var progNow = progInfos.OrderByDescending(r => r.RespTime).FirstOrDefault();
-
-            int stepNow = progNow != null ? progress.IndexOf(progress.First(r => r.IdUsr == progNow.IdUsr)) : -1;
-            stepProgressDoc.SelectedItemIndex = stepNow; // Focus đến bước hiện tại
-
-            var nextStepUsr = progress[stepNow + 1].IdUsr;
-            nextStepProg = stepNow + 2 >= progress.Count ? "" : progress[stepNow + 2].IdUsr;
-
-            IsLastStep = stepNow == progress.Count() - 2;
+            int nextStepIndex = progressInfo.FindIndex(r => r.data.IdUsr == baseData.NextStepProg);
+            var latestHistory = progInfos.OrderByDescending(r => r.Id).FirstOrDefault();
+            stepProgressDoc.SelectedItemIndex = nextStepIndex >= 0
+                ? nextStepIndex - 1
+                : progressInfo.FindIndex(r => r.data.IdUsr == latestHistory?.IdUsr);
 
             // Thêm lịch sử trình ký vào gridProcess
             var lsHistoryProcess = (from data in progInfos
@@ -115,7 +115,8 @@ namespace KnowledgeSystem.Views._03_DepartmentManage._06_Signature
 
             gvHistoryProcess.ReadOnlyGridView();
 
-            idRoleConfirm = progress.FirstOrDefault(r => r.IdUsr == TPConfigs.LoginUser.Id)?.IdRole ?? -1;
+            if (baseData.IsProcess && !baseData.IsCancel && baseData.NextStepProg == TPConfigs.LoginUser.Id)
+                idRoleConfirm = progress.FirstOrDefault(r => r.IdUsr == baseData.NextStepProg)?.IdRole ?? -1;
 
             btnApproval.Visibility = DevExpress.XtraBars.BarItemVisibility.Never;
             btnConfirm.Visibility = DevExpress.XtraBars.BarItemVisibility.Never;
@@ -127,22 +128,15 @@ namespace KnowledgeSystem.Views._03_DepartmentManage._06_Signature
             gcDocs.DataSource = sourceAtts;
             gvDocs.ReadOnlyGridView();
 
-            if (nextStepUsr == TPConfigs.LoginUser.Id)
-            {
-                switch (idRoleConfirm)
-                {
-                    case 1:
-                        btnCancel.Visibility = DevExpress.XtraBars.BarItemVisibility.Always;
-                        break;
-                    case 2:
-                        btnCancel.Visibility = DevExpress.XtraBars.BarItemVisibility.Always;
-                        break;
-                }
-            }
+            if (idRoleConfirm == 1 || idRoleConfirm == 2)
+                btnCancel.Visibility = DevExpress.XtraBars.BarItemVisibility.Always;
         }
 
         private void gvDocs_DoubleClick(object sender, EventArgs e)
         {
+            if (idRoleConfirm != 1 && idRoleConfirm != 2)
+                return;
+
             GridView view = sender as GridView;
             var pt = view.GridControl.PointToClient(System.Windows.Forms.Control.MousePosition);
             GridHitInfo hitInfo = view.CalcHitInfo(pt);
@@ -170,8 +164,11 @@ namespace KnowledgeSystem.Views._03_DepartmentManage._06_Signature
                     // Truy cập giá trị chuỗi trả về sau khi Form đã đóng
                     string encrytFileName = pdfTools.OutFileName;
                     string describe = pdfTools.Describe;
+                    if (string.IsNullOrEmpty(encrytFileName) && string.IsNullOrWhiteSpace(describe))
+                        return;
 
                     Attachment itemToUpdate = baseAtts.SingleOrDefault(item => item.BaseAtt.IdAtt == idAtt);
+                    itemToUpdate.IsProcessed = true;
                     if (string.IsNullOrEmpty(encrytFileName))
                     {
                         itemToUpdate.BaseAtt.Desc = describe;
@@ -182,6 +179,8 @@ namespace KnowledgeSystem.Views._03_DepartmentManage._06_Signature
                     else
                     {
                         itemToUpdate.BaseAtt.Desc = "已簽名";
+                        itemToUpdate.BaseAtt.IsCancel = false;
+                        itemToUpdate.BaseAtt.UsrCancel = null;
                         itemToUpdate.EncryptName = encrytFileName;
                     }
 
@@ -202,9 +201,12 @@ namespace KnowledgeSystem.Views._03_DepartmentManage._06_Signature
                     if (IsConfirm != true) return;// Kiểm tra xem đã xác nhận hay chưa
 
                     itemToUpdate = baseAtts.SingleOrDefault(item => item.BaseAtt.IdAtt == idAtt);
+                    itemToUpdate.IsProcessed = true;
                     if (string.IsNullOrEmpty(describe))
                     {
                         itemToUpdate.BaseAtt.Desc = "已確認";
+                        itemToUpdate.BaseAtt.IsCancel = false;
+                        itemToUpdate.BaseAtt.UsrCancel = null;
                     }
                     else
                     {
@@ -217,7 +219,7 @@ namespace KnowledgeSystem.Views._03_DepartmentManage._06_Signature
                     gvDocs.RefreshData();
 
                     // Kiểm tra xem có văn kiện nào được đi tiếp không, Nếu có mới hiện nút Approval
-                    CanConfirm = baseAtts.Any(r => r.BaseAtt.IsCancel != true);
+                    CanConfirm = baseAtts.Any(r => r.IsProcessed && !r.BaseAtt.IsCancel);
                     btnConfirm.Visibility = CanConfirm ? DevExpress.XtraBars.BarItemVisibility.Always : DevExpress.XtraBars.BarItemVisibility.Never;
                     break;
             }
@@ -225,73 +227,7 @@ namespace KnowledgeSystem.Views._03_DepartmentManage._06_Signature
 
         private void btnApproval_ItemClick(object sender, DevExpress.XtraBars.ItemClickEventArgs e)
         {
-            // kiểm tra xem đã xử lý hết các file chưa
-            bool validate = baseAtts.Any(r => string.IsNullOrEmpty(r.BaseAtt.Desc));
-            if (validate)
-            {
-                string msg = "請處理所有文件！";
-                MsgTP.MsgShowInfomation($"<font='Microsoft JhengHei UI' size=14>{msg}</font>");
-                return;
-            }
-
-            // Các bước trước nếu chưa gửi note thì khỏi gửi luôn
-            if (IsLastStep)
-            {
-                var progInfoSendNote = dt306_ProgInfoBUS.Instance.GetListByIdBase(idBase)
-                    .Where(r => string.IsNullOrEmpty(r.SendNoteTime.ToString())).ToList();
-                foreach (var item in progInfoSendNote)
-                {
-                    item.SendNoteTime = DateTime.Now;
-                    dt306_ProgInfoBUS.Instance.AddOrUpdate(item);
-                }
-            }
-
-            dt306_ProgInfo info = new dt306_ProgInfo()
-            {
-                IdBase = idBase,
-                IdUsr = TPConfigs.LoginUser.Id,
-                RespTime = DateTime.Now,
-                Desc = "簽名"
-            };
-
-            dt306_ProgInfoBUS.Instance.Add(info);
-
-            var baseData = dt306_BaseBUS.Instance.GetItemById(idBase);
-            baseData.NextStepProg = nextStepProg;
-
-            foreach (var item in baseAtts)
-            {
-                if (!string.IsNullOrEmpty(item.EncryptName))
-                {
-                    var att = dm_AttachmentBUS.Instance.GetItemById(item.BaseAtt.IdAtt);
-                    att.EncryptionName = item.EncryptName;
-                    dm_AttachmentBUS.Instance.AddOrUpdate(att);
-                }
-                else
-                {
-                    dt306_BaseAttsBUS.Instance.AddOrUpdate(item.BaseAtt);
-                }
-            }
-
-            if (IsLastStep)
-            {
-                baseData.IsProcess = false;
-
-                foreach (var item in baseAtts)
-                {
-                    if (!string.IsNullOrEmpty(item.EncryptName))
-                    {
-                        string sourceFile = Path.Combine(TPConfigs.Folder306, idBase.ToString(), item.EncryptName);
-                        string destFile = Path.Combine(TPConfigs.Folder306, item.EncryptName);
-
-                        File.Copy(sourceFile, destFile, true);
-                    }
-                }
-            }
-
-            dt306_BaseBUS.Instance.AddOrUpdate(baseData);
-
-            Close();
+            SaveApprovalStep(1);
         }
 
         private void btnCancel_ItemClick(object sender, DevExpress.XtraBars.ItemClickEventArgs e)
@@ -359,68 +295,40 @@ namespace KnowledgeSystem.Views._03_DepartmentManage._06_Signature
 
         private void btnConfirm_ItemClick(object sender, DevExpress.XtraBars.ItemClickEventArgs e)
         {
-            // kiểm tra xem đã xử lý hết các file chưa
-            bool validate = baseAtts.Any(r => string.IsNullOrEmpty(r.BaseAtt.Desc));
-            if (validate)
+            SaveApprovalStep(2);
+        }
+
+        private void SaveApprovalStep(int roleId)
+        {
+            if (baseAtts.Any(r => !r.IsProcessed))
             {
-                string msg = "請處理所有文件！";
-                MsgTP.MsgShowInfomation($"<font='Microsoft JhengHei UI' size=14>{msg}</font>");
+                MsgTP.MsgShowInfomation("請處理所有文件！");
                 return;
             }
 
-            // Các bước trước nếu chưa gửi note thì khỏi gửi luôn
-            if (IsLastStep)
+            var signedFiles = baseAtts.Where(r => !string.IsNullOrEmpty(r.EncryptName))
+                .ToDictionary(r => r.BaseAtt.Id, r => r.EncryptName);
+            var rejectedFiles = baseAtts.Where(r => r.BaseAtt.IsCancel)
+                .ToDictionary(r => r.BaseAtt.Id, r => r.BaseAtt.Desc);
+
+            try
             {
-                var progInfoSendNote = dt306_ProgInfoBUS.Instance.GetListByIdBase(idBase)
-                    .Where(r => string.IsNullOrEmpty(r.SendNoteTime.ToString())).ToList();
-                foreach (var item in progInfoSendNote)
+                if (dt306_BaseBUS.Instance.SaveApprovalStep(idBase, TPConfigs.LoginUser.Id, roleId,
+                    TPConfigs.Folder306, signedFiles, rejectedFiles))
                 {
-                    item.SendNoteTime = DateTime.Now;
-                    dt306_ProgInfoBUS.Instance.AddOrUpdate(item);
+                    Close();
+                    return;
                 }
+
+                MsgTP.MsgShowInfomation("核簽狀態已變更，請重新載入文件。");
+                Close();
             }
-
-            dt306_ProgInfo info = new dt306_ProgInfo()
+            catch (Exception ex)
             {
-                IdBase = idBase,
-                IdUsr = TPConfigs.LoginUser.Id,
-                RespTime = DateTime.Now,
-                Desc = "確認"
-            };
-
-            dt306_ProgInfoBUS.Instance.Add(info);
-
-            var baseData = dt306_BaseBUS.Instance.GetItemById(idBase);
-            baseData.NextStepProg = nextStepProg;
-
-            foreach (var item in baseAtts)
-            {
-                if (item.BaseAtt.IsCancel == true)
-                {
-                    dt306_BaseAttsBUS.Instance.AddOrUpdate(item.BaseAtt);
-                }
+                var logger = new Logger.TPLogger(nameof(f306_SignDocInfo), TPConfigs.LoginUser.Id);
+                logger.Error(nameof(SaveApprovalStep), $"IdBase={idBase}{Environment.NewLine}{ex}");
+                MsgTP.MsgShowInfomation("無法儲存核簽結果，請重試。");
             }
-
-            if (IsLastStep)
-            {
-                baseData.IsProcess = false;
-
-                foreach (var item in baseAtts)
-                {
-                    if (item.BaseAtt.IsCancel != true)
-                    {
-                        var att = dm_AttachmentBUS.Instance.GetItemById(item.BaseAtt.IdAtt);
-                        string sourceFile = Path.Combine(TPConfigs.Folder306, idBase.ToString(), att.EncryptionName);
-                        string destFile = Path.Combine(TPConfigs.Folder306, att.EncryptionName);
-
-                        File.Copy(sourceFile, destFile, true);
-                    }
-                }
-            }
-
-            dt306_BaseBUS.Instance.AddOrUpdate(baseData);
-
-            Close();
         }
     }
 }

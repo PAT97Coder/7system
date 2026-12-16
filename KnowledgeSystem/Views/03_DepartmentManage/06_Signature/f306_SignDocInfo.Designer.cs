@@ -132,6 +132,7 @@
             this.btnCancel.ImageOptions.SvgImage = ((DevExpress.Utils.Svg.SvgImage)(resources.GetObject("btnCancel.ImageOptions.SvgImage")));
             this.btnCancel.ImageOptions.SvgImageSize = new System.Drawing.Size(32, 32);
             this.btnCancel.Name = "btnCancel";
+            this.btnCancel.Visibility = DevExpress.XtraBars.BarItemVisibility.Never;
             this.btnCancel.ItemClick += new DevExpress.XtraBars.ItemClickEventHandler(this.btnCancel_ItemClick);
             // 
             // btnApproval
@@ -140,6 +141,7 @@
             this.btnApproval.Id = 1;
             this.btnApproval.ImageOptions.SvgImageSize = new System.Drawing.Size(32, 32);
             this.btnApproval.Name = "btnApproval";
+            this.btnApproval.Visibility = DevExpress.XtraBars.BarItemVisibility.Never;
             this.btnApproval.ItemClick += new DevExpress.XtraBars.ItemClickEventHandler(this.btnApproval_ItemClick);
             // 
             // btnConfirm
@@ -148,6 +150,7 @@
             this.btnConfirm.Id = 2;
             this.btnConfirm.ImageOptions.SvgImageSize = new System.Drawing.Size(32, 32);
             this.btnConfirm.Name = "btnConfirm";
+            this.btnConfirm.Visibility = DevExpress.XtraBars.BarItemVisibility.Never;
             this.btnConfirm.ItemClick += new DevExpress.XtraBars.ItemClickEventHandler(this.btnConfirm_ItemClick);
             // 
             // barDockControlTop
