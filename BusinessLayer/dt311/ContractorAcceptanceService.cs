@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.Data;
 using System.Data.Entity;
 using System.Data.Entity.Infrastructure;
+using System.Data.SqlClient;
 using System.IO;
 using System.Linq;
 using System.Text;
@@ -180,6 +181,12 @@ namespace BusinessLayer
             {
                 throw new InvalidOperationException("資料已被其他使用者更新，請重新匯入。");
             }
+            catch (DbUpdateException ex) when (ex.GetBaseException() is SqlException sql && sql.Number == 547
+                && sql.Message.IndexOf("CK_311AcceptanceItem_Values", StringComparison.OrdinalIgnoreCase) >= 0
+                && items.Any(item => item.Lines.Any(line => line.ExcelRow < 9)))
+            {
+                throw new InvalidOperationException("資料庫尚未支援附件三第 7、8 列的工作明細。請聯絡系統管理員更新資料庫後再匯入。", ex);
+            }
         }
 
         private static void CopyHeader(ContractorAcceptance from, ContractorAcceptance to, string actor, DateTime now)
@@ -213,7 +220,8 @@ namespace BusinessLayer
                     throw new InvalidDataException(key + "：" + item.Validation);
                 if (item.SourceContent == null || item.SourceContent.Length == 0 || item.SourceContent.Length > MaximumFileBytes)
                     throw new InvalidDataException(key + "：來源檔案無效或超過 10 MB。");
-                if (item.Lines == null || item.Lines.Count == 0 || item.Lines.Any(line => line.Quantity <= 0 || line.UnitPrice < 0)
+                if (item.Lines == null || item.Lines.Count == 0
+                    || item.Lines.Any(line => line.ExcelRow < 7 || line.Quantity <= 0 || line.UnitPrice < 0)
                     || item.Lines.Select(line => line.ExcelRow).Distinct().Count() != item.Lines.Count
                     || item.BeforeTax != item.Lines.Sum(line => line.Amount) - item.Adjustment
                     || item.BeforeTax < 0 || item.Tax < 0 || item.Total != item.BeforeTax + item.Tax)
