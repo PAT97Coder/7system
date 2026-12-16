@@ -84,6 +84,14 @@ namespace BusinessLayer
                 VATAmount = Number(totals, "TgTThue"),
                 TotalAfterVAT = Number(totals, "TgTTTBSo")
             };
+            // Hóa đơn bán hàng không tách riêng tiền thuế; không áp dụng cho hóa đơn GTGT.
+            if (Text(header, "KHMSHDon") == "2"
+                && !invoice.TotalBeforeVAT.HasValue && !invoice.VATAmount.HasValue
+                && invoice.TotalAfterVAT.HasValue)
+            {
+                invoice.TotalBeforeVAT = invoice.TotalAfterVAT;
+                invoice.VATAmount = 0m;
+            }
             if (new[] { invoice.InvoiceCode, invoice.InvoiceNumber, invoice.SellerTax, invoice.BuyerTax,
                 Text(seller, "Ten"), Text(buyer, "Ten") }.Any(string.IsNullOrWhiteSpace)
                 || !invoice.TotalBeforeVAT.HasValue || !invoice.VATAmount.HasValue || !invoice.TotalAfterVAT.HasValue)
