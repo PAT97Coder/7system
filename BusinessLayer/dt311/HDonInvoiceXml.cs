@@ -137,7 +137,7 @@ namespace BusinessLayer
         {
             var labels = new HashSet<string>
             {
-                "sobaomat", "masobaomat", "mabaomat", "masobimat", "mabimat", "matracuu", "matracuuhoadon"
+                "sobaomat", "masobaomat", "mabaomat", "masobimat", "mabimat", "matracuu", "matracuuhoadon", "matc"
             };
             var directNames = new HashSet<string> { "matracuu", "mtcuu", "transactionid" };
             var codes = data.Descendants().Where(e => directNames.Contains(NormalizeLabel(e.Name.LocalName)))

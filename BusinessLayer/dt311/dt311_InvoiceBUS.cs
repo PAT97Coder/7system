@@ -2,6 +2,8 @@
 using Logger;
 using System;
 using System.Collections.Generic;
+using System.Data;
+using System.Data.Entity;
 using System.Data.Entity.Migrations;
 using System.Linq;
 using System.Reflection;
@@ -220,13 +222,13 @@ namespace BusinessLayer
             }
         }
 
-        public string AddOrUpdate(dt311_Invoice item)
+        public string UpdateExisting(dt311_Invoice item)
         {
             try
             {
                 using (var _context = new DBDocumentManagementSystemEntities())
                 {
-                    _context.dt311_Invoice.AddOrUpdate(item);
+                    _context.Entry(item).State = EntityState.Modified;
                     int affectedRecords = _context.SaveChanges();
                     if (affectedRecords > 0)
                         return item.TransactionID;
@@ -238,6 +240,28 @@ namespace BusinessLayer
             {
                 logger.Error(MethodBase.GetCurrentMethod().ReflectedType.Name, ex.ToString());
                 return null;
+            }
+        }
+
+        public void SaveImportedInvoice(dt311_Invoice invoice, dt311_SellerBuyer seller,
+            dt311_SellerBuyer buyer, List<dt311_InvoiceItem> items)
+        {
+            using (var context = new DBDocumentManagementSystemEntities())
+            using (var transaction = context.Database.BeginTransaction(IsolationLevel.Serializable))
+            {
+                if (!string.Equals(seller.Tax, buyer.Tax, StringComparison.OrdinalIgnoreCase))
+                    context.dt311_SellerBuyer.AddOrUpdate(seller);
+                context.dt311_SellerBuyer.AddOrUpdate(buyer);
+                context.SaveChanges();
+                context.dt311_Invoice.AddOrUpdate(invoice);
+                context.SaveChanges();
+
+                var oldItems = context.dt311_InvoiceItem.Where(item => item.IdInvoice == invoice.TransactionID);
+                context.dt311_InvoiceItem.RemoveRange(oldItems);
+                context.SaveChanges();
+                context.dt311_InvoiceItem.AddRange(items);
+                context.SaveChanges();
+                transaction.Commit();
             }
         }
 
@@ -422,23 +446,60 @@ namespace BusinessLayer
             }
         }
 
-        public bool RemoveById(string id)
+        public bool DeleteInvoice(string invoiceId, string userId, string confirmedUserId, out string message)
         {
+            userId = userId?.Trim().ToUpperInvariant();
+            if (string.IsNullOrWhiteSpace(userId) ||
+                !string.Equals(userId, confirmedUserId?.Trim(), StringComparison.OrdinalIgnoreCase))
+            {
+                message = "輸入的工號與登入工號不符。";
+                return false;
+            }
+
             try
             {
-                using (var _context = new DBDocumentManagementSystemEntities())
+                using (var context = new DBDocumentManagementSystemEntities())
+                using (var transaction = context.Database.BeginTransaction(IsolationLevel.Serializable))
                 {
-                    var itemRemove = _context.dt311_Invoice.FirstOrDefault(r => r.TransactionID == id);
-                    _context.dt311_Invoice.Remove(itemRemove);
+                    if (!HasFpgImportPermission(context, userId))
+                    {
+                        message = "您沒有刪除發票的權限。";
+                        return false;
+                    }
 
-                    int affectedRecords = _context.SaveChanges();
-                    return affectedRecords > 0;
+                    var department = context.dm_User.Where(user => user.Id == userId)
+                        .Select(user => user.IdDepartment).Single();
+                    var invoice = context.dt311_Invoice.Find(invoiceId);
+                    if (invoice == null)
+                    {
+                        message = "找不到發票，請重新載入清單。";
+                        return false;
+                    }
+
+                    if (string.IsNullOrWhiteSpace(department) || department.Length < 2 ||
+                        invoice.IdDept == null || !invoice.IdDept.StartsWith(department.Substring(0, 2), StringComparison.OrdinalIgnoreCase))
+                    {
+                        message = "無權刪除其他部門的發票。";
+                        return false;
+                    }
+
+                    var items = context.dt311_InvoiceItem.Where(item => item.IdInvoice == invoice.TransactionID);
+                    context.dt311_InvoiceItem.RemoveRange(items);
+                    context.SaveChanges();
+                    context.dt311_Invoice.Remove(invoice);
+                    context.SaveChanges();
+                    transaction.Commit();
                 }
+
+                message = "發票及其明細已刪除。";
+                return true;
             }
             catch (Exception ex)
             {
-                logger.Error(MethodBase.GetCurrentMethod().ReflectedType.Name, ex.ToString());
-                throw;
+                string details = $"InvoiceId={invoiceId}, UserId={userId}{Environment.NewLine}{ex.GetBaseException().Message}";
+                logger.Error(nameof(DeleteInvoice), details.Substring(0, Math.Min(details.Length, 2000)));
+                message = "刪除發票失敗，請重新載入清單。";
+                return false;
             }
         }
     }

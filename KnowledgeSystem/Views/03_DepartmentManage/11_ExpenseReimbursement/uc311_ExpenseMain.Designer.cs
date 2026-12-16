@@ -507,7 +507,7 @@
             // 
             // gColIdDetail
             // 
-            this.gColIdDetail.Caption = "Id";
+            this.gColIdDetail.Caption = "明細識別碼";
             this.gColIdDetail.FieldName = "Id";
             this.gColIdDetail.Name = "gColIdDetail";
             // 
