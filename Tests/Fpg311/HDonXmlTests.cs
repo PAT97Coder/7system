@@ -35,6 +35,15 @@ internal static class HDonXmlTests
             .Elements().Single(e => e.Name.LocalName == "DLieu").Value = "3CE1A820B643B379";
         Check(HDonInvoiceXml.Parse(replacedCode).Invoice.TransactionID == "3CE1A820B643B379",
             "lookup code is preserved exactly without an XML prefix");
+        var printerInvoice = new XElement(source);
+        var lookupField = printerInvoice.Descendants().Single(e => e.Name.LocalName == "TTin"
+            && e.Elements().Any(c => c.Name.LocalName == "DLieu" && c.Value == "A33718D1701721B2"));
+        lookupField.Elements().Single(e => e.Name.LocalName == "TTruong").Value = "Mã TC";
+        lookupField.Elements().Single(e => e.Name.LocalName == "DLieu").Value = "X5HD3JV9M";
+        var printed = HDonInvoiceXml.Parse(printerInvoice);
+        Check(printed.Invoice.TransactionID == "X5HD3JV9M"
+            && printed.Items.All(i => i.IdInvoice == printed.Invoice.TransactionID),
+            "printer invoice uses the abbreviated lookup label and links every item");
         var noCode = new XElement(source);
         noCode.Descendants().Where(e => e.Name.LocalName == "TTin"
             && e.Elements().Any(c => c.Name.LocalName == "DLieu" && c.Value == "A33718D1701721B2")).Remove();

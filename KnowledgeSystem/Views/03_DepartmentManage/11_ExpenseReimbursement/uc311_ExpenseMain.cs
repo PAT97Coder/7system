@@ -119,6 +119,7 @@ namespace KnowledgeSystem.Views._03_DepartmentManage._11_ExpenseReimbursement
         List<dm_User> users;
         List<dt311_SellerBuyer> sellerBuyers;
         private static string idDept2Word = TPConfigs.idDept2word;
+        private bool canDeleteInvoices;
 
         DXMenuItem itemERP01;
         DXMenuItem itemERP02;
@@ -130,6 +131,7 @@ namespace KnowledgeSystem.Views._03_DepartmentManage._11_ExpenseReimbursement
         DXMenuItem itemAddFile;
         DXMenuItem itemViewFuelPhoto;
         DXMenuItem itemAddFuelPhoto;
+        DXMenuItem itemDeleteInvoice;
 
         DXMenuItem CreateMenuItem(string caption, EventHandler clickEvent, SvgImage svgImage)
         {
@@ -158,6 +160,55 @@ namespace KnowledgeSystem.Views._03_DepartmentManage._11_ExpenseReimbursement
             itemViewFile = CreateMenuItem("查看發票PDF", ItemViewFile_Click, TPSvgimages.View);
             itemAddFuelPhoto = CreateMenuItem("上傳加油照片", ItemAddFuelPhoto_Click, TPSvgimages.UploadFile);
             itemViewFuelPhoto = CreateMenuItem("查看加油照片", ItemViewFuelPhoto_Click, TPSvgimages.View);
+            itemDeleteInvoice = CreateMenuItem("刪除發票", ItemDeleteInvoice_Click, TPSvgimages.Remove);
+            itemDeleteInvoice.BeginGroup = true;
+        }
+
+        private void ItemDeleteInvoice_Click(object sender, EventArgs e)
+        {
+            if (!canDeleteInvoices)
+                return;
+
+            var invoice = GetFocusedInvoice();
+            if (invoice == null)
+            {
+                MsgTP.MsgError("找不到發票，請重新載入清單。");
+                return;
+            }
+
+            string invoiceNumber = System.Net.WebUtility.HtmlEncode(invoice.InvoiceNumber ?? invoice.TransactionID);
+            string confirmation;
+            using (var editor = new TextEdit { Font = new Font("Microsoft JhengHei UI", 14.25F) })
+            {
+                confirmation = XtraInputBox.Show(new XtraInputBoxArgs
+                {
+                    Caption = "刪除發票",
+                    AllowHtmlText = DefaultBoolean.True,
+                    Prompt = $"<font='Microsoft JhengHei UI' size=14>請輸入您的工號，以刪除發票 {invoiceNumber} 及其明細。</font>",
+                    DefaultButtonIndex = 0,
+                    Editor = editor,
+                    DefaultResponse = ""
+                }) as string;
+            }
+
+            if (confirmation == null)
+                return;
+
+            int visibleIndex = gvData.GetVisibleIndex(gvData.FocusedRowHandle);
+            if (!dt311_InvoiceBUS.Instance.DeleteInvoice(invoice.TransactionID, TPConfigs.LoginUser?.Id, confirmation, out string message))
+            {
+                MsgTP.MsgError(message);
+                return;
+            }
+
+            LoadData();
+            int nextRow = gvData.GetVisibleRowHandle(visibleIndex);
+            if (nextRow == GridControl.InvalidRowHandle && visibleIndex > 0)
+                nextRow = gvData.GetVisibleRowHandle(visibleIndex - 1);
+            if (gvData.IsDataRow(nextRow))
+                gvData.FocusedRowHandle = nextRow;
+
+            MsgTP.MsgShowInfomation(message);
         }
 
         private void ItemViewFile_Click(object sender, EventArgs e)
@@ -294,7 +345,7 @@ namespace KnowledgeSystem.Views._03_DepartmentManage._11_ExpenseReimbursement
 
                 int? oldAttachmentId = getAttachmentId(invoice);
                 setAttachmentId(invoice, newAttachmentId);
-                string invoiceId = dt311_InvoiceBUS.Instance.AddOrUpdate(invoice);
+                string invoiceId = dt311_InvoiceBUS.Instance.UpdateExisting(invoice);
                 if (string.IsNullOrWhiteSpace(invoiceId))
                 {
                     RemoveAttachment(newAttachmentId);
@@ -1397,11 +1448,7 @@ namespace KnowledgeSystem.Views._03_DepartmentManage._11_ExpenseReimbursement
                     DisplayName = buyerName
                 };
 
-                // --- Lưu dữ liệu ---
                 if (attId != -1) invoiceData.AttId = attId;
-                string invoiceId = dt311_InvoiceBUS.Instance.AddOrUpdate(invoiceData);
-                dt311_SellerBuyerBUS.Instance.AddOrUpdate(seller);
-                dt311_SellerBuyerBUS.Instance.AddOrUpdate(buyer);
 
                 // --- Parse danh sách hàng ---
                 string listTag = fmt["list_items"].ToString();
@@ -1409,7 +1456,7 @@ namespace KnowledgeSystem.Views._03_DepartmentManage._11_ExpenseReimbursement
 
                 foreach (var el in root.Descendants().Where(e => e.Name.LocalName == listTag))
                 {
-                    var item = new dt311_InvoiceItem { IdInvoice = invoiceId };
+                    var item = new dt311_InvoiceItem { IdInvoice = invoiceData.TransactionID };
 
                     foreach (var kv in itemFields)
                     {
@@ -1434,9 +1481,7 @@ namespace KnowledgeSystem.Views._03_DepartmentManage._11_ExpenseReimbursement
                     itemsList.Add(item);
                 }
 
-                // --- Lưu danh sách hàng ---
-                dt311_InvoiceItemBUS.Instance.RemoveRangeByIdInvoice(invoiceId);
-                dt311_InvoiceItemBUS.Instance.AddRange(itemsList);
+                dt311_InvoiceBUS.Instance.SaveImportedInvoice(invoiceData, seller, buyer, itemsList);
 
                 if (attId == -1 && !string.IsNullOrEmpty(transactionId))
                 {
@@ -1727,7 +1772,8 @@ namespace KnowledgeSystem.Views._03_DepartmentManage._11_ExpenseReimbursement
 
         private void uc311_ExpenseMain_Load(object sender, EventArgs e)
         {
-            btnImportFpgFuel.Visibility = dt311_InvoiceBUS.Instance.CanImportFpgFuel(TPConfigs.LoginUser?.Id)
+            canDeleteInvoices = dt311_InvoiceBUS.Instance.CanImportFpgFuel(TPConfigs.LoginUser?.Id);
+            btnImportFpgFuel.Visibility = canDeleteInvoices
                 ? DevExpress.XtraBars.BarItemVisibility.Always : DevExpress.XtraBars.BarItemVisibility.Never;
             btnErpTest.Visibility = btnImportFpgFuel.Visibility;
             gvData.ReadOnlyGridView();
@@ -1819,6 +1865,9 @@ namespace KnowledgeSystem.Views._03_DepartmentManage._11_ExpenseReimbursement
                         e.Menu.Items.Add(itemViewFuelPhoto);
                     }
                 }
+
+                if (canDeleteInvoices)
+                    e.Menu.Items.Add(itemDeleteInvoice);
             }
             if (e.Menu != null) TraditionalGridLocalizer.StyleMenu(e.Menu);
         }

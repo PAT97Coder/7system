@@ -87,7 +87,7 @@ namespace KnowledgeSystem.Views._03_DepartmentManage._11_ExpenseReimbursement
             invoice.OdometerReading = km;
             invoice.FuelFilledBy = fillfuelby;
 
-            string result = dt311_InvoiceBUS.Instance.AddOrUpdate(invoice);
+            string result = dt311_InvoiceBUS.Instance.UpdateExisting(invoice);
             if (string.IsNullOrEmpty(result))
             {
                 MsgTP.MsgErrorDB();

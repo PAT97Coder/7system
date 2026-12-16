@@ -46,7 +46,7 @@ namespace BusinessLayer
             {
                 using (var _context = new DBDocumentManagementSystemEntities())
                 {
-                    return _context.dt306_Progress.Where(r => r.IdBase == idBase).ToList();
+                    return _context.dt306_Progress.Where(r => r.IdBase == idBase).OrderBy(r => r.Id).ToList();
                 }
             }
             catch (Exception ex)
