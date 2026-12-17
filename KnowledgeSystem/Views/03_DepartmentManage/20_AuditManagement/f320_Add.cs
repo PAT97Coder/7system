@@ -1,4 +1,7 @@
 ﻿using BusinessLayer;
+using KnowledgeSystem.Helpers;
+using System.IO;
+using System.Collections.Generic;
 using DataAccessLayer;
 using DevExpress.XtraEditors;
 using DevExpress.XtraEditors.Repository;
@@ -26,6 +29,9 @@ namespace KnowledgeSystem.Views._03_DepartmentManage._20_AuditManagement
         {
             InitializeComponent();
             dateAudit.EditValue = DateTime.Today;
+            Text = "新增稽核計劃";
+            btnConfirm.ItemClick += ConfirmPlan;
+            cbbCycle.Properties.ReadOnly = true;
             cbbAuditItem.EditValueChanged += (s, e) => ApplyItemCycle();
             txbAtt.ButtonClick += SelectPlanFile;
             Load += LoadParticipants;
@@ -33,10 +39,66 @@ namespace KnowledgeSystem.Views._03_DepartmentManage._20_AuditManagement
 
         public string PlanFilePath { get; private set; }
 
+        private List<string> GetParticipants(GridControl grid, GridView view)
+        {
+            if (grid.DataSource == null) throw new InvalidOperationException("人員資料尚未載入，請重新開啟表單。");
+            view.PostEditor();
+            if (!view.UpdateCurrentRow()) throw new InvalidOperationException("請檢查人員資料。");
+            var rows = ((BindingList<ParticipantRow>)grid.DataSource).ToList();
+            if (rows.Any(r => string.IsNullOrWhiteSpace(r.IdUsr)) || rows.Select(r => r.IdUsr).Distinct().Count() != rows.Count)
+                throw new InvalidOperationException("請選擇有效且不重複的工號。");
+            return rows.Select(r => r.IdUsr).ToList();
+        }
+
+        private void ConfirmPlan(object sender, DevExpress.XtraBars.ItemClickEventArgs e)
+        {
+            string copiedFile = null;
+            btnConfirm.Enabled = false;
+            try
+            {
+                var supervising = GetParticipants(gcProgress, gvProgress);
+                var accompanying = GetParticipants(gcFiles, gvFiles);
+                var recipients = GetParticipants(gcRecipients, gvRecipients);
+                var confirmations = GetParticipants(gcConfirmation, gvConfirmation);
+                var item = GetSelectedAuditItem();
+                if (string.IsNullOrWhiteSpace(txbTitle.Text) || txbTitle.Text.Trim().Length > 200 ||
+                    dateAudit.EditValue == null || item == null ||
+                    !new[] { "M", "H", "Q", "Y" }.Contains(item.CycleType) ||
+                    !File.Exists(PlanFilePath) || supervising.Count == 0 || accompanying.Count == 0)
+                    throw new InvalidOperationException("請填寫計劃（最多200字）、稽核時間、稽核項目、計劃表及兩組參與人員。");
+                if (TPConfigs.LoginUser == null || string.IsNullOrWhiteSpace(TPConfigs.FolderData))
+                    throw new InvalidOperationException("請確認登入帳號及檔案儲存路徑。");
+                var attachment = new dm_Attachment { Thread = "320", ActualName = Path.GetFileName(PlanFilePath),
+                    EncryptionName = EncryptionHelper.EncryptionFileName(PlanFilePath) };
+                string folder = Path.Combine(TPConfigs.FolderData, "320");
+                Directory.CreateDirectory(folder);
+                string destination = Path.Combine(folder, attachment.EncryptionName);
+                File.Copy(PlanFilePath, destination, false);
+                copiedFile = destination;
+                dt320_PlanBUS.Instance.CreatePlan(new dt320_Plan {
+                    DisplayName = txbTitle.Text.Trim(), AuditAt = dateAudit.DateTime,
+                    IdAuditItem = item.Id, CycleType = item.CycleType, CreateAt = DateTime.Now, CreateBy = TPConfigs.LoginUser.Id
+                }, attachment, supervising, accompanying, recipients, confirmations);
+                copiedFile = null;
+                DialogResult = DialogResult.OK;
+                Close();
+            }
+            catch (Exception ex)
+            {
+                if (copiedFile != null)
+                {
+                    try { File.Delete(copiedFile); }
+                    catch (Exception cleanup) { ex = new IOException(ex.Message + "；無法清除檔案：" + cleanup.Message, ex); }
+                }
+                XtraMessageBox.Show(this, "儲存失敗：" + ex.Message, "稽核管理系統", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+            finally { btnConfirm.Enabled = true; }
+        }
+
         private void ApplyItemCycle()
         {
-            var item = cbbAuditItem.GetSelectedDataRow() as dt320_AuditItem;
-            if (item == null) return;
+            var item = GetSelectedAuditItem();
+            if (item == null) { cbbCycle.SelectedIndex = -1; return; }
             switch (item.CycleType)
             {
                 case "M": cbbCycle.SelectedIndex = 0; break;
@@ -45,6 +107,12 @@ namespace KnowledgeSystem.Views._03_DepartmentManage._20_AuditManagement
                 case "Y": cbbCycle.SelectedIndex = 3; break;
                 default: cbbCycle.SelectedIndex = -1; break;
             }
+        }
+
+        private dt320_AuditItem GetSelectedAuditItem()
+        {
+            var items = cbbAuditItem.Properties.DataSource as IEnumerable<dt320_AuditItem>;
+            return items?.FirstOrDefault(i => Equals(i.Id, cbbAuditItem.EditValue));
         }
 
         private void SelectPlanFile(object sender, DevExpress.XtraEditors.Controls.ButtonPressedEventArgs e)

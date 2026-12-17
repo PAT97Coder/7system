@@ -811,6 +811,10 @@
             this.cbbAuditItem.Name = "cbbAuditItem";
             this.cbbAuditItem.Properties.Appearance.Font = new System.Drawing.Font("Microsoft JhengHei UI", 14.25F);
             this.cbbAuditItem.Properties.Appearance.Options.UseFont = true;
+            this.cbbAuditItem.Properties.AppearanceDropDown.Font = new System.Drawing.Font("Microsoft JhengHei UI", 14.25F);
+            this.cbbAuditItem.Properties.AppearanceDropDown.Options.UseFont = true;
+            this.cbbAuditItem.Properties.AppearanceDropDownHeader.Font = new System.Drawing.Font("Microsoft JhengHei UI", 14.25F);
+            this.cbbAuditItem.Properties.AppearanceDropDownHeader.Options.UseFont = true;
             this.cbbAuditItem.Properties.Buttons.AddRange(new DevExpress.XtraEditors.Controls.EditorButton[] {
             new DevExpress.XtraEditors.Controls.EditorButton(DevExpress.XtraEditors.Controls.ButtonPredefines.Combo)});
             this.cbbAuditItem.Properties.NullText = "";
@@ -824,7 +828,7 @@
             this.cbbCycle.Name = "cbbCycle";
             this.cbbCycle.Properties.Appearance.Font = new System.Drawing.Font("Microsoft JhengHei UI", 14.25F);
             this.cbbCycle.Properties.Appearance.Options.UseFont = true;
-            this.cbbCycle.Properties.AppearanceDropDown.Font = new System.Drawing.Font("Microsoft JhengHei UI", 16F);
+            this.cbbCycle.Properties.AppearanceDropDown.Font = new System.Drawing.Font("Microsoft JhengHei UI", 14.25F);
             this.cbbCycle.Properties.AppearanceDropDown.ForeColor = System.Drawing.Color.Black;
             this.cbbCycle.Properties.AppearanceDropDown.Options.UseFont = true;
             this.cbbCycle.Properties.AppearanceDropDown.Options.UseForeColor = true;

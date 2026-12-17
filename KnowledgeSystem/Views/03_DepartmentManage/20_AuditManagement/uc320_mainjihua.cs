@@ -42,6 +42,13 @@ namespace KnowledgeSystem.Views._03_DepartmentManage._20_AuditManagement
             gvData.MasterRowGetRelationName += (s, e) => e.RelationName = detailNames[e.RelationIndex];
             gvData.MasterRowEmpty += (s, e) => e.IsEmpty = false;
             gvData.MasterRowGetChildList += gvData_MasterRowGetChildList;
+            gcData.ViewRegistered += (s, e) =>
+            {
+                var detail = e.View as GridView;
+                if (detail == null || detail == gvData) return;
+                detail.DataSourceChanged += (sender, args) => FitDetailColumns(detail);
+                FitDetailColumns(detail);
+            };
             gvData.PopupMenuShowing += gvData_PopupMenuShowing;
             // Font riêng cho tiêu đề ba tab chi tiết của kế hoạch.
             gvData.DetailTabStyle += (s, e) =>
@@ -54,6 +61,18 @@ namespace KnowledgeSystem.Views._03_DepartmentManage._20_AuditManagement
                 }
             };
             gvFiles.DoubleClick += gvFiles_DoubleClick;
+            gvData.DoubleClick += (s, e) =>
+            {
+                var hit = gvData.CalcHitInfo(gcData.PointToClient(Control.MousePosition));
+                if (!hit.InRowCell || !gvData.IsDataRow(hit.RowHandle) || hit.Column.FieldName != "PlanFileName") return;
+                try
+                {
+                    int idPlan = Convert.ToInt32(gvData.GetRowCellValue(hit.RowHandle, "Id"));
+                    var plan = dt320_PlanBUS.Instance.GetItemById(idPlan);
+                    if (plan?.IdAdt != null) OpenAttachment(plan.IdAdt.Value);
+                }
+                catch (Exception ex) { MsgTP.MsgError("無法開啟檔案：" + ex.Message); }
+            };
         }
 
         private void uc320_mainjihua_Load(object sender, EventArgs e)
@@ -69,6 +88,20 @@ namespace KnowledgeSystem.Views._03_DepartmentManage._20_AuditManagement
             LoadData();
         }
 
+        private void FitDetailColumns(GridView detail)
+        {
+            if (!gcData.IsHandleCreated || gcData.IsDisposed) return;
+            // Đợi bảng chi tiết nhận dữ liệu rồi đo nội dung toàn bộ các dòng.
+            gcData.BeginInvoke(new Action(() =>
+            {
+                if (gcData.IsDisposed || detail.GridControl != gcData) return;
+                detail.OptionsView.ColumnAutoWidth = false;
+                detail.OptionsView.BestFitMaxRowCount = -1;
+                detail.OptionsView.BestFitMode = DevExpress.XtraGrid.Views.Grid.GridBestFitMode.Full;
+                detail.BestFitColumns();
+            }));
+        }
+
         private void LoadData()
         {
             try
@@ -78,7 +111,7 @@ namespace KnowledgeSystem.Views._03_DepartmentManage._20_AuditManagement
                     helper.SaveViewInfo();
                     // Nạp một lần qua BUS, không truy vấn CSDL lặp lại khi chuyển tab chi tiết.
                     var plans = dt320_PlanBUS.Instance.GetList();
-                    var items = dt320_AuditItemBUS.Instance.GetList();
+                    var items = dt320_AuditItemBUS.Instance.GetList().Concat(dt320_AuditItemBUS.Instance.GetListIsRemove()).ToList();
                     planDepartments = dt320_PlanDepartmentBUS.Instance.GetList();
                     planUsers = dt320_PlanUserBUS.Instance.GetList();
                     reports = dt320_ReportBUS.Instance.GetList();
@@ -95,9 +128,9 @@ namespace KnowledgeSystem.Views._03_DepartmentManage._20_AuditManagement
                         plan.DisplayName,
                         AuditItemName = items.FirstOrDefault(i => i.Id == plan.IdAuditItem)?.DisplayName ?? string.Empty,
                         CycleName = GetCycleName(plan.CycleType),
-                        // Cấu trúc hiện tại chưa có cột liên kết file kế hoạch.
-                        // Không lấy nhầm file báo cáo làm 計劃表 và không tự bổ sung bảng/cột.
-                        PlanFileName = string.Empty
+                        // File kế hoạch được liên kết riêng, không lấy từ file báo cáo.
+                        plan.IdAdt,
+                        PlanFileName = attachments.FirstOrDefault(a => a.Id == plan.IdAdt)?.ActualName ?? string.Empty
                     }).ToList();
                     helper.LoadViewInfo();
                 }
@@ -172,9 +205,13 @@ namespace KnowledgeSystem.Views._03_DepartmentManage._20_AuditManagement
             var hit = view.CalcHitInfo(view.GridControl.PointToClient(Control.MousePosition));
             if (!hit.InRowCell || !view.IsDataRow(hit.RowHandle)) return;
 
+            OpenAttachment(Convert.ToInt32(view.GetRowCellValue(hit.RowHandle, "IdAdt")));
+        }
+
+        private void OpenAttachment(int idAttachment)
+        {
             try
             {
-                int idAttachment = Convert.ToInt32(view.GetRowCellValue(hit.RowHandle, "IdAdt"));
                 var attachment = dm_AttachmentBUS.Instance.GetItemById(idAttachment);
                 if (attachment == null) throw new FileNotFoundException("找不到檔案資料。");
                 if (string.IsNullOrWhiteSpace(TPConfigs.FolderData))

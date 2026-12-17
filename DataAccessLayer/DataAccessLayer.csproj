@@ -479,6 +479,9 @@
     <Compile Include="dt320_PlanDepartment.cs">
       <DependentUpon>ModelDocManager.tt</DependentUpon>
     </Compile>
+    <Compile Include="dt320_PlanParticipant.cs">
+      <DependentUpon>ModelDocManager.tt</DependentUpon>
+    </Compile>
     <Compile Include="dt320_PlanUser.cs">
       <DependentUpon>ModelDocManager.tt</DependentUpon>
     </Compile>

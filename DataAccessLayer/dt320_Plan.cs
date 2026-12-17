@@ -26,5 +26,6 @@ namespace DataAccessLayer
         public string CreateBy { get; set; }
         public Nullable<System.DateTime> RemoveAt { get; set; }
         public string RemoveBy { get; set; }
+        public Nullable<int> IdAdt { get; set; }
     }
 }

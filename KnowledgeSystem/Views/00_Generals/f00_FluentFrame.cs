@@ -126,7 +126,15 @@ namespace KnowledgeSystem.Views._00_Generals
                     .OrderBy(c => c.Prioritize)
                     .ToList();
 
-                if (children.Count > 0)
+                if (children.Count == 0 &&
+                    (item.ControlName == "uc320_mainjihua" || item.ControlName == "uc320_AuditManagementMain"))
+                {
+                    // Hai màn hình dùng quyền của menu 320 hiện có, không ghi thêm menu/quyền vào SQL.
+                    accordion.Style = ElementStyle.Group;
+                    accordion.Elements.Add(CreateAuditMenuItem("稽核計劃", "uc320_mainjihua", fontTW14));
+                    accordion.Elements.Add(CreateAuditMenuItem("稽核項目管理", "uc320_jihexiangmuguanli", fontTW14));
+                }
+                else if (children.Count > 0)
                 {
                     // Có con → là nhóm
                     accordion.Style = ElementStyle.Group;
@@ -149,6 +157,18 @@ namespace KnowledgeSystem.Views._00_Generals
         {
             AccordionControlElement buttonAuto = sender as AccordionControlElement;
             OpenForm(buttonAuto.Name.Replace("name_", ""), buttonAuto.Text);
+        }
+
+        private AccordionControlElement CreateAuditMenuItem(string caption, string controlName, Font font)
+        {
+            var element = new AccordionControlElement
+            {
+                Text = caption, Name = "name_" + controlName, Style = ElementStyle.Item
+            };
+            element.Appearance.Default.Font = font;
+            element.Appearance.Normal.ForeColor = DevExpress.LookAndFeel.DXSkinColors.ForeColors.Hyperlink;
+            element.Click += accordionElement_Click;
+            return element;
         }
 
         private void f00_FluentFrame_Shown(object sender, EventArgs e)
