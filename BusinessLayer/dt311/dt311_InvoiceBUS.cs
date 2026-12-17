@@ -183,12 +183,25 @@ namespace BusinessLayer
             }
         }
 
+        private static string FormatInvoiceNumberForStorage(string invoiceNumber)
+        {
+            if (string.IsNullOrEmpty(invoiceNumber) || invoiceNumber.Length >= 8
+                || invoiceNumber.Any(digit => digit < '0' || digit > '9')
+                || invoiceNumber.All(digit => digit == '0'))
+            {
+                return invoiceNumber;
+            }
+
+            return invoiceNumber.PadLeft(8, '0');
+        }
+
         public string Add(dt311_Invoice item)
         {
             try
             {
                 using (var _context = new DBDocumentManagementSystemEntities())
                 {
+                    item.InvoiceNumber = FormatInvoiceNumberForStorage(item.InvoiceNumber);
                     _context.dt311_Invoice.Add(item);
                     int affectedRecords = _context.SaveChanges();
                     if (affectedRecords > 0)
@@ -210,6 +223,10 @@ namespace BusinessLayer
             {
                 using (var _context = new DBDocumentManagementSystemEntities())
                 {
+                    foreach (var item in items)
+                    {
+                        item.InvoiceNumber = FormatInvoiceNumberForStorage(item.InvoiceNumber);
+                    }
                     _context.dt311_Invoice.AddRange(items);
                     int affectedRecords = _context.SaveChanges();
                     return affectedRecords > 0;
@@ -228,6 +245,7 @@ namespace BusinessLayer
             {
                 using (var _context = new DBDocumentManagementSystemEntities())
                 {
+                    item.InvoiceNumber = FormatInvoiceNumberForStorage(item.InvoiceNumber);
                     _context.Entry(item).State = EntityState.Modified;
                     int affectedRecords = _context.SaveChanges();
                     if (affectedRecords > 0)
@@ -253,6 +271,7 @@ namespace BusinessLayer
                     context.dt311_SellerBuyer.AddOrUpdate(seller);
                 context.dt311_SellerBuyer.AddOrUpdate(buyer);
                 context.SaveChanges();
+                invoice.InvoiceNumber = FormatInvoiceNumberForStorage(invoice.InvoiceNumber);
                 context.dt311_Invoice.AddOrUpdate(invoice);
                 context.SaveChanges();
 
@@ -317,6 +336,7 @@ namespace BusinessLayer
                         var existing = context.dt311_SellerBuyer.Find(party.Tax);
                         if (existing == null) context.dt311_SellerBuyer.Add(party);
                     }
+                    invoice.InvoiceNumber = FormatInvoiceNumberForStorage(invoice.InvoiceNumber);
                     context.dt311_Invoice.Add(invoice);
                     context.dt311_InvoiceItem.AddRange(parsed.Items);
                     context.SaveChanges();
